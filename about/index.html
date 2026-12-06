@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- ======================================================================
+     STATION TEMPLATE (copy this file for every inner page)
+     1. set <title>, description, og:url
+     2. set <body data-station="…">  (home | about | experience | projects |
+        photography | contact — see LINE.stations in /assets/line.js)
+     3. edit the .sign (code / kanji / english / prev / next)
+     4. write content inside <main class="platform">
+     5. set the .ridebar prev/next links
+     The linebar markup is identical on every page; line.js marks the current
+     station. Page-specific CSS goes in a <style> block here, using tokens
+     from /assets/site.css.
+     ====================================================================== -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About · Hiroyuki Sen</title>
+<meta name="description" content="About Hiroyuki Sen: Tokyo-born, half Chinese, dual-degree student in business administration and data & business analytics at IE University, Madrid. Heading for investment banking and M&A.">
+<meta property="og:title" content="About · Hiroyuki Sen">
+<meta property="og:url" content="https://hiroyukisen.com/about/">
+<meta name="theme-color" content="#0b0e1f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='white' stroke='%2380c241' stroke-width='6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+  .intro { display: grid; grid-template-columns: 1fr auto; gap: 28px; align-items: start; }
+  .portrait {
+    width: 150px; aspect-ratio: 1; border-radius: 18px; overflow: hidden;
+    border: 4px solid #fff; box-shadow: 8px 8px 0 var(--line), 0 14px 30px rgba(0,0,0,.4);
+    transform: rotate(2deg);
+  }
+  .portrait img { width: 100%; height: 100%; object-fit: cover; }
+  .goal {
+    margin-top: 26px; padding: 18px 20px; border-radius: var(--radius);
+    background: linear-gradient(135deg, rgba(255,180,58,.14), rgba(255,180,58,.04));
+    border: 1px solid rgba(255,180,58,.35);
+  }
+  .goal b { color: var(--led); }
+  .langs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .lang { background: var(--night-2); border: 1px solid rgba(255,255,255,.08); border-radius: 12px; padding: 14px 16px; }
+  .lang b { display: block; font-size: 17px; }
+  .lang span { color: var(--text-2); font-size: 14px; }
+  @media (max-width: 560px) { .intro { grid-template-columns: 1fr; } .portrait { width: 120px; order: -1; } }
+</style>
+<script src="/assets/skyline.js" defer></script>
+<script src="/assets/line.js" defer></script>
+</head>
+<body class="station" data-station="about">
+<a class="skip" href="#content">Skip to content</a>
+
+<!-- ===== linebar (same on every page) ===== -->
+<header class="linebar">
+  <a class="linebar__brand" href="/" aria-label="the hiro line, home">
+    <span class="roundel" aria-hidden="true">HS</span>
+    <span><b>the hiro line</b><small>hiroyuki sen</small></span>
+  </a>
+  <nav aria-label="Line map">
+    <ol class="linemap" id="linemap">
+      <li><a class="stn" href="/about/"><span class="stn__code">HS01</span><span class="stn__en">About</span><span class="stn__ja kana">自己紹介</span></a></li>
+      <li><a class="stn" href="/experience/"><span class="stn__code">HS02</span><span class="stn__en">Experience</span><span class="stn__ja kana">経歴</span></a></li>
+      <li><a class="stn" href="/projects/"><span class="stn__code">HS03</span><span class="stn__en">Projects</span><span class="stn__ja kana">制作</span></a></li>
+      <li><a class="stn" href="/photography/"><span class="stn__code">HS04</span><span class="stn__en">Photography</span><span class="stn__ja kana">写真</span></a></li>
+      <li><a class="stn" href="/contact/"><span class="stn__code">HS05</span><span class="stn__en">Contact</span><span class="stn__ja kana">連絡</span></a></li>
+    </ol>
+  </nav>
+  <button class="linebar__menu" aria-controls="linemap" aria-expanded="false">☰ Line map</button>
+</header>
+
+<!-- ===== band: moving skyline + station sign ===== -->
+<div class="band">
+  <canvas class="band__sky" aria-hidden="true"></canvas>
+  <div class="sign" aria-label="Station HS01, About">
+    <a class="sign__prev" href="/"><small>← from</small><b>Home</b></a>
+    <div class="sign__main">
+      <span class="sign__code">HS<br>01</span>
+      <span class="sign__ja kana" lang="ja" aria-hidden="true">自己紹介</span>
+      <span class="sign__en">About</span>
+    </div>
+    <a class="sign__next" href="/experience/"><small>next →</small><b>Experience</b></a>
+    <span class="sign__bar" aria-hidden="true"></span>
+  </div>
+</div>
+
+<!-- ===== content ===== -->
+<main class="platform" id="content">
+  <div class="intro">
+    <div>
+      <h1>hi, i'm hiro.</h1>
+      <p class="platform__lead">i was born and raised in tokyo, i'm half chinese, and i'm doing a dual degree in business administration and data &amp; business analytics at IE University in madrid.</p>
+      <p>i'm heading toward investment banking and m&amp;a. the part i like most is where finance meets technology: valuing companies, mapping who invests in what, and building the tools behind the numbers myself. i care about getting the numbers right before opinions get attached to them.</p>
+    </div>
+    <div class="portrait"><img src="/assets/hiro.jpg" alt="Hiro in the mountains, making a peace sign" width="320" height="320"></div>
+  </div>
+
+  <div class="goal">
+    <b>now boarding:</b> i'm looking for an internship in <b>tokyo, june to december</b>, for university credit. finance first, then esg, then data. <a href="/contact/">get in touch →</a>
+  </div>
+
+  <section class="block" aria-labelledby="edu">
+    <h2 class="block__title" id="edu">Education</h2>
+    <ol class="timeline">
+      <li class="stop">
+        <div class="stop__when">sep 2024 – jun 2029 (expected)</div>
+        <div class="stop__what">IE University, Madrid</div>
+        <div class="stop__where">Bachelor in Business Administration + Bachelor in Data and Business Analytics (dual degree)</div>
+      </li>
+      <li class="stop">
+        <div class="stop__when">2012 – 2024</div>
+        <div class="stop__what">St. Mary's International School, Tokyo</div>
+        <div class="stop__where">International Baccalaureate Diploma</div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="block" aria-labelledby="langs">
+    <h2 class="block__title" id="langs">Languages</h2>
+    <div class="langs">
+      <div class="lang"><b>English</b><span>fluent</span></div>
+      <div class="lang"><b>Japanese</b><span>fluent</span></div>
+      <div class="lang"><b>Mandarin &amp; Shanghainese</b><span>basic</span></div>
+      <div class="lang"><b>Spanish</b><span>learning</span></div>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="quick">
+    <h2 class="block__title" id="quick">Quick facts</h2>
+    <dl class="facts">
+      <dt>From</dt><dd>Tokyo, Japan · now in Madrid</dd>
+      <dt>Studying</dt><dd>BBA + Data &amp; Business Analytics, IE University</dd>
+      <dt>Heading for</dt><dd>investment banking &amp; m&amp;a</dd>
+      <dt>Also</dt><dd>financial officer of the IE University Asia Club · photographer on Unsplash (11M+ views)</dd>
+      <dt>Off the clock</dt><dd>snowboarding, photography, cycling, and wrestling back at school</dd>
+    </dl>
+  </section>
+
+  <section class="block" aria-labelledby="stack">
+    <h2 class="block__title" id="stack">Toolbox</h2>
+    <div class="chips">
+      <span class="chip">Python</span><span class="chip">R</span><span class="chip">JavaScript</span><span class="chip">SQL</span>
+      <span class="chip">MongoDB</span><span class="chip">Neo4j</span><span class="chip">Redis</span><span class="chip">Docker</span>
+      <span class="chip">Linux</span><span class="chip">Git</span><span class="chip">Excel</span>
+      <span class="chip">Lightroom</span><span class="chip">Photoshop</span><span class="chip">Illustrator</span>
+    </div>
+  </section>
+</main>
+
+<!-- ===== ride to previous / next station ===== -->
+<nav class="ridebar" aria-label="Previous and next station">
+  <a class="ridebar__prev" href="/"><small>← <kbd>←</kbd> back to</small><b>Home</b></a>
+  <a class="ridebar__next" href="/experience/"><small>next stop <kbd>→</kbd> →</small><b>HS02 Experience</b></a>
+</nav>
+
+<footer class="site-foot">
+  <span>© 2026 Hiroyuki Sen</span>
+  <a href="mailto:senhiroyuki99@gmail.com">senhiroyuki99@gmail.com</a>
+  <a href="https://linkedin.com/in/hiroyukisen">LinkedIn</a>
+  <a href="https://github.com/knowyouareloved">GitHub</a>
+  <a href="https://unsplash.com/@hiroyukisenn">Unsplash</a>
+  <a href="/arcade/">arcade</a>
+</footer>
+
+<div class="doors" aria-hidden="true"><i></i><i></i></div>
+</body>
+</html>

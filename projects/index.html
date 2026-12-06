@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- ======================================================================
+     STUB generated from /about/ (the station template) — Phase 2 replaces <main>
+     1. set <title>, description, og:url
+     2. set <body data-station="…">  (home | about | experience | projects |
+        photography | contact — see LINE.stations in /assets/line.js)
+     3. edit the .sign (code / kanji / english / prev / next)
+     4. write content inside <main class="platform">
+     5. set the .ridebar prev/next links
+     The linebar markup is identical on every page; line.js marks the current
+     station. Page-specific CSS goes in a <script src="/assets/skyline.js" defer></script>
+<script src="/assets/line.js" defer></script>
+</head>
+<body class="station" data-station="projects">
+<a class="skip" href="#content">Skip to content</a>
+
+<!-- ===== linebar (same on every page) ===== -->
+<header class="linebar">
+  <a class="linebar__brand" href="/" aria-label="the hiro line, home">
+    <span class="roundel" aria-hidden="true">HS</span>
+    <span><b>the hiro line</b><small>hiroyuki sen</small></span>
+  </a>
+  <nav aria-label="Line map">
+    <ol class="linemap" id="linemap">
+      <li><a class="stn" href="/about/"><span class="stn__code">HS01</span><span class="stn__en">About</span><span class="stn__ja kana">自己紹介</span></a></li>
+      <li><a class="stn" href="/experience/"><span class="stn__code">HS02</span><span class="stn__en">Experience</span><span class="stn__ja kana">経歴</span></a></li>
+      <li><a class="stn" href="/projects/"><span class="stn__code">HS03</span><span class="stn__en">Projects</span><span class="stn__ja kana">制作</span></a></li>
+      <li><a class="stn" href="/photography/"><span class="stn__code">HS04</span><span class="stn__en">Photography</span><span class="stn__ja kana">写真</span></a></li>
+      <li><a class="stn" href="/contact/"><span class="stn__code">HS05</span><span class="stn__en">Contact</span><span class="stn__ja kana">連絡</span></a></li>
+    </ol>
+  </nav>
+  <button class="linebar__menu" aria-controls="linemap" aria-expanded="false">☰ Line map</button>
+</header>
+
+<!-- ===== band: moving skyline + station sign ===== -->
+<div class="band">
+  <canvas class="band__sky" aria-hidden="true"></canvas>
+  <div class="sign" aria-label="Station HS03, Projects">
+    <a class="sign__prev" href="/experience/"><small>← from</small><b>Experience</b></a>
+    <div class="sign__main">
+      <span class="sign__code">HS<br>03</span>
+      <span class="sign__ja kana" lang="ja" aria-hidden="true">制作</span>
+      <span class="sign__en">Projects</span>
+    </div>
+    <a class="sign__next" href="/photography/"><small>next →</small><b>Photography</b></a>
+    <span class="sign__bar" aria-hidden="true"></span>
+  </div>
+</div>
+
+<!-- ===== content ===== -->
+<main class="platform" id="content">
+  <h1>projects</h1>
+  <p class="platform__lead">this station is being built. the next train arrives very soon.</p>
+  <p><a class="btn btn--ghost" href="/">← back to home</a></p>
+</main>
+
+<!-- ===== ride to previous / next station ===== -->
+<nav class="ridebar" aria-label="Previous and next station">
+  <a class="ridebar__prev" href="/experience/"><small>← <kbd>←</kbd> back to</small><b>HS02 Experience</b></a>
+  <a class="ridebar__next" href="/photography/"><small>next stop <kbd>→</kbd> →</small><b>HS04 Photography</b></a>
+</nav>
+
+<footer class="site-foot">
+  <span>© 2026 Hiroyuki Sen</span>
+  <a href="mailto:senhiroyuki99@gmail.com">senhiroyuki99@gmail.com</a>
+  <a href="https://linkedin.com/in/hiroyukisen">LinkedIn</a>
+  <a href="https://github.com/knowyouareloved">GitHub</a>
+  <a href="https://unsplash.com/@hiroyukisenn">Unsplash</a>
+  <a href="/arcade/">arcade</a>
+</footer>
+
+<div class="doors" aria-hidden="true"><i></i><i></i></div>
+</body>
+</html>

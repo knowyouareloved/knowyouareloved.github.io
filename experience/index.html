@@ -1,16 +1,62 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- ======================================================================
-     STUB generated from /about/ (the station template) — Phase 2 replaces <main>
-     1. set <title>, description, og:url
-     2. set <body data-station="…">  (home | about | experience | projects |
-        photography | contact — see LINE.stations in /assets/line.js)
-     3. edit the .sign (code / kanji / english / prev / next)
-     4. write content inside <main class="platform">
-     5. set the .ridebar prev/next links
-     The linebar markup is identical on every page; line.js marks the current
-     station. Page-specific CSS goes in a <script src="/assets/skyline.js" defer></script>
+<!-- station page built from the /about/ template (see its header comment) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Experience · Hiroyuki Sen</title>
+<meta name="description" content="Experience of Hiroyuki Sen: Finance Lab with IEU Labs × CaixaBank AM, Unsplash photographer (11M+ views), TBWA\HAKUHODO, plus leadership and awards.">
+<meta property="og:title" content="Experience · Hiroyuki Sen">
+<meta property="og:description" content="Experience of Hiroyuki Sen: Finance Lab with IEU Labs × CaixaBank AM, Unsplash photographer (11M+ views), TBWA\HAKUHODO, plus leadership and awards.">
+<meta property="og:url" content="https://hiroyukisen.com/experience/">
+<meta name="theme-color" content="#0b0e1f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='white' stroke='%2380c241' stroke-width='6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+.now-boarding {
+    display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; align-items: center;
+    margin-top: 26px; padding: 18px 20px; border-radius: var(--radius);
+    background: #0a0a12; border: 2px solid #26232e; box-shadow: inset 0 0 0 1px rgba(255,180,58,.12);
+  }
+  .now-boarding__tag { font: 400 13px/1 var(--led-font); color: var(--led); letter-spacing: .08em; text-shadow: 0 0 8px rgba(255,180,58,.55); }
+  .now-boarding__msg { font: 400 clamp(16px, 2.2vw, 21px)/1.35 var(--led-font); color: var(--led); text-shadow: 0 0 10px rgba(255,180,58,.5); }
+  .now-boarding__msg b { color: #fff3d6; font-weight: 400; }
+  .now-boarding a { grid-column: 1 / -1; justify-self: start; margin-top: 6px; color: var(--text); font-size: 14px; }
+
+  /* ride-through timeline: the line fills in as you scroll, stops light up when passed */
+  .timeline--ride::before { background: rgba(128,194,65,.18); }
+  .timeline--ride::after {
+    content: ""; position: absolute; left: 8px; top: 6px; width: 6px; border-radius: 3px;
+    height: calc((100% - 12px) * var(--p, 1)); background: var(--line);
+    box-shadow: 0 0 14px rgba(128,194,65,.55);
+  }
+  .js .timeline--ride { --p: 0; }
+  .timeline--ride .stop::before { transition: background .35s, border-color .35s, transform .35s; }
+  .js .timeline--ride .stop:not(.passed)::before { background: var(--night); border-color: #3b4a2c; }
+  .timeline--ride .stop.passed::before { transform: scale(1.05); }
+  .js .timeline--ride .stop { opacity: .55; transition: opacity .4s; }
+  .js .timeline--ride .stop.passed { opacity: 1; }
+  .stop__code {
+    display: inline-block; margin-left: 10px; padding: 2px 7px; border-radius: 6px;
+    font: 700 11px/1.4 var(--ui); letter-spacing: .06em; color: #10220a; background: var(--line); vertical-align: 2px;
+  }
+  .stop ul { margin: 8px 0 0; padding-left: 18px; color: var(--text); font-size: 15.5px; }
+  .stop li { margin: 3px 0; }
+  .stop .num { color: var(--led); font-weight: 700; }
+
+  .awards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 12px; }
+  .award { background: var(--night-2); border: 1px solid rgba(255,255,255,.08); border-radius: 12px; padding: 14px 16px; }
+  .award b { display: block; font-size: 16.5px; line-height: 1.3; }
+  .award span { color: var(--text-2); font-size: 14px; }
+  .medals { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .medal { font: 600 12px/1 var(--ui); padding: 5px 8px; border-radius: 999px; background: rgba(255,180,58,.16); color: var(--led); }
+  .medal--silver { background: rgba(200,206,220,.16); color: #d6dbe6; }
+  @media (prefers-reduced-motion: reduce) {
+    .js .timeline--ride { --p: 1; }
+    .js .timeline--ride .stop { opacity: 1; }
+  }
+</style>
+<script src="/assets/skyline.js" defer></script>
 <script src="/assets/line.js" defer></script>
 </head>
 <body class="station" data-station="experience">
@@ -51,12 +97,91 @@
 
 <!-- ===== content ===== -->
 <main class="platform" id="content">
-  <h1>experience</h1>
-  <p class="platform__lead">this station is being built. the next train arrives very soon.</p>
-  <p><a class="btn btn--ghost" href="/">← back to home</a></p>
+<h1>where i've been.</h1>
+  <p class="platform__lead">a finance lab with caixabank asset management, a global ad agency in tokyo, three years of part-time jobs, and a photography side that's passed 11 million views.</p>
+
+  <div class="now-boarding" role="note" aria-label="Now looking for">
+    <span class="now-boarding__tag">NEXT&nbsp;▶</span>
+    <span class="now-boarding__msg">tokyo internship · <b>june – december</b> · finance &gt; esg &gt; data</span>
+    <a href="/contact/" data-ride data-label="Contact">get in touch →</a>
+  </div>
+
+  <section class="block" aria-labelledby="work">
+    <h2 class="block__title" id="work">Experience</h2>
+    <ol class="timeline timeline--ride" id="ride">
+      <li class="stop">
+        <div class="stop__when">jan – jul 2025 · madrid · hybrid</div>
+        <div class="stop__what">Finance Lab apprentice <span class="stop__code">E1</span></div>
+        <div class="stop__where">IEU Labs × CaixaBank Asset Management</div>
+        <ul>
+          <li>analysed investment portfolios through an esg framework on a project sponsored by caixabank am</li>
+          <li>applied modern corporate finance theory in the context of a well-known advisory house</li>
+          <li>for a financial-investor mapping project, identified and analysed venture capital firms investing in high-growth tech, and the complexities of valuing saas businesses</li>
+        </ul>
+      </li>
+      <li class="stop">
+        <div class="stop__when">apr 2020 – now · remote · freelance</div>
+        <div class="stop__what">Photographer <span class="stop__code">E2</span></div>
+        <div class="stop__where">Unsplash</div>
+        <ul>
+          <li><span class="num">346</span> published photos, <span class="num">11M+</span> all-time views</li>
+          <li>shoots for unsplash+ clients; featured in multiple editorial collections</li>
+        </ul>
+        <p><a href="/photography/" data-ride data-label="Photography">see the photos →</a></p>
+      </li>
+      <li class="stop">
+        <div class="stop__when">jun – jul 2023 · tokyo</div>
+        <div class="stop__what">Marketing intern <span class="stop__code">E3</span></div>
+        <div class="stop__where">TBWA\HAKUHODO</div>
+        <ul>
+          <li>social media marketing research</li>
+          <li>market data research for clients including mcdonald's and p&amp;g</li>
+          <li>worked with the cfo to learn how financial budgets are managed at a large global creative agency</li>
+        </ul>
+      </li>
+      <li class="stop">
+        <div class="stop__when">jun 2021 – may 2024 · tokyo · part-time</div>
+        <div class="stop__what">Associate manager <span class="stop__code">E4</span></div>
+        <div class="stop__where">Kairikiya ramen (魁力屋)</div>
+        <ul>
+          <li>tier-3 management position</li>
+          <li>certified to run on-the-job training for new staff</li>
+          <li>kitchen operations, inventory restocking and point-of-sale</li>
+        </ul>
+      </li>
+      <li class="stop">
+        <div class="stop__when">may 2021 – may 2024 · tokyo · part-time</div>
+        <div class="stop__what">Assistant English teacher <span class="stop__code">E5</span></div>
+        <div class="stop__where">Guarantee Language</div>
+        <ul>
+          <li>taught business and everyday english to students aged 2 to 80</li>
+          <li>also covered classes as a substitute teacher</li>
+        </ul>
+      </li>
+    </ol>
+  </section>
+
+  <section class="block" aria-labelledby="lead">
+    <h2 class="block__title" id="lead">Leadership &amp; awards</h2>
+    <div class="awards">
+      <div class="award"><b>Financial Officer</b><span>IE University Asia Club · sep 2024 – now · runs the club's treasury</span></div>
+      <div class="award"><b>KPASS Speech Contest</b><span>three years in a row</span>
+        <div class="medals"><span class="medal">gold 2021</span><span class="medal medal--silver">silver 2022</span><span class="medal">gold 2023</span></div></div>
+      <div class="award"><b>ASIJ Model United Nations</b><span>honourable mention · 2022</span></div>
+      <div class="award"><b>Communication Technology Award</b><span>St. Mary's International School · 2022</span></div>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="edu">
+    <h2 class="block__title" id="edu">Education</h2>
+    <dl class="facts">
+      <dt>2024 – 2029</dt><dd>IE University, Madrid · Bachelor in Business Administration + Bachelor in Data and Business Analytics (dual degree)</dd>
+      <dt>2012 – 2024</dt><dd>St. Mary's International School, Tokyo · International Baccalaureate Diploma</dd>
+    </dl>
+    <p class="muted" style="margin-top:14px">more in <a href="/about/" data-ride data-label="About">about</a>.</p>
+  </section>
 </main>
 
-<!-- ===== ride to previous / next station ===== -->
 <nav class="ridebar" aria-label="Previous and next station">
   <a class="ridebar__prev" href="/about/"><small>← <kbd>←</kbd> back to</small><b>HS01 About</b></a>
   <a class="ridebar__next" href="/projects/"><small>next stop <kbd>→</kbd> →</small><b>HS03 Projects</b></a>
@@ -72,5 +197,26 @@
 </footer>
 
 <div class="doors" aria-hidden="true"><i></i><i></i></div>
+<script>
+{ /* ride-through timeline: fill the line up to the viewport's middle */
+  document.documentElement.classList.add('js');
+  const tl = document.getElementById('ride');
+  const stops = [...tl.querySelectorAll('.stop')];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let raf = 0;
+  const update = () => {
+    raf = 0;
+    const r = tl.getBoundingClientRect();
+    const mark = innerHeight * 0.62;
+    const p = reduce ? 1 : Math.max(0, Math.min(1, (mark - r.top) / r.height));
+    tl.style.setProperty('--p', p.toFixed(4));
+    for (const s of stops) s.classList.toggle('passed', reduce || s.getBoundingClientRect().top + 12 < mark);
+  };
+  const ask = () => { if (!raf) raf = requestAnimationFrame(update); };
+  addEventListener('scroll', ask, { passive: true });
+  addEventListener('resize', ask);
+  update();
+}
+</script>
 </body>
 </html>

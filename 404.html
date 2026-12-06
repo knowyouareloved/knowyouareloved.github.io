@@ -1,16 +1,29 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- ======================================================================
-     STUB generated from /about/ (the station template) — Phase 2 replaces <main>
-     1. set <title>, description, og:url
-     2. set <body data-station="…">  (home | about | experience | projects |
-        photography | contact — see LINE.stations in /assets/line.js)
-     3. edit the .sign (code / kanji / english / prev / next)
-     4. write content inside <main class="platform">
-     5. set the .ridebar prev/next links
-     The linebar markup is identical on every page; line.js marks the current
-     station. Page-specific CSS goes in a <script src="/assets/skyline.js" defer></script>
+<!-- station page built from the /about/ template (see its header comment) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wrong platform · Hiroyuki Sen</title>
+<meta name="description" content="This page does not exist. Ride back to the hiro line.">
+<meta property="og:title" content="Wrong platform · Hiroyuki Sen">
+<meta property="og:description" content="This page does not exist. Ride back to the hiro line.">
+<meta property="og:url" content="https://hiroyukisen.com/404.html">
+<meta name="theme-color" content="#0b0e1f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='white' stroke='%2380c241' stroke-width='6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+.board { margin: 26px 0 8px; background: #0a0a12; border: 2px solid #26232e; border-radius: 14px; overflow: hidden; }
+  .board__row { display: grid; grid-template-columns: 74px 1fr auto; gap: 14px; align-items: center; padding: 14px 18px;
+    border-top: 1px solid #1d1b25; text-decoration: none; color: var(--led); font: 400 17px/1.2 var(--led-font);
+    text-shadow: 0 0 8px rgba(255,180,58,.45); }
+  .board__row:first-child { border-top: 0; }
+  .board__row small { color: #8a6a2a; font-size: 13px; }
+  a.board__row:hover, a.board__row:focus-visible { background: #15131c; color: #ffd27a; }
+  .board__head { color: #8a6a2a; font-size: 13px; padding: 10px 18px; display: grid; grid-template-columns: 74px 1fr auto; gap: 14px; }
+  .lost-code { font: 400 15px/1 var(--led-font); color: var(--torii); letter-spacing: .1em; }
+</style>
+<script src="/assets/skyline.js" defer></script>
 <script src="/assets/line.js" defer></script>
 </head>
 <body class="station" data-station="lost">
@@ -37,7 +50,7 @@
 <!-- ===== band: moving skyline + station sign ===== -->
 <div class="band">
   <canvas class="band__sky" aria-hidden="true"></canvas>
-  <div class="sign" aria-label="Unknown station">
+  <div class="sign" aria-label="Station HS??, Wrong platform">
     <a class="sign__prev" href="/"><small>← back to</small><b>Home</b></a>
     <div class="sign__main">
       <span class="sign__code">HS<br>??</span>
@@ -51,12 +64,23 @@
 
 <!-- ===== content ===== -->
 <main class="platform" id="content">
+<p class="lost-code">ERROR 404 · NO SERVICE</p>
   <h1>wrong platform.</h1>
   <p class="platform__lead">this train doesn't stop here. the page you're looking for doesn't exist, or it moved when the line was rebuilt.</p>
-  <p style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn" href="/">back to home</a><a class="btn btn--ghost" href="/projects/">see projects</a><a class="btn btn--ghost" href="/contact/">contact</a></p>
+
+  <div class="board" role="navigation" aria-label="Departures">
+    <div class="board__head" aria-hidden="true"><span>line</span><span>destination</span><span>platform</span></div>
+    <a class="board__row" href="/" data-ride data-label="Home"><span>HS00</span><span>Home</span><small>1</small></a>
+    <a class="board__row" href="/about/" data-ride data-label="About"><span>HS01</span><span>About</span><small>2</small></a>
+    <a class="board__row" href="/experience/" data-ride data-label="Experience"><span>HS02</span><span>Experience</span><small>3</small></a>
+    <a class="board__row" href="/projects/" data-ride data-label="Projects"><span>HS03</span><span>Projects</span><small>4</small></a>
+    <a class="board__row" href="/photography/" data-ride data-label="Photography"><span>HS04</span><span>Photography</span><small>5</small></a>
+    <a class="board__row" href="/contact/" data-ride data-label="Contact"><span>HS05</span><span>Contact</span><small>6</small></a>
+  </div>
+  <p class="muted">or take the local train to the <a href="/arcade/">arcade</a>.</p>
 </main>
 
-<!-- ===== ride to previous / next station ===== -->
+
 <footer class="site-foot">
   <span>© 2026 Hiroyuki Sen</span>
   <a href="mailto:senhiroyuki99@gmail.com">senhiroyuki99@gmail.com</a>
@@ -67,5 +91,6 @@
 </footer>
 
 <div class="doors" aria-hidden="true"><i></i><i></i></div>
+
 </body>
 </html>

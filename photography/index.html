@@ -1,16 +1,69 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- ======================================================================
-     STUB generated from /about/ (the station template) — Phase 2 replaces <main>
-     1. set <title>, description, og:url
-     2. set <body data-station="…">  (home | about | experience | projects |
-        photography | contact — see LINE.stations in /assets/line.js)
-     3. edit the .sign (code / kanji / english / prev / next)
-     4. write content inside <main class="platform">
-     5. set the .ridebar prev/next links
-     The linebar markup is identical on every page; line.js marks the current
-     station. Page-specific CSS goes in a <script src="/assets/skyline.js" defer></script>
+<!-- station page built from the /about/ template (see its header comment) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photography · Hiroyuki Sen</title>
+<meta name="description" content="Architecture photography by Hiroyuki Sen: 346 photos and 11M+ views on Unsplash.">
+<meta property="og:title" content="Photography · Hiroyuki Sen">
+<meta property="og:description" content="Architecture photography by Hiroyuki Sen: 346 photos and 11M+ views on Unsplash.">
+<meta property="og:url" content="https://hiroyukisen.com/photography/">
+<meta name="theme-color" content="#0b0e1f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='white' stroke='%2380c241' stroke-width='6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+.platform--wide { max-width: 1180px; }
+  .ph-stats { display: flex; flex-wrap: wrap; gap: 10px 26px; margin: 18px 0 22px; }
+  .ph-stat { display: flex; flex-direction: column; }
+  .ph-stat b { font: 700 clamp(28px, 4vw, 40px)/1 var(--ui); letter-spacing: -.02em; color: var(--text); }
+  .ph-stat span { color: var(--text-2); font-size: 14px; margin-top: 4px; }
+  .ph-stat--led b { color: var(--led); font-family: var(--led-font); font-weight: 400; text-shadow: 0 0 12px rgba(255,180,58,.45); }
+
+  .gallery { list-style: none; margin: 34px 0 0; padding: 0; display: grid; gap: 12px;
+    grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-flow: dense; }
+  .tile a { display: block; position: relative; border-radius: 12px; overflow: hidden; background: var(--night-2);
+    aspect-ratio: 2 / 3; outline-offset: 3px; }
+  .tile--big { grid-column: span 2; grid-row: span 2; }
+  .tile img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s cubic-bezier(.2,.7,.2,1), filter .4s; }
+  .tile a::after { content: "view ↗"; position: absolute; left: 10px; bottom: 10px; font: 600 12px/1 var(--ui);
+    padding: 6px 9px; border-radius: 999px; background: rgba(11,14,31,.75); color: var(--text); opacity: 0; transform: translateY(6px); transition: .25s; }
+  .tile a:hover img, .tile a:focus-visible img { transform: scale(1.04); }
+  .tile a:hover::after, .tile a:focus-visible::after { opacity: 1; transform: none; }
+  .tile--wide3 a { aspect-ratio: auto; height: 100%; }
+  @media (max-width: 1000px) and (min-width: 561px) {
+    .gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .tile--big-not3 { grid-column: auto; grid-row: auto; }
+    .tile--wide3 { grid-column: span 2; }
+  }
+  @media (max-width: 560px) { .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .tile--big { grid-column: span 2; grid-row: span 2; } }
+
+  .more { margin-top: 28px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .more p { margin: 0; color: var(--text-2); }
+
+  /* lightbox */
+  .lb { position: fixed; inset: 0; z-index: 90; display: none; background: rgba(4,6,14,.94);
+    grid-template-columns: 64px 1fr 64px; grid-template-rows: 1fr auto; align-items: center; }
+  .lb.open { display: grid; }
+  .lb figure { grid-column: 2; grid-row: 1; margin: 0; height: 100%; display: grid; place-items: center; padding: 56px 0 8px; min-height: 0; }
+  .lb img { max-width: 100%; max-height: calc(100svh - 150px); border-radius: 10px; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+  .lb__bar { grid-column: 1 / -1; grid-row: 2; display: flex; gap: 12px; align-items: center; justify-content: center; flex-wrap: wrap; padding: 12px 16px 22px; }
+  .lb__count { font: 400 15px/1 var(--led-font); color: var(--led); min-width: 64px; text-align: center; }
+  .lb__cap { color: var(--text-2); font-size: 14px; flex-basis: 100%; text-align: center; }
+  .lb button { font: 600 15px/1 var(--ui); color: var(--text); background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2);
+    border-radius: 999px; min-width: 48px; min-height: 48px; cursor: pointer; }
+  .lb button:hover { background: rgba(255,255,255,.16); }
+  .lb__prev { grid-column: 1; grid-row: 1; justify-self: center; }
+  .lb__next { grid-column: 3; grid-row: 1; justify-self: center; }
+  .lb__close { position: absolute; top: 12px; right: 12px; }
+  @media (max-width: 560px) {
+    .lb { grid-template-columns: 0 1fr 0; }
+    .lb__prev, .lb__next { position: absolute; bottom: 74px; }
+    .lb__prev { left: 16px; } .lb__next { right: 16px; }
+    .lb img { max-height: calc(100svh - 210px); }
+  }
+</style>
+<script src="/assets/skyline.js" defer></script>
 <script src="/assets/line.js" defer></script>
 </head>
 <body class="station" data-station="photography">
@@ -50,13 +103,137 @@
 </div>
 
 <!-- ===== content ===== -->
-<main class="platform" id="content">
-  <h1>photography</h1>
-  <p class="platform__lead">this station is being built. the next train arrives very soon.</p>
-  <p><a class="btn btn--ghost" href="/">← back to home</a></p>
+<main class="platform platform--wide" id="content">
+<h1>through the window.</h1>
+  <p class="platform__lead">i've been publishing photos on unsplash since 2020. the ones here are mostly architecture: facades, lines and repetition, often shot looking up.</p>
+  <div class="ph-stats" aria-label="Unsplash stats">
+    <div class="ph-stat ph-stat--led"><b>11M+</b><span>all-time views</span></div>
+    <div class="ph-stat"><b>346</b><span>published photos</span></div>
+    <div class="ph-stat"><b>editorial</b><span>featured in multiple collections</span></div>
+  </div>
+  <p><a class="btn btn--line" href="https://unsplash.com/@hiroyukisenn">see all on unsplash ↗</a></p>
+
+  <ul class="gallery" id="gallery" aria-label="Photos by Hiroyuki Sen">
+      <li class="tile tile--big"><a href="https://unsplash.com/photos/a-building-with-glass-walls-c2uAxnuASlE" data-i="0" data-full="https://images.unsplash.com/photo-1666624832993-c1ee90125ac2?w=1600&q=80&auto=format&fit=max" data-page="https://unsplash.com/photos/a-building-with-glass-walls-c2uAxnuASlE">
+        <img src="https://images.unsplash.com/photo-1666624832993-c1ee90125ac2?w=800&q=80&auto=format&fit=max" srcset="https://images.unsplash.com/photo-1666624832993-c1ee90125ac2?w=400&q=80&auto=format&fit=max 400w, https://images.unsplash.com/photo-1666624832993-c1ee90125ac2?w=800&q=80&auto=format&fit=max 800w, https://images.unsplash.com/photo-1666624832993-c1ee90125ac2?w=1600&q=80&auto=format&fit=max 1600w"
+             sizes="(max-width: 560px) 50vw, (max-width: 1000px) 33vw, 300px"
+             width="800" height="1200" loading="eager" decoding="async" alt="glass tower facade catching warm reflections">
+      </a></li>
+      <li class="tile"><a href="https://unsplash.com/photos/a-close-up-of-a-flag-LL4PIqJkRO8" data-i="1" data-full="https://images.unsplash.com/photo-1655800055333-a0f37ca73907?w=1600&q=80&auto=format&fit=max" data-page="https://unsplash.com/photos/a-close-up-of-a-flag-LL4PIqJkRO8">
+        <img src="https://images.unsplash.com/photo-1655800055333-a0f37ca73907?w=800&q=80&auto=format&fit=max" srcset="https://images.unsplash.com/photo-1655800055333-a0f37ca73907?w=400&q=80&auto=format&fit=max 400w, https://images.unsplash.com/photo-1655800055333-a0f37ca73907?w=800&q=80&auto=format&fit=max 800w, https://images.unsplash.com/photo-1655800055333-a0f37ca73907?w=1600&q=80&auto=format&fit=max 1600w"
+             sizes="(max-width: 560px) 50vw, (max-width: 1000px) 33vw, 300px"
+             width="800" height="1200" loading="eager" decoding="async" alt="streaks of coloured light on a dark background">
+      </a></li>
+      <li class="tile"><a href="https://unsplash.com/photos/a-plane-flying-in-the-sky-near-a-building-c3MOZ5TYQWA" data-i="2" data-full="https://images.unsplash.com/photo-1653527853614-c0aa40da7334?w=1600&q=80&auto=format&fit=max" data-page="https://unsplash.com/photos/a-plane-flying-in-the-sky-near-a-building-c3MOZ5TYQWA">
+        <img src="https://images.unsplash.com/photo-1653527853614-c0aa40da7334?w=800&q=80&auto=format&fit=max" srcset="https://images.unsplash.com/photo-1653527853614-c0aa40da7334?w=400&q=80&auto=format&fit=max 400w, https://images.unsplash.com/photo-1653527853614-c0aa40da7334?w=800&q=80&auto=format&fit=max 800w, https://images.unsplash.com/photo-1653527853614-c0aa40da7334?w=1600&q=80&auto=format&fit=max 1600w"
+             sizes="(max-width: 560px) 50vw, (max-width: 1000px) 33vw, 300px"
+             width="800" height="1200" loading="eager" decoding="async" alt="diagonal lines across a glass tower">
+      </a></li>
+      <li class="tile"><a href="https://unsplash.com/photos/a-black-and-white-photo-of-a-building-abkWDJUHol4" data-i="3" data-full="https://images.unsplash.com/photo-1712074228528-ada36ec53126?w=1600&q=80&auto=format&fit=max" data-page="https://unsplash.com/photos/a-black-and-white-photo-of-a-building-abkWDJUHol4">
+        <img src="https://images.unsplash.com/photo-1712074228528-ada36ec53126?w=800&q=80&auto=format&fit=max" srcset="https://images.unsplash.com/photo-1712074228528-ada36ec53126?w=400&q=80&auto=format&fit=max 400w, https://images.unsplash.com/photo-1712074228528-ada36ec53126?w=800&q=80&auto=format&fit=max 800w, https://images.unsplash.com/photo-1712074228528-ada36ec53126?w=1600&q=80&auto=format&fit=max 1600w"
+             sizes="(max-width: 560px) 50vw, (max-width: 1000px) 33vw, 300px"
+             width="800" height="1200" loading="eager" decoding="async" alt="white vertical fins of an office tower">
+      </a></li>
+      <li class="tile"><a href="https://unsplash.com/photos/a-tall-building-with-a-clock-on-the-side-of-it-yzDOTu0YTQ4" data-i="4" data-full="https://images.unsplash.com/photo-1712074228527-3d5682dc192a?w=1600&q=80&auto=format&fit=max" data-page="https://unsplash.com/photos/a-tall-building-with-a-clock-on-the-side-of-it-yzDOTu0YTQ4">
+        <img src="https://images.unsplash.com/photo-1712074228527-3d5682dc192a?w=800&q=80&auto=format&fit=max" srcset="https://images.unsplash.com/photo-1712074228527-3d5682dc192a?w=400&q=80&auto=format&fit=max 400w, https://images.unsplash.com/photo-1712074228527-3d5682dc192a?w=800&q=80&auto=format&fit=max 800w, https://images.unsplash.com/photo-1712074228527-3d5682dc192a?w=1600&q=80&auto=format&fit=max 1600w"
+             sizes="(max-width: 560px) 50vw, (max-width: 1000px) 33vw, 300px"
+             width="800" height="1200" loading="lazy" decoding="async" alt="black-and-white grid of a tower facade">
+      </a></li>
+      <li class="tile"><a href="https://unsplash.com/photos/a-very-tall-building-with-a-clock-on-its-side-J9ilfcGX2d8" data-i="5" data-full="https://images.unsplash.com/photo-1712074228153-f132ff36c952?w=1600&q=80&auto=format&fit=max" data-page="https://unsplash.com/photos/a-very-tall-building-with-a-clock-on-its-side-J9ilfcGX2d8">
+        <img src="https://images.unsplash.com/photo-1712074228153-f132ff36c952?w=800&q=80&auto=format&fit=max" srcset="https://images.unsplash.com/photo-1712074228153-f132ff36c952?w=400&q=80&auto=format&fit=max 400w, https://images.unsplash.com/photo-1712074228153-f132ff36c952?w=800&q=80&auto=format&fit=max 800w, https://images.unsplash.com/photo-1712074228153-f132ff36c952?w=1600&q=80&auto=format&fit=max 1600w"
+             sizes="(max-width: 560px) 50vw, (max-width: 1000px) 33vw, 300px"
+             width="800" height="1200" loading="lazy" decoding="async" alt="top of a tower against a pale sky">
+      </a></li>
+      <li class="tile"><a href="https://unsplash.com/photos/a-very-tall-building-with-a-sky-in-the-background-mdPdF0b4WrA" data-i="6" data-full="https://images.unsplash.com/photo-1712074228208-6b0de58d6a0b?w=1600&q=80&auto=format&fit=max" data-page="https://unsplash.com/photos/a-very-tall-building-with-a-sky-in-the-background-mdPdF0b4WrA">
+        <img src="https://images.unsplash.com/photo-1712074228208-6b0de58d6a0b?w=800&q=80&auto=format&fit=max" srcset="https://images.unsplash.com/photo-1712074228208-6b0de58d6a0b?w=400&q=80&auto=format&fit=max 400w, https://images.unsplash.com/photo-1712074228208-6b0de58d6a0b?w=800&q=80&auto=format&fit=max 800w, https://images.unsplash.com/photo-1712074228208-6b0de58d6a0b?w=1600&q=80&auto=format&fit=max 1600w"
+             sizes="(max-width: 560px) 50vw, (max-width: 1000px) 33vw, 300px"
+             width="800" height="1200" loading="lazy" decoding="async" alt="dark tower corner seen from below">
+      </a></li>
+      <li class="tile tile--big tile--big-not3"><a href="https://unsplash.com/photos/a-tall-building-with-a-clock-on-the-side-of-it-e5sz934NDgg" data-i="7" data-full="https://images.unsplash.com/photo-1712074228521-3881422d5ec0?w=1600&q=80&auto=format&fit=max" data-page="https://unsplash.com/photos/a-tall-building-with-a-clock-on-the-side-of-it-e5sz934NDgg">
+        <img src="https://images.unsplash.com/photo-1712074228521-3881422d5ec0?w=800&q=80&auto=format&fit=max" srcset="https://images.unsplash.com/photo-1712074228521-3881422d5ec0?w=400&q=80&auto=format&fit=max 400w, https://images.unsplash.com/photo-1712074228521-3881422d5ec0?w=800&q=80&auto=format&fit=max 800w, https://images.unsplash.com/photo-1712074228521-3881422d5ec0?w=1600&q=80&auto=format&fit=max 1600w"
+             sizes="(max-width: 560px) 50vw, (max-width: 1000px) 33vw, 300px"
+             width="800" height="1200" loading="lazy" decoding="async" alt="blue glass tower against the sky">
+      </a></li>
+      <li class="tile"><a href="https://unsplash.com/photos/a-black-and-white-building-with-a-clock-on-the-side-of-it-XfhANV_tHx4" data-i="8" data-full="https://images.unsplash.com/photo-1712074228122-3311e66f48c0?w=1600&q=80&auto=format&fit=max" data-page="https://unsplash.com/photos/a-black-and-white-building-with-a-clock-on-the-side-of-it-XfhANV_tHx4">
+        <img src="https://images.unsplash.com/photo-1712074228122-3311e66f48c0?w=800&q=80&auto=format&fit=max" srcset="https://images.unsplash.com/photo-1712074228122-3311e66f48c0?w=400&q=80&auto=format&fit=max 400w, https://images.unsplash.com/photo-1712074228122-3311e66f48c0?w=800&q=80&auto=format&fit=max 800w, https://images.unsplash.com/photo-1712074228122-3311e66f48c0?w=1600&q=80&auto=format&fit=max 1600w"
+             sizes="(max-width: 560px) 50vw, (max-width: 1000px) 33vw, 300px"
+             width="800" height="1200" loading="lazy" decoding="async" alt="striped facade of dark windows and white bands">
+      </a></li>
+      <li class="tile"><a href="https://unsplash.com/photos/a-plane-flying-in-the-air-near-a-tall-building-d0ESaDCefj0" data-i="9" data-full="https://images.unsplash.com/photo-1712074228135-fc6ee513a1cc?w=1600&q=80&auto=format&fit=max" data-page="https://unsplash.com/photos/a-plane-flying-in-the-air-near-a-tall-building-d0ESaDCefj0">
+        <img src="https://images.unsplash.com/photo-1712074228135-fc6ee513a1cc?w=800&q=80&auto=format&fit=max" srcset="https://images.unsplash.com/photo-1712074228135-fc6ee513a1cc?w=400&q=80&auto=format&fit=max 400w, https://images.unsplash.com/photo-1712074228135-fc6ee513a1cc?w=800&q=80&auto=format&fit=max 800w, https://images.unsplash.com/photo-1712074228135-fc6ee513a1cc?w=1600&q=80&auto=format&fit=max 1600w"
+             sizes="(max-width: 560px) 50vw, (max-width: 1000px) 33vw, 300px"
+             width="800" height="1200" loading="lazy" decoding="async" alt="patterned tower facade against a pale sky">
+      </a></li>
+      <li class="tile tile--big"><a href="https://unsplash.com/photos/background-pattern-K3PtdvlwR_w" data-i="10" data-full="https://images.unsplash.com/photo-1655800055580-7ac3b93b718d?w=1600&q=80&auto=format&fit=max" data-page="https://unsplash.com/photos/background-pattern-K3PtdvlwR_w">
+        <img src="https://images.unsplash.com/photo-1655800055580-7ac3b93b718d?w=800&q=80&auto=format&fit=max" srcset="https://images.unsplash.com/photo-1655800055580-7ac3b93b718d?w=400&q=80&auto=format&fit=max 400w, https://images.unsplash.com/photo-1655800055580-7ac3b93b718d?w=800&q=80&auto=format&fit=max 800w, https://images.unsplash.com/photo-1655800055580-7ac3b93b718d?w=1600&q=80&auto=format&fit=max 1600w"
+             sizes="(max-width: 560px) 50vw, (max-width: 1000px) 33vw, 300px"
+             width="800" height="1200" loading="lazy" decoding="async" alt="diagonal stripes of a building facade">
+      </a></li>
+      <li class="tile"><a href="https://unsplash.com/photos/9L6BaV8sAZA" data-i="11" data-full="https://images.unsplash.com/photo-1662182911222-2b02d7925066?w=1600&q=80&auto=format&fit=max" data-page="https://unsplash.com/photos/9L6BaV8sAZA">
+        <img src="https://images.unsplash.com/photo-1662182911222-2b02d7925066?w=800&q=80&auto=format&fit=max" srcset="https://images.unsplash.com/photo-1662182911222-2b02d7925066?w=400&q=80&auto=format&fit=max 400w, https://images.unsplash.com/photo-1662182911222-2b02d7925066?w=800&q=80&auto=format&fit=max 800w, https://images.unsplash.com/photo-1662182911222-2b02d7925066?w=1600&q=80&auto=format&fit=max 1600w"
+             sizes="(max-width: 560px) 50vw, (max-width: 1000px) 33vw, 300px"
+             width="800" height="1200" loading="lazy" decoding="async" alt="misty forested mountain valley">
+      </a></li>
+      <li class="tile"><a href="https://unsplash.com/photos/a-couple-of-people-that-are-holding-tennis-rackets-o6nP9MzfBYQ" data-i="12" data-full="https://images.unsplash.com/photo-1696918829777-62ebab197fa6?w=1600&q=80&auto=format&fit=max" data-page="https://unsplash.com/photos/a-couple-of-people-that-are-holding-tennis-rackets-o6nP9MzfBYQ">
+        <img src="https://images.unsplash.com/photo-1696918829777-62ebab197fa6?w=800&q=80&auto=format&fit=max" srcset="https://images.unsplash.com/photo-1696918829777-62ebab197fa6?w=400&q=80&auto=format&fit=max 400w, https://images.unsplash.com/photo-1696918829777-62ebab197fa6?w=800&q=80&auto=format&fit=max 800w, https://images.unsplash.com/photo-1696918829777-62ebab197fa6?w=1600&q=80&auto=format&fit=max 1600w"
+             sizes="(max-width: 560px) 50vw, (max-width: 1000px) 33vw, 300px"
+             width="800" height="1200" loading="lazy" decoding="async" alt="two kids with tennis rackets, seen from above">
+      </a></li>
+      <li class="tile"><a href="https://unsplash.com/photos/a-tall-building-with-a-clock-on-the-side-of-it-0SRYVEDR9Gk" data-i="13" data-full="https://images.unsplash.com/photo-1712074228136-ef912c259183?w=1600&q=80&auto=format&fit=max" data-page="https://unsplash.com/photos/a-tall-building-with-a-clock-on-the-side-of-it-0SRYVEDR9Gk">
+        <img src="https://images.unsplash.com/photo-1712074228136-ef912c259183?w=800&q=80&auto=format&fit=max" srcset="https://images.unsplash.com/photo-1712074228136-ef912c259183?w=400&q=80&auto=format&fit=max 400w, https://images.unsplash.com/photo-1712074228136-ef912c259183?w=800&q=80&auto=format&fit=max 800w, https://images.unsplash.com/photo-1712074228136-ef912c259183?w=1600&q=80&auto=format&fit=max 1600w"
+             sizes="(max-width: 560px) 50vw, (max-width: 1000px) 33vw, 300px"
+             width="800" height="1200" loading="lazy" decoding="async" alt="edge of a dark glass tower against a pale sky">
+      </a></li>
+      <li class="tile"><a href="https://unsplash.com/photos/a-tall-building-with-lots-of-windows-next-to-a-street-sign-5k9JuXPbOKE" data-i="14" data-full="https://images.unsplash.com/photo-1712074228175-1ab6067e0318?w=1600&q=80&auto=format&fit=max" data-page="https://unsplash.com/photos/a-tall-building-with-lots-of-windows-next-to-a-street-sign-5k9JuXPbOKE">
+        <img src="https://images.unsplash.com/photo-1712074228175-1ab6067e0318?w=800&q=80&auto=format&fit=max" srcset="https://images.unsplash.com/photo-1712074228175-1ab6067e0318?w=400&q=80&auto=format&fit=max 400w, https://images.unsplash.com/photo-1712074228175-1ab6067e0318?w=800&q=80&auto=format&fit=max 800w, https://images.unsplash.com/photo-1712074228175-1ab6067e0318?w=1600&q=80&auto=format&fit=max 1600w"
+             sizes="(max-width: 560px) 50vw, (max-width: 1000px) 33vw, 300px"
+             width="800" height="1200" loading="lazy" decoding="async" alt="grid of dark windows on a tower">
+      </a></li>
+      <li class="tile"><a href="https://unsplash.com/photos/a-building-that-has-a-bunch-of-chairs-on-it-Lt2UhleTCVM" data-i="15" data-full="https://images.unsplash.com/photo-1712074228648-c181a5948553?w=1600&q=80&auto=format&fit=max" data-page="https://unsplash.com/photos/a-building-that-has-a-bunch-of-chairs-on-it-Lt2UhleTCVM">
+        <img src="https://images.unsplash.com/photo-1712074228648-c181a5948553?w=800&q=80&auto=format&fit=max" srcset="https://images.unsplash.com/photo-1712074228648-c181a5948553?w=400&q=80&auto=format&fit=max 400w, https://images.unsplash.com/photo-1712074228648-c181a5948553?w=800&q=80&auto=format&fit=max 800w, https://images.unsplash.com/photo-1712074228648-c181a5948553?w=1600&q=80&auto=format&fit=max 1600w"
+             sizes="(max-width: 560px) 50vw, (max-width: 1000px) 33vw, 300px"
+             width="800" height="1200" loading="lazy" decoding="async" alt="dark tower with bands of light in its windows">
+      </a></li>
+      <li class="tile"><a href="https://unsplash.com/photos/an-airplane-flying-in-the-sky-over-a-building-1pjYpzKYK5w" data-i="16" data-full="https://images.unsplash.com/photo-1712074228432-f9d1ef073c45?w=1600&q=80&auto=format&fit=max" data-page="https://unsplash.com/photos/an-airplane-flying-in-the-sky-over-a-building-1pjYpzKYK5w">
+        <img src="https://images.unsplash.com/photo-1712074228432-f9d1ef073c45?w=800&q=80&auto=format&fit=max" srcset="https://images.unsplash.com/photo-1712074228432-f9d1ef073c45?w=400&q=80&auto=format&fit=max 400w, https://images.unsplash.com/photo-1712074228432-f9d1ef073c45?w=800&q=80&auto=format&fit=max 800w, https://images.unsplash.com/photo-1712074228432-f9d1ef073c45?w=1600&q=80&auto=format&fit=max 1600w"
+             sizes="(max-width: 560px) 50vw, (max-width: 1000px) 33vw, 300px"
+             width="800" height="1200" loading="lazy" decoding="async" alt="curved fins of a tower, looking up">
+      </a></li>
+      <li class="tile tile--big tile--big-not3"><a href="https://unsplash.com/photos/a-tall-building-with-lots-of-windows-next-to-it-H-vF0iTUsnQ" data-i="17" data-full="https://images.unsplash.com/photo-1712074228932-426a285d335b?w=1600&q=80&auto=format&fit=max" data-page="https://unsplash.com/photos/a-tall-building-with-lots-of-windows-next-to-it-H-vF0iTUsnQ">
+        <img src="https://images.unsplash.com/photo-1712074228932-426a285d335b?w=800&q=80&auto=format&fit=max" srcset="https://images.unsplash.com/photo-1712074228932-426a285d335b?w=400&q=80&auto=format&fit=max 400w, https://images.unsplash.com/photo-1712074228932-426a285d335b?w=800&q=80&auto=format&fit=max 800w, https://images.unsplash.com/photo-1712074228932-426a285d335b?w=1600&q=80&auto=format&fit=max 1600w"
+             sizes="(max-width: 560px) 50vw, (max-width: 1000px) 33vw, 300px"
+             width="800" height="1200" loading="lazy" decoding="async" alt="brown-and-white office facade grid">
+      </a></li>
+      <li class="tile"><a href="https://unsplash.com/photos/a-very-tall-building-with-lots-of-windows-16BCvD05jrw" data-i="18" data-full="https://images.unsplash.com/photo-1712074228190-25f10d0ad847?w=1600&q=80&auto=format&fit=max" data-page="https://unsplash.com/photos/a-very-tall-building-with-lots-of-windows-16BCvD05jrw">
+        <img src="https://images.unsplash.com/photo-1712074228190-25f10d0ad847?w=800&q=80&auto=format&fit=max" srcset="https://images.unsplash.com/photo-1712074228190-25f10d0ad847?w=400&q=80&auto=format&fit=max 400w, https://images.unsplash.com/photo-1712074228190-25f10d0ad847?w=800&q=80&auto=format&fit=max 800w, https://images.unsplash.com/photo-1712074228190-25f10d0ad847?w=1600&q=80&auto=format&fit=max 1600w"
+             sizes="(max-width: 560px) 50vw, (max-width: 1000px) 33vw, 300px"
+             width="800" height="1200" loading="lazy" decoding="async" alt="office facade at night with a few lit windows">
+      </a></li>
+      <li class="tile tile--wide3"><a href="https://unsplash.com/photos/a-very-tall-building-with-lots-of-windows-H8qB5Hy-gbo" data-i="19" data-full="https://images.unsplash.com/photo-1712074228235-cc1fa4e4070f?w=1600&q=80&auto=format&fit=max" data-page="https://unsplash.com/photos/a-very-tall-building-with-lots-of-windows-H8qB5Hy-gbo">
+        <img src="https://images.unsplash.com/photo-1712074228235-cc1fa4e4070f?w=800&q=80&auto=format&fit=max" srcset="https://images.unsplash.com/photo-1712074228235-cc1fa4e4070f?w=400&q=80&auto=format&fit=max 400w, https://images.unsplash.com/photo-1712074228235-cc1fa4e4070f?w=800&q=80&auto=format&fit=max 800w, https://images.unsplash.com/photo-1712074228235-cc1fa4e4070f?w=1600&q=80&auto=format&fit=max 1600w"
+             sizes="(max-width: 560px) 50vw, (max-width: 1000px) 33vw, 300px"
+             width="800" height="1200" loading="lazy" decoding="async" alt="white office building against a pale sky">
+      </a></li>
+  </ul>
+
+  <div class="more">
+    <p>that's 20 of 346.</p>
+    <a class="btn btn--ghost" href="https://unsplash.com/@hiroyukisenn">full portfolio ↗</a>
+  </div>
+
+  <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo viewer" hidden>
+    <button class="lb__close" type="button" aria-label="Close viewer">✕</button>
+    <button class="lb__prev" type="button" aria-label="Previous photo">←</button>
+    <figure><img alt=""></figure>
+    <button class="lb__next" type="button" aria-label="Next photo">→</button>
+    <div class="lb__bar">
+      <span class="lb__count" aria-live="polite"></span>
+      <a class="btn btn--ghost lb__open" href="#" target="_blank" rel="noopener">view on unsplash ↗</a>
+      <span class="lb__cap"></span>
+    </div>
+  </div>
 </main>
 
-<!-- ===== ride to previous / next station ===== -->
 <nav class="ridebar" aria-label="Previous and next station">
   <a class="ridebar__prev" href="/projects/"><small>← <kbd>←</kbd> back to</small><b>HS03 Projects</b></a>
   <a class="ridebar__next" href="/contact/"><small>next stop <kbd>→</kbd> →</small><b>HS05 Contact</b></a>
@@ -72,5 +249,54 @@
 </footer>
 
 <div class="doors" aria-hidden="true"><i></i><i></i></div>
+<script>
+{ /* lightbox: click a tile (or Enter on it) to view large; ←/→ browse, Esc closes */
+  const tiles = [...document.querySelectorAll('#gallery a')];
+  const lb = document.getElementById('lb');
+  const img = lb.querySelector('img'), count = lb.querySelector('.lb__count'),
+        cap = lb.querySelector('.lb__cap'), open = lb.querySelector('.lb__open');
+  let i = 0, opener = null;
+  const show = k => {
+    i = (k + tiles.length) % tiles.length;
+    const t = tiles[i], alt = t.querySelector('img').alt;
+    img.src = t.dataset.full; img.alt = alt;
+    count.textContent = String(i + 1).padStart(2, '0') + ' / ' + tiles.length;
+    cap.textContent = alt; open.href = t.dataset.page;
+    const pre = new Image(); pre.src = tiles[(i + 1) % tiles.length].dataset.full;
+  };
+  const openLb = k => { opener = document.activeElement; lb.hidden = false; lb.classList.add('open');
+    document.body.style.overflow = 'hidden'; show(k); lb.querySelector('.lb__close').focus(); };
+  const closeLb = () => { lb.classList.remove('open'); lb.hidden = true; document.body.style.overflow = '';
+    img.removeAttribute('src'); if (opener) opener.focus(); };
+  tiles.forEach((t, k) => t.addEventListener('click', e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // allow open-in-new-tab
+    e.preventDefault(); openLb(k);
+  }));
+  lb.querySelector('.lb__close').addEventListener('click', closeLb);
+  lb.querySelector('.lb__prev').addEventListener('click', () => show(i - 1));
+  lb.querySelector('.lb__next').addEventListener('click', () => show(i + 1));
+  lb.addEventListener('click', e => { if (e.target === lb || e.target.tagName === 'FIGURE') closeLb(); });
+  // capture phase so the station ←/→ keys don't fire while the viewer is open
+  addEventListener('keydown', e => {
+    if (!lb.classList.contains('open')) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeLb(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); show(i - 1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); show(i + 1); }
+    else if (e.key === 'Tab') { // focus trap
+      const f = [...lb.querySelectorAll('button, a[href]')];
+      const a = f[0], z = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+      else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+      return;
+    } else return;
+    e.stopImmediatePropagation();
+  }, true);
+  // swipe on touch
+  let x0 = null;
+  lb.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+  lb.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 50) show(i + (dx < 0 ? 1 : -1)); x0 = null; });
+}
+</script>
 </body>
 </html>

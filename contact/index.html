@@ -1,16 +1,71 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- ======================================================================
-     STUB generated from /about/ (the station template) — Phase 2 replaces <main>
-     1. set <title>, description, og:url
-     2. set <body data-station="…">  (home | about | experience | projects |
-        photography | contact — see LINE.stations in /assets/line.js)
-     3. edit the .sign (code / kanji / english / prev / next)
-     4. write content inside <main class="platform">
-     5. set the .ridebar prev/next links
-     The linebar markup is identical on every page; line.js marks the current
-     station. Page-specific CSS goes in a <script src="/assets/skyline.js" defer></script>
+<!-- station page built from the /about/ template (see its header comment) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact · Hiroyuki Sen</title>
+<meta name="description" content="Contact Hiroyuki Sen: email senhiroyuki99@gmail.com, LinkedIn, GitHub and Unsplash. Looking for a Tokyo internship, June to December.">
+<meta property="og:title" content="Contact · Hiroyuki Sen">
+<meta property="og:description" content="Contact Hiroyuki Sen: email senhiroyuki99@gmail.com, LinkedIn, GitHub and Unsplash. Looking for a Tokyo internship, June to December.">
+<meta property="og:url" content="https://hiroyukisen.com/contact/">
+<meta name="theme-color" content="#0b0e1f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='white' stroke='%2380c241' stroke-width='6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+/* the ticket: a JR-style magnetic ticket, pale green with a printed pattern */
+  .ticket {
+    --tk: #e9f1dc; --tk-ink: #22311a; --tk-line: #6c9a3d;
+    position: relative; margin: 30px 0 10px; color: var(--tk-ink);
+    background:
+      repeating-linear-gradient(135deg, rgba(108,154,61,.10) 0 2px, transparent 2px 9px),
+      linear-gradient(180deg, #f1f6e8, var(--tk));
+    border-radius: 18px; padding: 26px clamp(18px, 4vw, 34px) 22px;
+    box-shadow: 0 2px 0 #c9d6b6, 0 22px 50px rgba(0,0,0,.45);
+    display: grid; grid-template-columns: 1fr auto; gap: 18px 28px;
+    transform: rotate(-1deg);
+  }
+  .ticket::before, .ticket::after { /* punch notches */
+    content: ""; position: absolute; top: 50%; width: 26px; height: 26px; margin-top: -13px;
+    border-radius: 50%; background: var(--night);
+  }
+  .ticket::before { left: -13px; } .ticket::after { right: -13px; }
+  .ticket__head { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap;
+    border-bottom: 2px dashed rgba(34,49,26,.25); padding-bottom: 12px; }
+  .ticket__kind { font: 900 14px/1 var(--jp); letter-spacing: .3em; color: var(--tk-line); }
+  .ticket__no { font: 400 13px/1 var(--led-font); color: #5d6b52; }
+  .tk-route { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .tk-route b { font: 700 clamp(24px, 4vw, 34px)/1 var(--ui); letter-spacing: -.02em; }
+  .tk-route i { font-style: normal; font-size: 24px; color: var(--tk-line); }
+  .tk-route small { display: block; font: 600 11px/1.3 var(--ui); letter-spacing: .14em; text-transform: uppercase; color: #5d6b52; }
+  .ticket__email { grid-column: 1 / -1; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .ticket__email a { font: 700 clamp(18px, 3.2vw, 26px)/1.2 var(--ui); color: var(--tk-ink); text-decoration-thickness: 2px; text-underline-offset: 4px; overflow-wrap: anywhere; }
+  .copy { font: 600 14px/1 var(--ui); padding: 10px 14px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    background: var(--tk-ink); color: #f1f6e8; border: 0; }
+  .copy[data-done] { background: var(--tk-line); }
+  .ticket__best { grid-column: 1 / -1; margin: 0; font-size: 15.5px; color: #33442a; }
+  .ticket__best b { color: var(--tk-ink); }
+  .ticket__stamp {
+    grid-column: 2; grid-row: 2; align-self: start; width: 92px; height: 92px; border-radius: 50%;
+    border: 3px solid rgba(224,69,43,.75); color: rgba(224,69,43,.85); display: grid; place-items: center; text-align: center;
+    font: 900 13px/1.15 var(--jp); transform: rotate(12deg);
+  }
+  .ticket__stamp span { display: block; font: 700 10px/1.2 var(--ui); letter-spacing: .08em; }
+  .lines { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; margin-top: 40px; }
+  a.line-link { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: var(--radius);
+    background: var(--night-2); border: 1px solid rgba(255,255,255,.08); text-decoration: none; color: var(--text);
+    transition: transform .2s, border-color .2s; }
+  a.line-link:hover, a.line-link:focus-visible { transform: translateY(-3px); border-color: var(--line); }
+  .line-link__dot { width: 38px; height: 38px; flex: none; border-radius: 50%; border: 6px solid var(--c, var(--line)); background: #fff; }
+  .line-link b { display: block; font-size: 17px; }
+  .line-link span { color: var(--text-2); font-size: 14px; }
+  .copy-fallback { margin-top: 8px; font-size: 14px; color: #33442a; }
+  @media (max-width: 560px) {
+    .ticket { grid-template-columns: 1fr; transform: none; }
+    .ticket__stamp { grid-column: 1; grid-row: auto; justify-self: end; width: 78px; height: 78px; margin-top: -8px; }
+  }
+</style>
+<script src="/assets/skyline.js" defer></script>
 <script src="/assets/line.js" defer></script>
 </head>
 <body class="station" data-station="contact">
@@ -44,22 +99,42 @@
       <span class="sign__ja kana" lang="ja" aria-hidden="true">連絡</span>
       <span class="sign__en">Contact</span>
     </div>
-    <span class="sign__next"><small>end of the line</small><b>Terminus</b></span>
+    <a class="sign__next" href="/"><small>terminus →</small><b>Home</b></a>
     <span class="sign__bar" aria-hidden="true"></span>
   </div>
 </div>
 
 <!-- ===== content ===== -->
 <main class="platform" id="content">
-  <h1>contact</h1>
-  <p class="platform__lead">this station is being built. the next train arrives very soon.</p>
-  <p><a class="btn btn--ghost" href="/">← back to home</a></p>
+<h1>get a ticket.</h1>
+  <p class="platform__lead">the fastest way to reach me is email. linkedin works too.</p>
+
+  <div class="ticket" aria-label="Contact ticket">
+    <div class="ticket__head">
+      <span class="ticket__kind" aria-hidden="true">乗車券</span>
+      <span class="ticket__no" aria-hidden="true">HIRO LINE · No. 0005</span>
+    </div>
+    <div class="tk-route" aria-label="Madrid to Tokyo">
+      <div><small>from</small><b>Madrid</b></div><i aria-hidden="true">⟶</i><div><small>to</small><b>Tokyo</b></div>
+    </div>
+    <div class="ticket__stamp" aria-hidden="true">連絡<span>HS05</span></div>
+    <div class="ticket__email">
+      <a href="mailto:senhiroyuki99@gmail.com" id="email">senhiroyuki99@gmail.com</a>
+      <button class="copy" type="button" data-copy="senhiroyuki99@gmail.com">copy email</button>
+    </div>
+    <p class="ticket__best"><b>best for:</b> internships in tokyo (june – december) · finance &gt; esg &gt; data</p>
+  </div>
+
+  <div class="lines">
+    <a class="line-link" href="https://linkedin.com/in/hiroyukisen" style="--c:#0a66c2"><span class="line-link__dot" aria-hidden="true"></span><span><b>LinkedIn</b><span>in/hiroyukisen</span></span></a>
+    <a class="line-link" href="https://github.com/knowyouareloved" style="--c:#9aa3b5"><span class="line-link__dot" aria-hidden="true"></span><span><b>GitHub</b><span>knowyouareloved</span></span></a>
+    <a class="line-link" href="https://unsplash.com/@hiroyukisenn" style="--c:#ffb43a"><span class="line-link__dot" aria-hidden="true"></span><span><b>Unsplash</b><span>@hiroyukisenn</span></span></a>
+  </div>
 </main>
 
-<!-- ===== ride to previous / next station ===== -->
 <nav class="ridebar" aria-label="Previous and next station">
   <a class="ridebar__prev" href="/photography/"><small>← <kbd>←</kbd> back to</small><b>HS04 Photography</b></a>
-  <a class="ridebar__next" href="/"><small>end of the line →</small><b>Back to home</b></a>
+  <a class="ridebar__next" href="/"><small>end of the line <kbd>→</kbd></small><b>back to Home</b></a>
 </nav>
 
 <footer class="site-foot">
@@ -72,5 +147,24 @@
 </footer>
 
 <div class="doors" aria-hidden="true"><i></i><i></i></div>
+<script>
+{ /* copy email: clipboard when allowed, otherwise select the address so it can be copied by hand */
+  const btn = document.querySelector('.copy');
+  const email = btn.dataset.copy;
+  const done = msg => { btn.textContent = msg; btn.setAttribute('data-done', ''); setTimeout(() => { btn.textContent = 'copy email'; btn.removeAttribute('data-done'); }, 2200); };
+  const fallback = () => {
+    const a = document.getElementById('email');
+    const r = document.createRange(); r.selectNodeContents(a);
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    let p = document.querySelector('.copy-fallback');
+    if (!p) { p = document.createElement('p'); p.className = 'copy-fallback'; btn.parentElement.after(p); }
+    p.textContent = 'selected: press ⌘C / Ctrl+C to copy ' + email;
+  };
+  btn.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(email); done('copied ✓'); }
+    catch (e) { fallback(); }
+  });
+}
+</script>
 </body>
 </html>

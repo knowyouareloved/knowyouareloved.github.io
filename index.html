@@ -120,7 +120,7 @@
     .led__row span:first-child { display: none; }
     .led__msg { font-size: 15px; left: 10px; right: 10px; }
     .dest b .kana { display: none; }
-    .dest b { font-size: 15.5px; overflow-wrap: anywhere; }
+    .dest b { font-size: 15.5px; overflow-wrap: normal; word-break: keep-all; hyphens: none; white-space: nowrap; min-width: 0; }
     .dest span.d { display: none; }
     .dest__code { width: 38px; height: 38px; border-width: 3px; font-size: 10px; }
     a.dest { column-gap: 10px; padding: 12px 14px 12px 12px; align-items: center; }
@@ -137,10 +137,10 @@
     .linebar--home { gap: 8px; }
     .linebar--home .linebar__brand b { display: none; }
     .linebar--home .linebar__menu { padding: 9px 11px; }
-    .dest b { font-size: 17px; }
+    .dest b { font-size: clamp(14px, 3.9vw, 16px); letter-spacing: -.02em; }
     .dest span.d { display: none; }
-    a.dest { padding: 12px; }
-    .dest__code { width: 40px; height: 40px; }
+    a.dest { padding: 12px 10px; column-gap: 8px; }
+    .dest__code { width: 34px; height: 34px; font-size: 9.5px; }
   }
 </style>
 <script src="/assets/skyline.js" defer></script>

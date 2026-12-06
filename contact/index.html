@@ -158,7 +158,7 @@
     const s = getSelection(); s.removeAllRanges(); s.addRange(r);
     let p = document.querySelector('.copy-fallback');
     if (!p) { p = document.createElement('p'); p.className = 'copy-fallback'; btn.parentElement.after(p); }
-    p.textContent = 'selected: press ⌘C / Ctrl+C to copy ' + email;
+    p.textContent = (matchMedia('(hover: none) and (pointer: coarse)').matches ? 'selected: tap and hold to copy ' : 'selected: press ⌘C / Ctrl+C to copy ') + email;
   };
   btn.addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(email); done('copied ✓'); }

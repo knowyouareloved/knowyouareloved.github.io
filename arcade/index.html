@@ -64,6 +64,8 @@
     font:clamp(12px,2vw,18px) var(--pixel); color:var(--paper)}
   .clickme span{background:rgba(12,10,28,.85); border:2px solid var(--paper); padding:8px 14px; box-shadow:3px 3px 0 var(--red)}
   .clickme[hidden]{display:none}
+  .touch-only{display:none}
+  @media (hover:none) and (pointer:coarse){ .kbd-only{display:none} .touch-only{display:inline} }
   .pad{display:none; margin:22px auto 0; width:max-content; grid-template-columns:repeat(3,52px) 20px 62px; grid-template-rows:repeat(2,46px); gap:6px}
   .pad button{font:18px var(--pixel); color:var(--paper); background:var(--indigo); border:2px solid var(--paper); box-shadow:2px 2px 0 var(--ink); touch-action:none; user-select:none; -webkit-user-select:none}
   .pad button:active{background:var(--red)}
@@ -160,7 +162,7 @@
   <div class="game" id="game" tabindex="0" role="application" aria-label="pixel tokyo street. walk with W A S D or the arrow keys, press E at a door to open a section. the same content is in the sections below.">
     <canvas id="cv" width="640" height="360"></canvas>
     <div class="prompt" id="prompt" aria-live="polite"></div>
-    <button class="clickme" id="clickme" type="button"><span>▶ click to play</span></button>
+    <button class="clickme" id="clickme" type="button"><span><span class="kbd-only">▶ click to play</span><span class="touch-only">▶ tap to play</span></span></button>
   </div>
   <div class="pad" id="pad" aria-hidden="true">
     <button class="u" data-k="up">▲</button>
@@ -598,7 +600,7 @@
     if (!n && Math.abs(player.x - cat.x) < 10 && Math.abs(player.y - cat.y) < 10) n = {id:"cat", name:"the cat", label:"say hi", tpl:"tpl-cat", title:"the cat"};
     if (n !== near) {
       near = n;
-      if (n) { promptEl.innerHTML = "press <b>E</b> " + (n.id === "cat" ? "to say hi to the cat" : "to enter the " + n.name + " · " + n.label); promptEl.classList.add("on"); }
+      if (n) { promptEl.innerHTML = (matchMedia("(hover: none) and (pointer: coarse)").matches ? "tap <b>E</b> " : "press <b>E</b> ") + (n.id === "cat" ? "to say hi to the cat" : "to enter the " + n.name + " · " + n.label); promptEl.classList.add("on"); }
       else promptEl.classList.remove("on");
     }
   }

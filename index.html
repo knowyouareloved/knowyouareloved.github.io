@@ -42,8 +42,9 @@
     background-image: radial-gradient(rgba(255,180,58,.07) 1px, transparent 1.4px); background-size: 4px 4px;
   }
   .led__row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 12px; color: #d38f2a; }
-  .led__msg { position: absolute; left: 14px; right: 14px; bottom: 6px; font-size: 19px; line-height: 1.2; white-space: nowrap; opacity: 0; transform: translateY(6px); transition: opacity .35s, transform .35s; text-shadow: 0 0 6px rgba(255,180,58,.55); }
-  .led__msg.on { opacity: 1; transform: none; }
+  .led__msg { position: absolute; left: 14px; right: 14px; bottom: 6px; font-size: 19px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity .2s, transform .2s, visibility 0s linear .2s; text-shadow: 0 0 6px rgba(255,180,58,.55); }
+  /* one message at a time: the next one waits until the old one has gone */
+  .led__msg.on { opacity: 1; visibility: visible; transform: none; transition: opacity .25s ease .22s, transform .25s ease .22s, visibility 0s linear 0s; }
   .led__msg .kana { font-family: var(--led-font); }
 
   .cabin { flex: 1; display: flex; flex-direction: column; padding: 26px max(3.5vw, 16px) 0; gap: 22px; position: relative; }
@@ -102,7 +103,7 @@
   .dest b .kana { font-size: 12px; font-weight: 700; color: #8b8676; letter-spacing: .05em; }
   .dest span.d { font-size: 13.5px; line-height: 1.3; color: #555869; }
   .wall-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 2px 2px 0; color: #a3a8b8; font-size: 13.5px; }
-  .wall-foot a { color: #cfd3dd; }
+  .wall-foot a { color: #cfd3dd; display: inline-block; padding: 10px 0; }
   .wall-foot .keys kbd { font: 600 11px/1 var(--ui); border: 1px solid #5a5f70; border-radius: 4px; padding: 2px 6px; color: #cfd3dd; }
   .seat {
     height: 46px; margin: 14px calc(-1 * max(3.5vw, 16px)) 0; border-top: 6px solid #9aa1ae;
@@ -117,21 +118,41 @@
   }
   @media (max-width: 860px) {
     .led { min-width: 0; flex: 1; margin-left: 0; height: 50px; padding: 6px 10px; }
-    .led__row span:first-child { display: none; }
-    .led__msg { font-size: 15px; left: 10px; right: 10px; }
+    .led { height: 44px; padding: 0 10px; }
+    .led__row { display: none; }
+    .led__msg { top: 0; bottom: 0; display: flex; align-items: center; font-size: clamp(12.5px, 3.7vw, 15px); left: 10px; right: 10px; }
     .dest b .kana { display: none; }
     .dest b { font-size: 15.5px; overflow-wrap: normal; word-break: keep-all; hyphens: none; white-space: nowrap; min-width: 0; }
     .dest span.d { display: none; }
+    .dest b { grid-row: 1 / 3; align-self: center; }
     .dest__code { width: 38px; height: 38px; border-width: 3px; font-size: 10px; }
     a.dest { column-gap: 10px; padding: 12px 14px 12px 12px; align-items: center; }
     .linebar--home .linebar__brand small { display: none; }
     .cabin { padding-top: 18px; gap: 16px; }
     .straps { height: 90px; }
     .strap:nth-child(n+5) { display: none; }
-    .window { flex: none; height: 58svh; min-height: 360px; border-width: 10px; border-radius: 24px; }
+    .window { flex: none; height: 54vh; height: 52svh; min-height: 330px; border-width: 10px; border-radius: 24px; }
     .overlay { top: auto; height: 62%; width: 100%; background: linear-gradient(0deg, rgba(6,8,20,.92) 0%, rgba(6,8,20,.7) 55%, transparent 100%); padding: 22px; }
     .dests { grid-template-columns: 1fr 1fr; }
     .dests li:last-child { grid-column: 1 / -1; }
+  }
+  @media (max-width: 860px) {
+    /* shorter straps on phones so the rings never sit on the name */
+    .straps { height: 64px; }
+    .strap::before { height: 22px; }
+    .strap::after { width: 20px; height: 20px; border-width: 4px; }
+    .overlay { height: auto; max-height: 100%; padding-top: 64px; }
+  }
+  @media (orientation: landscape) and (max-height: 520px) {
+    /* phone on its side: window and stations share the screen */
+    .window { height: 74vh; height: 74svh; min-height: 0; }
+    .overlay { width: 62%; height: 100%; top: 0; padding: 18px 22px; justify-content: flex-end;
+      background: linear-gradient(90deg, rgba(6,8,20,.9) 0%, rgba(6,8,20,.65) 70%, transparent 100%); }
+    .overlay h1 { font-size: clamp(34px, 7vh, 48px); }
+    .overlay p { font-size: 14px; }
+    .straps { display: none; }
+    .dests { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .dests li:last-child { grid-column: auto; }
   }
   @media (max-width: 420px) {
     .linebar--home { gap: 8px; }
@@ -205,7 +226,7 @@
     </nav>
 
     <div class="wall-foot">
-      <span class="keys">pick a stop, or press <kbd>→</kbd> to ride to the next one</span>
+      <span class="keys"><span class="kbd-only">pick a stop, or press <kbd>→</kbd> to ride to the next one</span><span class="touch-only">tap a stop to ride there</span></span>
       <span><a href="/arcade/" data-ride data-label="Arcade">take the local train → arcade</a></span>
     </div>
     <div class="seat" aria-hidden="true"></div>
@@ -232,6 +253,13 @@
       }
       ride.setSpeed(0, 850);
       return 820;
+    });
+    // back button restores this page from cache: start moving again, reset the panel
+    window.addEventListener("pageshow", function (e) {
+      if (!e.persisted) return;
+      ride.setSpeed(1, 600);
+      var m = document.getElementById("led-main");
+      if (m) m.textContent = "NEXT · HS01 ABOUT";
     });
   });
 </script>

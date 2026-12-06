@@ -436,3 +436,30 @@ a.pcard:hover .pcard__go::after { transform: translateX(5px); }
 .route__stop:not(:last-child)::after { content: ""; position: absolute; left: 21px; top: 24px; bottom: -6px; width: 6px; background: var(--line); z-index: 0; }
 .route__stop::before { z-index: 1; }
 .coursework-item .chips { margin-top: 14px; }
+
+/* ------------------------------------------------------------ mobile QA */
+/* keyboard hints only where there is a keyboard-ish pointer */
+.touch-only { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  kbd, .kbd-only { display: none !important; }
+  .touch-only { display: inline; }
+}
+@media (max-width: 560px) {
+  /* station sign: name on its own row, prev/next underneath, nothing collides */
+  .band { height: 244px; }
+  .sign { grid-template-columns: 1fr 1fr; padding: 12px 14px 0; bottom: 16px; width: min(560px, 92vw); }
+  .sign__main { grid-column: 1 / -1; grid-row: 1; padding: 0 0 6px; }
+  .sign__ja { font-size: clamp(26px, 8.6vw, 36px); white-space: nowrap; letter-spacing: .03em; }
+  .sign__prev { grid-column: 1; grid-row: 2; }
+  .sign__next { grid-column: 2; grid-row: 2; }
+  .sign__prev, .sign__next { padding: 6px 0 12px; min-height: 44px; display: flex; flex-direction: column; justify-content: center; }
+  .sign__prev b, .sign__next b { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sign__bar { grid-row: 3; }
+  .ridebar a { padding: 16px 18px; }
+}
+/* thumb-sized footer links on any touch screen, portrait or landscape */
+@media (pointer: coarse) {
+  .site-foot { gap: 4px 20px; padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
+  .site-foot a { display: inline-block; padding: 11px 0; }
+  .linebar__brand { min-height: 44px; display: inline-flex; align-items: center; }
+}

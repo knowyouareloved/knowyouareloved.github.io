@@ -106,11 +106,15 @@
     // mobile line map
     const btn = document.querySelector(".linebar__menu"), map = document.querySelector(".linemap");
     if (btn && map) {
-      btn.addEventListener("click", () => {
-        const open = map.classList.toggle("open");
+      const label = btn.innerHTML;
+      const sync = () => {
+        const open = map.classList.contains("open");
         btn.setAttribute("aria-expanded", open ? "true" : "false");
+        btn.innerHTML = open ? "✕ Close" : label;
         document.body.style.overflow = open ? "hidden" : "";
-      });
+      };
+      btn.addEventListener("click", () => { map.classList.toggle("open"); sync(); });
+      new MutationObserver(sync).observe(map, { attributes: true, attributeFilter: ["class"] });
       document.addEventListener("keydown", e => { if (e.key === "Escape" && map.classList.contains("open")) btn.click(); });
     }
 

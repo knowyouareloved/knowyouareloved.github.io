@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- generated from the about/ station template (phase 2B). edit content, keep the chrome identical. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coursework · Projects · Hiroyuki Sen</title>
+<meta name="description" content="IE University team projects: a football analytics platform on MongoDB, Neo4j and Redis, Zara smart returns process redesign, and data preparation for machine learning.">
+<meta property="og:title" content="Coursework · Projects · Hiroyuki Sen">
+<meta property="og:description" content="IE University team projects: a football analytics platform on MongoDB, Neo4j and Redis, Zara smart returns process redesign, and data preparation for machine learning.">
+<meta property="og:url" content="https://hiroyukisen.com/projects/coursework/">
+<meta name="theme-color" content="#0b0e1f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='white' stroke='%2380c241' stroke-width='6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/skyline.js" defer></script>
+<script src="/assets/line.js" defer></script>
+</head>
+<body class="station" data-station="projects">
+<a class="skip" href="#content">Skip to content</a>
+
+<header class="linebar">
+  <a class="linebar__brand" href="/" aria-label="the hiro line, home">
+    <span class="roundel" aria-hidden="true">HS</span>
+    <span><b>the hiro line</b><small>hiroyuki sen</small></span>
+  </a>
+  <nav aria-label="Line map">
+    <ol class="linemap" id="linemap">
+      <li><a class="stn" href="/about/"><span class="stn__code">HS01</span><span class="stn__en">About</span><span class="stn__ja kana">自己紹介</span></a></li>
+      <li><a class="stn" href="/experience/"><span class="stn__code">HS02</span><span class="stn__en">Experience</span><span class="stn__ja kana">経歴</span></a></li>
+      <li><a class="stn" href="/projects/" aria-current="page"><span class="stn__code">HS03</span><span class="stn__en">Projects</span><span class="stn__ja kana">制作</span></a></li>
+      <li><a class="stn" href="/photography/"><span class="stn__code">HS04</span><span class="stn__en">Photography</span><span class="stn__ja kana">写真</span></a></li>
+      <li><a class="stn" href="/contact/"><span class="stn__code">HS05</span><span class="stn__en">Contact</span><span class="stn__ja kana">連絡</span></a></li>
+    </ol>
+  </nav>
+  <button class="linebar__menu" aria-controls="linemap" aria-expanded="false">☰ Line map</button>
+</header>
+
+<div class="band">
+  <canvas class="band__sky" aria-hidden="true"></canvas>
+  <div class="sign" aria-label="Station HS03-4, coursework">
+    <a class="sign__prev" href="/projects/read-receipts/"><small>← from</small><b>read receipts</b></a>
+    <div class="sign__main">
+      <span class="sign__code">HS<br>03·4</span>
+      <span class="sign__ja kana" lang="ja" aria-hidden="true">課題</span>
+      <span class="sign__en">coursework</span>
+    </div>
+    <a class="sign__next" href="/photography/"><small>next →</small><b>Photography</b></a>
+    <span class="sign__bar" aria-hidden="true"></span>
+  </div>
+</div>
+
+<main class="platform" id="content">
+<p class="case-hero__kicker"><span>HS03-4 · coursework at IE University</span></p>
+<h1>coursework</h1>
+<p class="platform__lead">three team projects from the business administration + data &amp; business analytics dual degree: databases, process redesign, and getting data ready for machine learning.</p>
+<div class="case-hero__links"><a class="btn btn--ghost" href="#football">jump to football analytics</a><a class="btn btn--ghost" href="#zara">zara smart returns</a><a class="btn btn--ghost" href="#ml">data prep for ml</a></div>
+
+<section class="coursework-item" id="football" aria-labelledby="fb-t">
+  <p class="case-hero__kicker"><span>advanced data structures &amp; storage · team project</span></p>
+  <h2 id="fb-t">football analytics on three nosql databases</h2>
+  <p>a football analytics platform where each database does the job it's best at, presented to the class with a live demo.</p>
+  <div class="route-wrap"><p class="route-wrap__title">ROUTE · ONE PLATFORM, THREE DATABASES</p><ol class="route"><li class="route__stop"><span class="route__code">STOP 01</span><span class="route__name">MongoDB · player profiles</span><span class="route__detail">player profiles stored as documents.</span></li><li class="route__stop"><span class="route__code">STOP 02</span><span class="route__name">Neo4j · relationship mapping</span><span class="route__detail">relationships mapped and queried as a graph.</span></li><li class="route__stop"><span class="route__code">STOP 03</span><span class="route__name">Redis · real-time caching</span><span class="route__detail">an in-memory cache for real-time reads.</span></li><li class="route__stop route__stop--end"><span class="route__code">STOP 04</span><span class="route__name">live demo</span><span class="route__detail">the three working together, shown live in the final presentation.</span></li></ol></div>
+  <div class="chips"><span class="chip">MongoDB</span><span class="chip">Neo4j / Cypher</span><span class="chip">Redis</span><span class="chip">data modelling</span></div>
+</section>
+
+<section class="coursework-item" id="zara" aria-labelledby="zr-t">
+  <p class="case-hero__kicker"><span>business data &amp; it · team project</span></p>
+  <h2 id="zr-t">zara smart returns</h2>
+  <p>a digital transformation of zara's reverse logistics: how a return moves today, how it could move, and how you'd measure whether it worked.</p>
+  <div class="route-wrap"><p class="route-wrap__title">ROUTE · AS-IS → TO-BE</p><ol class="route"><li class="route__stop"><span class="route__code">STOP 01</span><span class="route__name">as-is process</span><span class="route__detail">the current returns flow mapped in BPMN, with swimlanes by department.</span></li><li class="route__stop"><span class="route__code">STOP 02</span><span class="route__name">to-be process</span><span class="route__detail">the redesigned flow, also in BPMN.</span></li><li class="route__stop"><span class="route__code">STOP 03</span><span class="route__name">data model</span><span class="route__detail">an ERD for the data the new process needs.</span></li><li class="route__stop"><span class="route__code">STOP 04</span><span class="route__name">ui mock-ups</span><span class="route__detail">screens for the redesigned returns experience.</span></li><li class="route__stop route__stop--end"><span class="route__code">STOP 05</span><span class="route__name">kpi dashboard</span><span class="route__detail">an excel dashboard with pivottables and slicers to track the process.</span></li></ol></div>
+  <div class="chips"><span class="chip">BPMN</span><span class="chip">ERD</span><span class="chip">UI mock-ups</span><span class="chip">Excel</span><span class="chip">PivotTables</span></div>
+</section>
+
+<section class="coursework-item" id="ml" aria-labelledby="ml-t">
+  <p class="case-hero__kicker"><span>ai-machine learning foundations · 2026</span></p>
+  <h2 id="ml-t">data preparation for machine learning</h2>
+  <p>most of machine learning is getting the data ready. this project compared the main preparation techniques on a building permits dataset with 198,900 records.</p>
+  <div class="route-wrap"><p class="route-wrap__title">ROUTE · RAW DATA → MODEL-READY</p><ol class="route"><li class="route__stop"><span class="route__code">STOP 01</span><span class="route__name">missing values</span><span class="route__detail">compared imputation techniques for the gaps in the data.</span></li><li class="route__stop"><span class="route__code">STOP 02</span><span class="route__name">scaling</span><span class="route__detail">compared ways of putting numeric features on comparable scales.</span></li><li class="route__stop"><span class="route__code">STOP 03</span><span class="route__name">encoding</span><span class="route__detail">compared ways of turning categories into numbers a model can use.</span></li><li class="route__stop route__stop--end"><span class="route__code">STOP 04</span><span class="route__name">comparison</span><span class="route__detail">set the techniques side by side on the same 198,900-record dataset.</span></li></ol></div>
+  <div class="chips"><span class="chip">Python</span><span class="chip">data cleaning</span><span class="chip">feature engineering</span></div>
+</section>
+
+<section class="block" aria-labelledby="more">
+  <h2 class="block__title" id="more">Want the details?</h2>
+  <p>these were team projects for class, so the files stay with the teams and there are no public links. if you'd like a walkthrough of any of them, <a href="/contact/">get in touch</a>.</p>
+</section>
+
+<nav class="pnav" aria-label="Other projects"><a class="pnav__prev" href="/projects/read-receipts/" data-ride><small>← previous project</small><b>read receipts</b></a><span></span><a class="pnav__all" href="/projects/" data-ride><small>back to</small><b>HS03 · all projects</b></a></nav>
+</main>
+
+<nav class="ridebar" aria-label="Previous and next station">
+  <a class="ridebar__prev" href="/experience/"><small>← <kbd>←</kbd> back to</small><b>HS02 Experience</b></a>
+  <a class="ridebar__next" href="/photography/"><small>next stop <kbd>→</kbd> →</small><b>HS04 Photography</b></a>
+</nav>
+
+<footer class="site-foot">
+  <span>© 2026 Hiroyuki Sen</span>
+  <a href="mailto:senhiroyuki99@gmail.com">senhiroyuki99@gmail.com</a>
+  <a href="https://linkedin.com/in/hiroyukisen">LinkedIn</a>
+  <a href="https://github.com/knowyouareloved">GitHub</a>
+  <a href="https://unsplash.com/@hiroyukisenn">Unsplash</a>
+  <a href="/arcade/">arcade</a>
+</footer>
+
+<div class="doors" aria-hidden="true"><i></i><i></i></div>
+</body>
+</html>

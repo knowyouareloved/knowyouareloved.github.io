@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- generated from the about/ station template (phase 2B). edit content, keep the chrome identical. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>spendscape · Projects · Hiroyuki Sen</title>
+<meta name="description" content="Case study: a browser-only personal finance dashboard that parses messy bank CSVs, finds subscriptions and flags unusual charges with robust statistics.">
+<meta property="og:title" content="spendscape · Projects · Hiroyuki Sen">
+<meta property="og:description" content="Case study: a browser-only personal finance dashboard that parses messy bank CSVs, finds subscriptions and flags unusual charges with robust statistics.">
+<meta property="og:url" content="https://hiroyukisen.com/projects/spendscape/">
+<meta name="theme-color" content="#0b0e1f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='white' stroke='%2380c241' stroke-width='6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/skyline.js" defer></script>
+<script src="/assets/line.js" defer></script>
+</head>
+<body class="station" data-station="projects">
+<a class="skip" href="#content">Skip to content</a>
+
+<header class="linebar">
+  <a class="linebar__brand" href="/" aria-label="the hiro line, home">
+    <span class="roundel" aria-hidden="true">HS</span>
+    <span><b>the hiro line</b><small>hiroyuki sen</small></span>
+  </a>
+  <nav aria-label="Line map">
+    <ol class="linemap" id="linemap">
+      <li><a class="stn" href="/about/"><span class="stn__code">HS01</span><span class="stn__en">About</span><span class="stn__ja kana">自己紹介</span></a></li>
+      <li><a class="stn" href="/experience/"><span class="stn__code">HS02</span><span class="stn__en">Experience</span><span class="stn__ja kana">経歴</span></a></li>
+      <li><a class="stn" href="/projects/" aria-current="page"><span class="stn__code">HS03</span><span class="stn__en">Projects</span><span class="stn__ja kana">制作</span></a></li>
+      <li><a class="stn" href="/photography/"><span class="stn__code">HS04</span><span class="stn__en">Photography</span><span class="stn__ja kana">写真</span></a></li>
+      <li><a class="stn" href="/contact/"><span class="stn__code">HS05</span><span class="stn__en">Contact</span><span class="stn__ja kana">連絡</span></a></li>
+    </ol>
+  </nav>
+  <button class="linebar__menu" aria-controls="linemap" aria-expanded="false">☰ Line map</button>
+</header>
+
+<div class="band">
+  <canvas class="band__sky" aria-hidden="true"></canvas>
+  <div class="sign" aria-label="Station HS03-2, spendscape">
+    <a class="sign__prev" href="/projects/tokyo-comps/"><small>← from</small><b>tokyo comps</b></a>
+    <div class="sign__main">
+      <span class="sign__code">HS<br>03·2</span>
+      <span class="sign__ja kana" lang="ja" aria-hidden="true">家計簿</span>
+      <span class="sign__en">spendscape</span>
+    </div>
+    <a class="sign__next" href="/projects/read-receipts/"><small>next →</small><b>read receipts</b></a>
+    <span class="sign__bar" aria-hidden="true"></span>
+  </div>
+</div>
+
+<main class="platform" id="content">
+<p class="case-hero__kicker"><span>HS03-2 · data tool</span></p>
+<h1>spendscape</h1>
+<p class="platform__lead">see where your money actually goes, without handing your bank data to anyone. a personal-finance dashboard that runs entirely in your browser.</p>
+<div class="case-hero__links"><a class="btn btn--line" href="/spendscape/?demo">try the live demo ↗</a><a class="btn btn--ghost" href="https://github.com/knowyouareloved/spendscape" rel="noopener">code on GitHub ↗</a></div>
+<div class="statrow"><div class="stat"><b>0</b><span>dependencies, no build step</span></div><div class="stat"><b>100+</b><span>merchant keyword rules</span></div><div class="stat"><b>18</b><span>unit and end-to-end tests in CI</span></div><div class="stat"><b>0</b><span>bytes sent to a server</span></div></div>
+
+<section class="block" aria-labelledby="problem">
+  <h2 class="block__title" id="problem">The problem</h2>
+  <p>banking apps show you a list of transactions. they rarely tell you that you're paying for three streaming services, that one of them quietly went up, or that last month's dining bill was double your usual. most tools that do want you to link your bank account to their servers.</p>
+</section>
+
+<section class="block" aria-labelledby="built">
+  <h2 class="block__title" id="built">What I built</h2>
+  <ul class="lede-list"><li><b>a parser for messy bank exports</b>: commas or semicolons, 1,234.56 or 1.234,56, day-first or month-first dates, one amount column or separate debit and credit, headers in english or spanish.</li><li><b>categorisation</b> with keyword rules for 100+ common merchants that learns from your corrections (stored only in your browser).</li><li><b>subscription detection</b> for weekly, monthly, quarterly and yearly charges, including ones that got more expensive and ones you've already cancelled.</li><li><b>unusual-charge flags</b> using robust statistics, plus hand-made SVG charts (stacked bars, donut, top merchants, a calendar heatmap) and plain-language insights.</li></ul>
+</section>
+
+<section class="block" aria-labelledby="how">
+  <h2 class="block__title" id="how">How it works</h2>
+  <div class="route-wrap"><p class="route-wrap__title">ROUTE · CSV → INSIGHTS</p><ol class="route"><li class="route__stop"><span class="route__code">STOP 01</span><span class="route__name">read the file</span><span class="route__detail">the browser reads your csv with the FileReader API. nothing is uploaded; there is no backend.</span></li><li class="route__stop"><span class="route__code">STOP 02</span><span class="route__name">parse + normalise</span><span class="route__detail">detect the delimiter, map columns by header name, and infer the date order from the whole file: if any first part is above 12, it has to be the day.</span></li><li class="route__stop"><span class="route__code">STOP 03</span><span class="route__name">name the merchant</span><span class="route__detail">strip card boilerplate, masked numbers, dates and domains so 'CARD PAYMENT NETFLIX.COM 4829***' and 'NETFLIX.COM 5521' become the same merchant, then apply the rules.</span></li><li class="route__stop"><span class="route__code">STOP 04</span><span class="route__name">find patterns</span><span class="route__detail">median gap between charges → cadence; stable amounts and on-schedule gaps → subscription; a modified z-score above 3.5 → unusual charge.</span></li><li class="route__stop route__stop--end"><span class="route__code">STOP 05</span><span class="route__name">draw it</span><span class="route__detail">SVG charts with no library, and a heatmap with quantile colour buckets so one huge day doesn't wash out the year.</span></li></ol></div>
+</section>
+
+<section class="block" aria-labelledby="decisions">
+  <h2 class="block__title" id="decisions">Decisions &amp; trade-offs</h2>
+  <div class="decisions"><div class="decision"><h3>privacy over convenience</h3><p>no accounts and no server means no bank sync, but it also means your statements never leave the tab. for money data, that trade felt right.</p></div><div class="decision"><h3>robust statistics for anomalies</h3><p>a normal z-score lets one €1,299 laptop inflate the average and hide itself. the modified z-score uses the median and MAD, so a big purchase stands out instead of skewing the baseline.</p></div><div class="decision"><h3>infer, don't ask</h3><p>rather than asking which date format a file uses, the parser looks at every row and decides. fewer settings, fewer mistakes.</p></div><div class="decision"><h3>zero dependencies</h3><p>vanilla javascript, no build step, no chart library. it loads fast, it's easy to audit, and the tests run in node or the browser.</p></div></div>
+</section>
+
+<section class="block" aria-labelledby="stack">
+  <h2 class="block__title" id="stack">Stack</h2>
+  <div class="chips"><span class="chip">JavaScript (ES modules)</span><span class="chip">HTML</span><span class="chip">CSS</span><span class="chip">SVG</span><span class="chip">FileReader API</span><span class="chip">localStorage</span><span class="chip">GitHub Actions</span><span class="chip">GitHub Pages</span></div>
+</section>
+
+<section class="block" aria-labelledby="next">
+  <h2 class="block__title" id="next">What I&#x27;d do next</h2>
+  <ul class="lede-list"><li>budget targets per category with progress bars.</li><li>importing several accounts at once, with transfers between them de-duplicated.</li><li>forecasting the next three months from recurring charges plus seasonal averages.</li><li>an optional on-device categoriser trained on your own corrections.</li></ul>
+</section>
+
+<nav class="pnav" aria-label="Other projects"><a class="pnav__prev" href="/projects/tokyo-comps/" data-ride><small>← previous project</small><b>tokyo comps</b></a><a class="pnav__next" href="/projects/read-receipts/" data-ride><small>next project →</small><b>read receipts</b></a><a class="pnav__all" href="/projects/" data-ride><small>back to</small><b>HS03 · all projects</b></a></nav>
+</main>
+
+<nav class="ridebar" aria-label="Previous and next station">
+  <a class="ridebar__prev" href="/experience/"><small>← <kbd>←</kbd> back to</small><b>HS02 Experience</b></a>
+  <a class="ridebar__next" href="/photography/"><small>next stop <kbd>→</kbd> →</small><b>HS04 Photography</b></a>
+</nav>
+
+<footer class="site-foot">
+  <span>© 2026 Hiroyuki Sen</span>
+  <a href="mailto:senhiroyuki99@gmail.com">senhiroyuki99@gmail.com</a>
+  <a href="https://linkedin.com/in/hiroyukisen">LinkedIn</a>
+  <a href="https://github.com/knowyouareloved">GitHub</a>
+  <a href="https://unsplash.com/@hiroyukisenn">Unsplash</a>
+  <a href="/arcade/">arcade</a>
+</footer>
+
+<div class="doors" aria-hidden="true"><i></i><i></i></div>
+</body>
+</html>

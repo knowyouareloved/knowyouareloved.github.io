@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- generated from the about/ station template (phase 2B). edit content, keep the chrome identical. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>read receipts · Projects · Hiroyuki Sen</title>
+<meta name="description" content="Case study: a local-first tool that turns a WhatsApp chat export into a data-backed relationship report, with an LLM narrator held to computed stats.">
+<meta property="og:title" content="read receipts · Projects · Hiroyuki Sen">
+<meta property="og:description" content="Case study: a local-first tool that turns a WhatsApp chat export into a data-backed relationship report, with an LLM narrator held to computed stats.">
+<meta property="og:url" content="https://hiroyukisen.com/projects/read-receipts/">
+<meta name="theme-color" content="#0b0e1f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='white' stroke='%2380c241' stroke-width='6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/skyline.js" defer></script>
+<script src="/assets/line.js" defer></script>
+</head>
+<body class="station" data-station="projects">
+<a class="skip" href="#content">Skip to content</a>
+
+<header class="linebar">
+  <a class="linebar__brand" href="/" aria-label="the hiro line, home">
+    <span class="roundel" aria-hidden="true">HS</span>
+    <span><b>the hiro line</b><small>hiroyuki sen</small></span>
+  </a>
+  <nav aria-label="Line map">
+    <ol class="linemap" id="linemap">
+      <li><a class="stn" href="/about/"><span class="stn__code">HS01</span><span class="stn__en">About</span><span class="stn__ja kana">自己紹介</span></a></li>
+      <li><a class="stn" href="/experience/"><span class="stn__code">HS02</span><span class="stn__en">Experience</span><span class="stn__ja kana">経歴</span></a></li>
+      <li><a class="stn" href="/projects/" aria-current="page"><span class="stn__code">HS03</span><span class="stn__en">Projects</span><span class="stn__ja kana">制作</span></a></li>
+      <li><a class="stn" href="/photography/"><span class="stn__code">HS04</span><span class="stn__en">Photography</span><span class="stn__ja kana">写真</span></a></li>
+      <li><a class="stn" href="/contact/"><span class="stn__code">HS05</span><span class="stn__en">Contact</span><span class="stn__ja kana">連絡</span></a></li>
+    </ol>
+  </nav>
+  <button class="linebar__menu" aria-controls="linemap" aria-expanded="false">☰ Line map</button>
+</header>
+
+<div class="band">
+  <canvas class="band__sky" aria-hidden="true"></canvas>
+  <div class="sign" aria-label="Station HS03-3, read receipts">
+    <a class="sign__prev" href="/projects/spendscape/"><small>← from</small><b>spendscape</b></a>
+    <div class="sign__main">
+      <span class="sign__code">HS<br>03·3</span>
+      <span class="sign__ja kana" lang="ja" aria-hidden="true">既読</span>
+      <span class="sign__en">read receipts</span>
+    </div>
+    <a class="sign__next" href="/projects/coursework/"><small>next →</small><b>coursework</b></a>
+    <span class="sign__bar" aria-hidden="true"></span>
+  </div>
+</div>
+
+<main class="platform" id="content">
+<p class="case-hero__kicker"><span>HS03-3 · data tool</span></p>
+<h1>read receipts</h1>
+<p class="platform__lead">turn a whatsapp chat export into an honest, data-backed relationship report. funny where it can be, blunt where it has to be, and it runs on your own machine.</p>
+<div class="case-hero__links"><a class="btn btn--line" href="https://github.com/knowyouareloved/read-receipts" rel="noopener">code on GitHub ↗</a><a class="btn btn--ghost" href="https://github.com/knowyouareloved/read-receipts/tree/main/examples" rel="noopener">see the sample report ↗</a></div>
+<div class="statrow"><div class="stat"><b>2</b><span>export formats parsed: iOS and Android</span></div><div class="stat"><b>EN · ES</b><span>phrase counts and safety flags</span></div><div class="stat"><b>1</b><span>self-contained HTML report</span></div><div class="stat"><b>MIT</b><span>open-source licence</span></div></div>
+
+<section class="block" aria-labelledby="problem">
+  <h2 class="block__title" id="problem">The problem</h2>
+  <p>paid "ai reads your texts" apps send your most private conversations to someone else's server and hand back a vibe. i wanted the opposite: numbers first, quotes second, opinions last, and nothing leaves your laptop unless you choose to send it.</p>
+</section>
+
+<section class="block" aria-labelledby="built">
+  <h2 class="block__title" id="built">What I built</h2>
+  <ul class="lede-list"><li><b>a parser</b> for iOS and Android whatsapp exports, including multi-line messages, media, calls and deleted messages.</li><li><b>the stats</b>: share of voice, who starts conversations (the first message after 4 hours of silence), message length over time, 'i love you' frequency in several languages, hour-of-day rhythm, streaks and silences.</li><li><b>an excerpt selector</b>: a long chat doesn't fit in a model's context, so it picks what a human analyst would read: safety-flagged moments, the biggest swings, the longest messages.</li><li><b>a narrator</b> prompt that makes the language model return structured JSON, never raw HTML, and a Jinja2 renderer that builds one self-contained report with hand-made SVG charts.</li><li><b>a Claude skill</b> that packages the whole workflow so Claude can run it end to end and check its own claims against the data.</li></ul>
+</section>
+
+<section class="block" aria-labelledby="how">
+  <h2 class="block__title" id="how">How it works</h2>
+  <div class="route-wrap"><p class="route-wrap__title">ROUTE · CHAT EXPORT → REPORT</p><ol class="route"><li class="route__stop"><span class="route__code">STOP 01</span><span class="route__name">parse</span><span class="route__detail">read the .txt or .zip export on your machine and classify every message.</span></li><li class="route__stop"><span class="route__code">STOP 02</span><span class="route__name">measure</span><span class="route__detail">compute every stat into <code>stats.json</code>, including the phrase ledger and the safety-flag patterns.</span></li><li class="route__stop"><span class="route__code">STOP 03</span><span class="route__name">select</span><span class="route__detail">pick the excerpts worth reading into <code>excerpts.md</code>: pivots, safety flags, long messages, recent months.</span></li><li class="route__stop"><span class="route__code">STOP 04</span><span class="route__name">write</span><span class="route__detail">the model reads the stats and excerpts under the narrator prompt and returns <code>narrative.json</code>.</span><span class="route__xfer">transfer: the only step that can leave your laptop, and only if you choose</span></li><li class="route__stop route__stop--end"><span class="route__code">STOP 05</span><span class="route__name">render</span><span class="route__detail">Jinja2 builds a single HTML report with interactive SVG charts, light and dark mode, and a mobile layout.</span></li></ol></div>
+</section>
+
+<section class="block" aria-labelledby="decisions">
+  <h2 class="block__title" id="decisions">Decisions &amp; trade-offs</h2>
+  <div class="decisions"><div class="decision"><h3>numbers before opinions</h3><p>every claim in the report has to come from a computed stat or a real quote. the model writes the words, but the data decides what it's allowed to say.</p></div><div class="decision"><h3>safety comes first</h3><p>anything about consent, sexual health, gambling, control or crisis is surfaced first and goes into a no-jokes 'say it plainly' section.</p></div><div class="decision"><h3>local-first</h3><p>parsing, stats and charts all run locally. sending excerpts to a model is a separate, explicit step.</p></div><div class="decision"><h3>bilingual on purpose</h3><p>phrase counts and safety flags work in english and spanish, including slang and stretched spellings like 'te amooo', because real chats aren't monolingual.</p></div><div class="decision"><h3>built-in ethics</h3><p>the repo blocks chat files from being committed by accident, and the README reminds you the other person never agreed to be analysed.</p></div></div>
+</section>
+
+<section class="block" aria-labelledby="stack">
+  <h2 class="block__title" id="stack">Stack</h2>
+  <div class="chips"><span class="chip">Python</span><span class="chip">Jinja2</span><span class="chip">pytest</span><span class="chip">LLM prompting</span><span class="chip">Claude skill</span><span class="chip">SVG</span><span class="chip">CLI</span></div>
+</section>
+
+<section class="block" aria-labelledby="next">
+  <h2 class="block__title" id="next">What I&#x27;d do next</h2>
+  <ul class="lede-list"><li>importers for iMessage and Telegram.</li><li>group-chat roles: the planner, the ghost, the hype person.</li><li>reply-latency distributions per person.</li><li>a one-command mode that calls the Anthropic API directly.</li></ul>
+</section>
+
+<nav class="pnav" aria-label="Other projects"><a class="pnav__prev" href="/projects/spendscape/" data-ride><small>← previous project</small><b>spendscape</b></a><a class="pnav__next" href="/projects/coursework/" data-ride><small>next project →</small><b>coursework at IE</b></a><a class="pnav__all" href="/projects/" data-ride><small>back to</small><b>HS03 · all projects</b></a></nav>
+</main>
+
+<nav class="ridebar" aria-label="Previous and next station">
+  <a class="ridebar__prev" href="/experience/"><small>← <kbd>←</kbd> back to</small><b>HS02 Experience</b></a>
+  <a class="ridebar__next" href="/photography/"><small>next stop <kbd>→</kbd> →</small><b>HS04 Photography</b></a>
+</nav>
+
+<footer class="site-foot">
+  <span>© 2026 Hiroyuki Sen</span>
+  <a href="mailto:senhiroyuki99@gmail.com">senhiroyuki99@gmail.com</a>
+  <a href="https://linkedin.com/in/hiroyukisen">LinkedIn</a>
+  <a href="https://github.com/knowyouareloved">GitHub</a>
+  <a href="https://unsplash.com/@hiroyukisenn">Unsplash</a>
+  <a href="/arcade/">arcade</a>
+</footer>
+
+<div class="doors" aria-hidden="true"><i></i><i></i></div>
+</body>
+</html>

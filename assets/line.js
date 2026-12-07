@@ -11,6 +11,11 @@
      LINE.ride(href, label)        depart: doors close, then navigate
      LINE.onDepart(fn)             fn(label) runs before doors close (home uses
                                    it to brake the train)
+     LINE.pixels                   the shared dusk-pixel accent generator:
+                                   .canvas() 24x24 tile, .frame(), .onTick(fn)
+                                   (~8 fps; feeds --px-img / --line in CSS)
+   The arcade (/arcade/) is a bonus stop: li.linemap__bonus in the line map,
+   deliberately not in LINE.stations so ← / → stay on the main line.
    AUTOMATIC (just include the markup; no calls needed)
      .linebar__menu   toggles .linemap.open (mobile)
      canvas.band__sky gets a Skyline in "band" mode (needs skyline.js first)
@@ -62,6 +67,78 @@
     return stations[i] || null;
   }
 
+  /* ------------------------------------------------------------ pixels
+     One shared generator for the line's accent: a 24x24 seamless tile of
+     dusk pixels (Fuji palette) where a soft diagonal band of colour drifts
+     across the cells, each cell jitters a little and a few twinkle. It is
+     painted ~8 times a second, published as --px-img on :root, and every
+     line, badge, sign bar and border on the page picks it up through CSS.
+     --line (the solid accent for text and thin borders) cycles in step.
+     Paused while the tab is hidden; reduced motion gets one still frame.
+     Others can listen: LINE.pixels.onTick(fn) is called on every frame with
+     the frame number, so small canvases (home arcade preview, the skyline's
+     train stripe) animate on this clock instead of their own loops.     */
+  const pixels = (function () {
+    const N = 24, CELL = 3, FPS = 8;
+    // dark -> light along the Fuji dusk: violet rock, rose, sunset, glint
+    const RAMP = ["#5a3a7a", "#7a4380", "#a0527c", "#c25e6e", "#dc7466", "#ec8a62", "#f59a72", "#ffb08a"];
+    const TWINKLE = ["#e4e7fa", "#fff1d6", "#b4bbe0"];
+    // solid accent stops, all >= 4.5:1 on --night (#0b0e1f)
+    const INK = [[236, 138, 98], [231, 136, 156], [196, 164, 228], [180, 187, 224], [245, 154, 114]];
+    const rgb = RAMP.concat(TWINKLE).map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
+    const listeners = [];
+    let cv = null, ctx = null, img = null, frame = 0, timer = 0, jitter = null, last = "";
+
+    function setup() {
+      cv = document.createElement("canvas"); cv.width = cv.height = N;
+      ctx = cv.getContext("2d");
+      if (!ctx) return false;
+      img = ctx.createImageData(N, N);
+      jitter = new Float32Array(N * N).map(() => Math.random() - .5);
+      return true;
+    }
+    function paint() {
+      const t = frame / FPS, d = img.data;
+      // re-roll a handful of cells each frame: a slow shimmer, not static noise
+      for (let k = 0; k < 14; k++) jitter[(Math.random() * N * N) | 0] = Math.random() - .5;
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+        const i = y * N + x;
+        // seamless: integer cycles across the tile in both directions
+        const a = (x + y) / N - t * .07;                 // the drifting band
+        const b = Math.sin(2 * Math.PI * (2 * x / N - y / N) + t * .5) * .5; // a gentle cross-wave
+        let v = 1 - Math.abs(((a % 1) + 1) % 1 * 2 - 1); // triangle 0..1..0
+        v = v * .78 + b * .14 + jitter[i] * .3 + .08;
+        let c = rgb[Math.max(0, Math.min(RAMP.length - 1, (v * RAMP.length) | 0))];
+        if (jitter[i] > .485) c = rgb[RAMP.length + (i % TWINKLE.length)]; // twinkle
+        const o = i * 4; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
+      const root = document.documentElement.style;
+      root.setProperty("--px-img", "url(" + cv.toDataURL("image/png") + ")");
+      root.setProperty("--px-size", (N * CELL) + "px");
+      // solid accent: ease between stops, one stop every ~6 s
+      const p = (t / 6) % INK.length, i0 = p | 0, f = p - i0, A = INK[i0], B = INK[(i0 + 1) % INK.length];
+      const s = f * f * (3 - 2 * f);
+      const ink = "rgb(" + A.map((v, k) => Math.round(v + (B[k] - v) * s)).join(",") + ")";
+      if (ink !== last) { root.setProperty("--line", ink); last = ink; }
+      listeners.forEach(fn => { try { fn(frame); } catch (e) { console.warn(e); } });
+      frame++;
+    }
+    function start() { if (!timer && !reduce && !document.hidden) timer = setInterval(paint, 1000 / FPS); }
+    function stop() { clearInterval(timer); timer = 0; }
+    function init() {
+      if (!setup()) return;
+      if (reduce) frame = 40; // a settled still frame, not the first one
+      paint();
+      start();
+      document.addEventListener("visibilitychange", () => { document.hidden ? stop() : start(); });
+    }
+    return {
+      init, canvas: () => cv, frame: () => frame, palette: RAMP, fps: FPS,
+      onTick(fn) { listeners.push(fn); }
+    };
+  })();
+
   function doorsEl() {
     let d = document.querySelector(".doors");
     if (!d) {
@@ -96,6 +173,8 @@
   }
 
   function init() {
+    try { pixels.init(); } catch (e) { console.warn("pixels failed", e); }
+
     // current station
     const c = current();
     document.querySelectorAll(".stn").forEach(a => {
@@ -174,7 +253,7 @@
 
   window.LINE = {
     stations, current, prev: () => neighbour(-1), next: () => neighbour(1),
-    tokyoHour, tokyoTime, ride, onDepart: fn => departHooks.push(fn)
+    tokyoHour, tokyoTime, ride, onDepart: fn => departHooks.push(fn), pixels
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();

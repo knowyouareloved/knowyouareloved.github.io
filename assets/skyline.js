@@ -20,6 +20,20 @@
 (function () {
   "use strict";
 
+  // the passing train wears the line's dusk pixels (LINE.pixels, line.js);
+  // rebuilt only when the shared tile has painted a new frame
+  const pat = new WeakMap();
+  function linePattern(ctx) {
+    const px = window.LINE && window.LINE.pixels, cv = px && px.canvas();
+    if (!cv) return null;
+    const f = px.frame(), c = pat.get(ctx);
+    if (c && c.f === f) return c.p;
+    const p = ctx.createPattern(cv, "repeat");
+    if (p && p.setTransform && window.DOMMatrix) p.setTransform(new DOMMatrix().scale(3));
+    pat.set(ctx, { f, p });
+    return p;
+  }
+
   function rng(seed) { // mulberry32
     let a = seed >>> 0;
     return function () {
@@ -53,7 +67,7 @@
       far: "#1d2347", tree: "#2a3160", mid: "#10142e", near: "#080a19", ground: "#06070f",
       win: ["#ffcf7a", "#ffe6b0", "#cfe3ff", "#ffb36b"], winOn: 0.38, winOff: "rgba(255,255,255,0.035)",
       wall: "#1a1d2e", wallLine: "#262a3e", pole: "#0b0d18", wire: "rgba(160,170,200,.35)",
-      neon: ["#ff4f7b", "#36e0ff", "#ffb43a", "#9b7bff", "#80c241"], tower: "#ff6a3d", treeLight: "#a9d8ff",
+      neon: ["#ff4f7b", "#36e0ff", "#ffb43a", "#9b7bff", "#ec8a62"], tower: "#ff6a3d", treeLight: "#a9d8ff",
       train: "#20263d", trainWin: "#ffe2a0", haze: "rgba(120,90,160,.20)"
     },
     dawn: {
@@ -338,7 +352,7 @@
         trainX += trainDir * dt * (1500 + 600 * speed);
         const y = railTop - th + 6;
         ctx.fillStyle = P.train; ctx.fillRect(trainX, y, len, th);
-        ctx.fillStyle = "#80c241"; ctx.fillRect(trainX, y + th * 0.72, len, th * 0.08);
+        ctx.fillStyle = linePattern(ctx) || "#ec8a62"; ctx.fillRect(trainX, y + th * 0.72, len, th * 0.08);
         for (let k = 0; k < len; k += 46) {
           ctx.fillStyle = P.trainWin; ctx.globalAlpha = phase === "day" ? 0.8 : 0.9;
           ctx.fillRect(trainX + k + 8, y + th * 0.18, 30, th * 0.36);

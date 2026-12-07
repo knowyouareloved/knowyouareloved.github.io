@@ -20,16 +20,22 @@
 <meta property="og:title" content="About · Hiroyuki Sen">
 <meta property="og:url" content="https://hiroyukisen.com/about/">
 <meta name="theme-color" content="#0b0e1f">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='white' stroke='%2380c241' stroke-width='6'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='white' stroke='%23ec8a62' stroke-width='6'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/assets/site.css">
 <style>
   .intro { display: grid; grid-template-columns: 1fr auto; gap: 28px; align-items: start; }
   .portrait {
-    width: 150px; aspect-ratio: 1; border-radius: 18px; overflow: hidden;
-    border: 4px solid #fff; box-shadow: 8px 8px 0 var(--line), 0 14px 30px rgba(0,0,0,.4);
+    width: 150px; aspect-ratio: 1; position: relative;
     transform: rotate(2deg);
   }
-  .portrait img { width: 100%; height: 100%; object-fit: cover; }
+  .portrait::before { /* offset block in the line's dusk pixels */
+    content: ""; position: absolute; inset: 0; transform: translate(8px, 8px); border-radius: 18px;
+    background: var(--px); image-rendering: pixelated; z-index: 0;
+  }
+  .portrait img {
+    position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover;
+    border: 4px solid #fff; border-radius: 18px; box-shadow: 0 14px 30px rgba(0,0,0,.4);
+  }
   .goal {
     margin-top: 26px; padding: 18px 20px; border-radius: var(--radius);
     background: linear-gradient(135deg, rgba(255,180,58,.14), rgba(255,180,58,.04));
@@ -55,12 +61,13 @@
     <span><b>the hiro line</b><small>hiroyuki sen</small></span>
   </a>
   <nav aria-label="Line map">
-    <ol class="linemap" id="linemap">
+    <ol class="linemap linemap--bonus" id="linemap">
       <li><a class="stn" href="/about/"><span class="stn__code">HS01</span><span class="stn__en">About</span><span class="stn__ja kana">自己紹介</span></a></li>
       <li><a class="stn" href="/experience/"><span class="stn__code">HS02</span><span class="stn__en">Experience</span><span class="stn__ja kana">経歴</span></a></li>
       <li><a class="stn" href="/projects/"><span class="stn__code">HS03</span><span class="stn__en">Projects</span><span class="stn__ja kana">制作</span></a></li>
       <li><a class="stn" href="/photography/"><span class="stn__code">HS04</span><span class="stn__en">Photography</span><span class="stn__ja kana">写真</span></a></li>
       <li><a class="stn" href="/contact/"><span class="stn__code">HS05</span><span class="stn__en">Contact</span><span class="stn__ja kana">連絡</span></a></li>
+      <li class="linemap__bonus"><a class="stn stn--bonus" href="/arcade/" data-label="Arcade" aria-label="Arcade, bonus stop: play the pixel street"><span class="stn__code">HS∞</span><span class="stn__en">Arcade</span><span class="stn__ja kana">ゲーム</span></a></li>
     </ol>
   </nav>
   <button class="linebar__menu" aria-controls="linemap" aria-expanded="false">☰ Line map</button>

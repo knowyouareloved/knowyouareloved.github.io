@@ -9,7 +9,7 @@
 <meta property="og:description" content="Tokyo-born IE University student heading for renewables and sustainable finance. Projects, experience, photography.">
 <meta property="og:url" content="https://hiroyukisen.com/">
 <meta name="theme-color" content="#0b0e1f">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='white' stroke='%2380c241' stroke-width='6'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='white' stroke='%23ec8a62' stroke-width='6'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/assets/site.css">
 <style>
   /* ---------------------------------------------------------------- home */
@@ -81,9 +81,9 @@
   .overlay .kana-name { font: 700 clamp(14px, 1.5vw, 17px)/1 var(--jp); letter-spacing: .3em; color: var(--led); margin-bottom: 10px; }
   .overlay h1 { margin: 0; font: 700 clamp(46px, 7.4vw, 104px)/.92 var(--ui); letter-spacing: -.035em; color: #fff; text-shadow: 0 4px 30px rgba(0,0,0,.4); }
   .overlay p { margin: 16px 0 0; font-size: clamp(16px, 1.6vw, 20px); line-height: 1.5; color: #e9e6f2; max-width: 34ch; }
-  .overlay .now { display: inline-flex; align-items: center; gap: 10px; margin-top: 20px; font: 600 13px/1.3 var(--ui); color: #cfe9b4; }
-  .overlay .now i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); box-shadow: 0 0 0 0 rgba(128,194,65,.6); animation: ping 2s infinite; }
-  @keyframes ping { 70% { box-shadow: 0 0 0 10px rgba(128,194,65,0); } 100% { box-shadow: 0 0 0 0 rgba(128,194,65,0); } }
+  .overlay .now { display: inline-flex; align-items: center; gap: 10px; margin-top: 20px; font: 600 13px/1.3 var(--ui); color: #f6d3c3; }
+  .overlay .now i { width: 9px; height: 9px; border-radius: 2px; background: var(--px); image-rendering: pixelated; box-shadow: 0 0 0 0 rgba(236,138,98,.6); animation: ping 2s infinite; }
+  @keyframes ping { 70% { box-shadow: 0 0 0 10px rgba(236,138,98,0); } 100% { box-shadow: 0 0 0 0 rgba(236,138,98,0); } }
 
   /* destinations = tickets on the wall below the window */
   .dests { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; list-style: none; margin: 0; padding: 0; }
@@ -98,10 +98,51 @@
   }
   a.dest:hover, a.dest:focus-visible { transform: translateY(-4px); box-shadow: 0 10px 0 #b7b2a6, 0 18px 30px rgba(0,0,0,.4); }
   a.dest:active { transform: translateY(2px); box-shadow: 0 2px 0 #b7b2a6, 0 6px 14px rgba(0,0,0,.35); }
-  .dest__code { grid-row: 1 / 3; align-self: center; width: 46px; height: 46px; border-radius: 9px; border: 4px solid var(--line); display: grid; place-items: center; font: 700 11px/1.05 var(--ui); text-align: center; }
+  .dest__code { grid-row: 1 / 3; align-self: center; width: 46px; height: 46px; border-radius: 9px; border: 4px solid transparent; background: linear-gradient(#f7f5ef,#f7f5ef) padding-box, var(--px) border-box; image-rendering: pixelated; display: grid; place-items: center; font: 700 11px/1.05 var(--ui); text-align: center; }
   .dest b { font: 700 20px/1.15 var(--ui); letter-spacing: -.01em; display: flex; align-items: baseline; gap: 8px; }
   .dest b .kana { font-size: 12px; font-weight: 700; color: #8b8676; letter-spacing: .05em; }
   .dest span.d { font-size: 13.5px; line-height: 1.3; color: #555869; }
+  /* bonus: the arcade cabinet under the tickets. dark, slimmer than a
+     ticket, framed in the line's shimmering pixels; its little screen is
+     drawn on the shared pixel clock (LINE.pixels.onTick), no loop of its own */
+  .dests__bonus { grid-column: 1 / -1; display: flex; justify-content: center; }
+  @media (min-width: 1101px) {
+    /* wide screens: the cabinet stands at the right end of the hint row
+       instead of adding a row, so the window keeps its height */
+    .cabin > nav { position: relative; }
+    .dests__bonus { position: absolute; right: 0; top: calc(100% + 14px); width: min(560px, 60%); }
+    .wall-foot { min-height: 58px; }
+  }
+  a.arcade-cab {
+    position: relative; display: flex; align-items: center; gap: 16px; width: min(100%, 760px);
+    text-decoration: none; color: #fff; padding: 6px 14px 6px 6px; border-radius: 12px;
+    border: 3px solid transparent; image-rendering: pixelated;
+    background: linear-gradient(180deg, #1d1848, #110e2c) padding-box, var(--px) border-box;
+    box-shadow: 0 5px 0 #0a0818, 0 0 26px -6px var(--px-glow), 0 12px 24px rgba(0,0,0,.35);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  a.arcade-cab:hover, a.arcade-cab:focus-visible { transform: translateY(-3px); box-shadow: 0 8px 0 #0a0818, 0 0 38px -4px var(--px-glow), 0 16px 30px rgba(0,0,0,.4); }
+  a.arcade-cab:active { transform: translateY(2px); box-shadow: 0 2px 0 #0a0818, 0 0 20px -6px var(--px-glow); }
+  .arcade-cab__screen {
+    flex: none; width: 128px; height: 48px; border-radius: 7px; overflow: hidden; position: relative;
+    background: linear-gradient(#2a2560, #8a4a78 55%, #0d0e24 56%); box-shadow: 0 0 0 2px #05040f, inset 0 0 0 1px rgba(255,255,255,.08);
+  }
+  .arcade-cab__screen canvas { display: block; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+  .arcade-cab__screen::after { /* scanlines + glass */
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px), linear-gradient(120deg, rgba(255,255,255,.12), transparent 40%);
+  }
+  .arcade-cab__text { display: grid; gap: 2px; min-width: 0; }
+  .arcade-cab__text small { font-size: 11px; letter-spacing: .1em; color: var(--led); }
+  .arcade-cab__text b { font: 700 19px/1.1 var(--ui); letter-spacing: -.01em; display: flex; align-items: baseline; gap: 8px; }
+  .arcade-cab__text b .kana { font-size: 12px; color: #a9a3cf; letter-spacing: .05em; }
+  .arcade-cab__text .d { font-size: 13.5px; line-height: 1.3; color: #cfc9ec; }
+  .arcade-cab__go {
+    margin-left: auto; flex: none; font-size: 14px; color: var(--led); letter-spacing: .06em;
+    padding: 8px 11px; border-radius: 6px; background: #120c02; border: 1px solid var(--led-dim);
+    text-shadow: 0 0 6px rgba(255,180,58,.6); animation: insertCoin 1.4s steps(2, jump-none) infinite;
+  }
+  @keyframes insertCoin { 50% { opacity: .35; } }
   .wall-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 2px 2px 0; color: #a3a8b8; font-size: 13.5px; }
   .wall-foot a { color: #cfd3dd; display: inline-block; padding: 10px 0; }
   .wall-foot .keys kbd { font: 600 11px/1 var(--ui); border: 1px solid #5a5f70; border-radius: 4px; padding: 2px 6px; color: #cfd3dd; }
@@ -115,6 +156,10 @@
 
   @media (max-width: 1100px) {
     .dests { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .dests__bonus { grid-column: auto; }
+    a.arcade-cab { width: 100%; gap: 12px; padding-right: 12px; }
+    .arcade-cab__screen { width: 96px; height: 54px; }
+    .arcade-cab__go, .arcade-cab__text .d { display: none; }
   }
   @media (max-width: 860px) {
     .led { min-width: 0; flex: 1; margin-left: 0; height: 50px; padding: 6px 10px; }
@@ -134,7 +179,15 @@
     .window { flex: none; height: 54vh; height: 52svh; min-height: 330px; border-width: 10px; border-radius: 24px; }
     .overlay { top: auto; height: 62%; width: 100%; background: linear-gradient(0deg, rgba(6,8,20,.92) 0%, rgba(6,8,20,.7) 55%, transparent 100%); padding: 22px; }
     .dests { grid-template-columns: 1fr 1fr; }
-    .dests li:last-child { grid-column: 1 / -1; }
+    .dests li.dests__bonus { grid-column: auto; }
+    /* phone: the cabinet is all screen, label on a dark band */
+    a.arcade-cab { padding: 0; gap: 0; overflow: hidden; min-height: 100%; border-radius: 12px; align-items: stretch; }
+    .arcade-cab__screen { position: absolute; inset: 0; width: auto; height: auto; border-radius: 0; box-shadow: none; }
+    .arcade-cab__text { position: relative; z-index: 1; align-self: stretch; align-content: center; width: 100%; padding: 8px 12px;
+      background: linear-gradient(90deg, rgba(10,8,24,.88) 0%, rgba(10,8,24,.6) 62%, rgba(10,8,24,.05) 100%); }
+    .arcade-cab__text b { font-size: 15.5px; }
+    .arcade-cab__text b .kana { display: none; }
+    .arcade-cab__text small { font-size: 10px; }
   }
   @media (max-width: 860px) {
     /* shorter straps on phones so the rings never sit on the name */
@@ -178,12 +231,13 @@
       <span><b>the hiro line</b><small>hiroyuki sen</small></span>
     </a>
     <nav aria-label="Line map">
-      <ol class="linemap" id="linemap">
+      <ol class="linemap linemap--bonus" id="linemap">
         <li><a class="stn" href="/about/"><span class="stn__code">HS01</span><span class="stn__en">About</span><span class="stn__ja kana">自己紹介</span></a></li>
         <li><a class="stn" href="/experience/"><span class="stn__code">HS02</span><span class="stn__en">Experience</span><span class="stn__ja kana">経歴</span></a></li>
         <li><a class="stn" href="/projects/"><span class="stn__code">HS03</span><span class="stn__en">Projects</span><span class="stn__ja kana">制作</span></a></li>
         <li><a class="stn" href="/photography/"><span class="stn__code">HS04</span><span class="stn__en">Photography</span><span class="stn__ja kana">写真</span></a></li>
         <li><a class="stn" href="/contact/"><span class="stn__code">HS05</span><span class="stn__en">Contact</span><span class="stn__ja kana">連絡</span></a></li>
+        <li class="linemap__bonus"><a class="stn stn--bonus" href="/arcade/" data-label="Arcade" aria-label="Arcade, bonus stop: play the pixel street"><span class="stn__code">HS∞</span><span class="stn__en">Arcade</span><span class="stn__ja kana">ゲーム</span></a></li>
       </ol>
     </nav>
     <div class="led" data-led aria-live="off">
@@ -222,12 +276,17 @@
         <li><a class="dest" href="/projects/" data-label="Projects"><span class="dest__code">HS<br>03</span><b>Projects <span class="kana" aria-hidden="true">制作</span></b><span class="d">tokyo comps & things i built</span></a></li>
         <li><a class="dest" href="/photography/" data-label="Photography"><span class="dest__code">HS<br>04</span><b>Photography <span class="kana" aria-hidden="true">写真</span></b><span class="d">11M+ views on unsplash</span></a></li>
         <li><a class="dest" href="/contact/" data-label="Contact"><span class="dest__code">HS<br>05</span><b>Contact <span class="kana" aria-hidden="true">連絡</span></b><span class="d">email, linkedin, github</span></a></li>
+        <!-- bonus stop: the arcade (a pixel cabinet, not a sixth ticket) -->
+        <li class="dests__bonus"><a class="arcade-cab" href="/arcade/" data-ride data-label="Arcade">
+          <span class="arcade-cab__screen" aria-hidden="true"><canvas width="64" height="24"></canvas></span>
+          <span class="arcade-cab__text"><small class="led-text">BONUS · HS∞</small><b>Arcade <span class="kana" aria-hidden="true">ゲーム</span></b><span class="d">play the pixel street &amp; ride the line</span></span>
+          <span class="arcade-cab__go led-text" aria-hidden="true">PRESS START ▶</span>
+        </a></li>
       </ul>
     </nav>
 
     <div class="wall-foot">
       <span class="keys"><span class="kbd-only">pick a stop, or press <kbd>→</kbd> to ride to the next one</span><span class="touch-only">tap a stop to ride there</span></span>
-      <span><a href="/arcade/" data-ride data-label="Arcade">take the local train → arcade</a></span>
     </div>
     <div class="seat" aria-hidden="true"></div>
   </div>
@@ -236,8 +295,53 @@
 <div class="doors" aria-hidden="true"><i></i><i></i></div>
 
 <script>
+  // Home-only: the arcade cabinet's little screen. A 64x24 pixel street: dusk
+  // sky, a scrolling city, rails, and a runner hopping barriers for coins.
+  // Drawn on the shared pixel clock (LINE.pixels.onTick, ~8 fps), never its own loop.
+  function arcadePreview() {
+    var cv = document.querySelector(".arcade-cab__screen canvas");
+    if (!cv || !cv.getContext) return;
+    var g = cv.getContext("2d"), W = 64, H = 24;
+    var SKY = ["#2a2560", "#3d2f72", "#5a3a7a", "#8a4a78", "#c25e6e", "#ec8a62"];
+    function h(n) { n = (n * 374761393) | 0; n = (n ^ (n >>> 13)) * 1274126177; return ((n ^ (n >>> 16)) >>> 0) / 4294967296; }
+    function draw(f) {
+      var s = f * 2;                                  // scroll, px
+      for (var y = 0; y < 15; y++) { g.fillStyle = SKY[Math.min(5, (y / 2.6) | 0)]; g.fillRect(0, y, W, 1); }
+      g.fillStyle = "#e8402e"; g.fillRect(46, 9, 5, 4); g.fillRect(45, 10, 7, 2); // low sun
+      for (var x = 0; x < W; x++) {                   // far city, half speed
+        var c = ((x + (s >> 1)) / 5) | 0, bh = 3 + ((h(c) * 6) | 0);
+        g.fillStyle = "#2b2150"; g.fillRect(x, 15 - bh, 1, bh);
+      }
+      for (x = 0; x < W; x++) {                       // near city, full speed
+        var c2 = ((x + s) / 4) | 0, bh2 = 2 + ((h(c2 + 99) * 5) | 0);
+        g.fillStyle = "#16122f"; g.fillRect(x, 17 - bh2, 1, bh2);
+        if (h(c2 * 7 + ((x + s) & 3)) > .86 && bh2 > 3) { g.fillStyle = "#ffcf7a"; g.fillRect(x, 17 - bh2 + 2, 1, 1); }
+      }
+      g.fillStyle = "#0d0e24"; g.fillRect(0, 17, W, 7); // trackbed
+      g.fillStyle = "#3a3157"; for (x = -(s % 4); x < W; x += 4) g.fillRect(x, 21, 2, 2); // sleepers
+      g.fillStyle = "#9aa3b5"; g.fillRect(0, 20, W, 1);
+      // barriers + coins every 32 px; the runner hops when one comes close
+      var jump = 0;
+      for (var k = -1; k < 3; k++) {
+        var bx = k * 32 + 40 - (s % 32);
+        g.fillStyle = "#e0452b"; g.fillRect(bx, 16, 4, 1); g.fillStyle = "#f4f1ea"; g.fillRect(bx, 17, 4, 1);
+        g.fillStyle = "#e0452b"; g.fillRect(bx, 18, 1, 2); g.fillRect(bx + 3, 18, 1, 2);
+        if (((f >> 1) + k) % 2) { g.fillStyle = "#ffb43a"; g.fillRect(bx + 1, 10, 2, 2); }
+        var d = bx - 14;                              // runner stands at x 14..17
+        if (d > -6 && d < 8) jump = Math.max(jump, Math.round(5 * Math.sin(Math.PI * (8 - d) / 14)));
+      }
+      var ry = 14 - jump, leg = f % 2;
+      g.fillStyle = "#ffd9b8"; g.fillRect(15, ry, 2, 2);                 // head
+      g.fillStyle = "#36e0ff"; g.fillRect(14, ry + 2, 4, 3);              // hoodie
+      g.fillStyle = "#f4f1ea"; g.fillRect(leg ? 14 : 15, ry + 5, 1, 1); g.fillRect(leg ? 17 : 16, ry + 5, 1, 1); // legs
+    }
+    draw(window.LINE && LINE.pixels ? LINE.pixels.frame() : 0);
+    if (window.LINE && LINE.pixels) LINE.pixels.onTick(draw);
+  }
+
   // Home-only: drive the window skyline and brake on departure.
   window.addEventListener("DOMContentLoaded", function () {
+    arcadePreview();
     var c = document.querySelector(".window__sky");
     if (!c || !window.Skyline) return;
     var ride = window.Skyline.mount(c, { mode: "full", speed: 1, seed: 7 });

@@ -126,6 +126,46 @@
     .hint .keys{display:none}
     .facts .k{min-width:84px}
   }
+
+  /* hiro line rush (runner overlay) */
+  html.riding, html.riding body{overflow:hidden; overscroll-behavior:none}
+  .rider{position:fixed; inset:0; z-index:60; height:100vh; height:100dvh; background:var(--ink); touch-action:none; overscroll-behavior:none;
+    user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; outline:none}
+  .rider[hidden]{display:none}
+  .r-stage{position:absolute; top:env(safe-area-inset-top,0px); right:env(safe-area-inset-right,0px); bottom:env(safe-area-inset-bottom,0px); left:env(safe-area-inset-left,0px);
+    overflow:hidden; display:flex; align-items:center; justify-content:center}
+  #rcv{flex:none; width:auto; height:auto; aspect-ratio:auto; image-rendering:pixelated; image-rendering:crisp-edges; touch-action:none}
+  .r-hud{position:absolute; top:8px; right:8px; display:flex; gap:8px; z-index:2}
+  .r-hud button{font:15px/1 var(--pixel); width:42px; height:42px; color:var(--paper); background:rgba(12,10,28,.78); border:2px solid var(--paper);
+    box-shadow:2px 2px 0 var(--red); cursor:pointer; touch-action:manipulation; padding:0}
+  .r-hud button:hover{background:var(--red)}
+  .r-hud button[hidden]{display:none}
+  .r-card{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:min(450px,calc(100% - 24px)); max-height:calc(100% - 24px); overflow:auto;
+    background:rgba(31,27,69,.95); border:3px solid var(--paper); box-shadow:6px 6px 0 var(--red); padding:16px 18px 14px; text-align:center; font:14px/1.5 var(--sans); z-index:3; touch-action:pan-y}
+  .r-card[hidden]{display:none}
+  .r-card h2{font:clamp(26px,6vw,36px)/1.05 var(--pixel); margin:2px 0 10px}
+  .r-card h2 i{font-style:normal; color:#a9e07a}
+  .r-kick{font:12px var(--pixel); color:var(--amber); margin:0; letter-spacing:1px}
+  .r-how{list-style:none; padding:0; margin:0 0 12px; text-align:left; color:#d9d2ec; font-size:13.5px}
+  .r-how li{padding:5px 0; border-bottom:1px dashed var(--line)}
+  .r-how b{color:var(--amber); font-weight:600}
+  .r-btn{font:15px var(--pixel); color:var(--ink); background:var(--amber); border:2px solid var(--ink); box-shadow:3px 3px 0 var(--red); padding:9px 14px; margin:4px; cursor:pointer}
+  .r-btn:hover{background:var(--amber-2)}
+  .r-btn.alt{background:var(--indigo); color:var(--paper); border-color:var(--paper)}
+  .r-btn.alt:hover{background:var(--red)}
+  .r-stats{display:flex; justify-content:center; gap:22px; font:12px var(--pixel); color:var(--muted); margin:4px 0 12px}
+  .r-stats b{display:block; font:26px/1.1 var(--pixel); color:var(--paper)}
+  .r-new{font:13px var(--pixel); color:#a9e07a; margin:-6px 0 8px}
+  .r-new[hidden]{display:none}
+  .r-foot{font:12px var(--pixel); color:var(--muted); margin:8px 0 0}
+  .doors{position:fixed; inset:0; z-index:80; pointer-events:none; display:flex; overflow:hidden; visibility:hidden}
+  .doors.run{visibility:visible}
+  .doors i{flex:1; position:relative; background:#cfcae4; transition:transform .34s steps(7)}
+  .doors i:first-child{transform:translateX(-101%); border-right:3px solid var(--ink)}
+  .doors i:last-child{transform:translateX(101%); border-left:3px solid var(--ink)}
+  .doors.shut i{transform:none}
+  .doors i::before{content:""; position:absolute; top:16%; height:34%; left:20%; right:20%; background:#1a1733; border:6px solid #a7a2c6; box-shadow:inset 10px 10px 0 #2a2560}
+  .doors i::after{content:""; position:absolute; top:62%; height:5%; left:0; right:0; background:var(--red); box-shadow:0 14px 0 #a9e07a}
 </style>
 </head>
 <body>
@@ -158,7 +198,7 @@
 </header>
 
 <section class="game-sec wrap" aria-label="interactive street">
-  <p class="hint"><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrows to walk · <kbd>E</kbd> to enter · <kbd>Esc</kbd> to close</span><span>walk up to a building's door</span></p>
+  <p class="hint"><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrows to walk · <kbd>E</kbd> to enter · <kbd>Esc</kbd> to close</span><span>walk up to a door · or take the stairs at the station to ride the line</span></p>
   <div class="game" id="game" tabindex="0" role="application" aria-label="pixel tokyo street. walk with W A S D or the arrow keys, press E at a door to open a section. the same content is in the sections below.">
     <canvas id="cv" width="640" height="360"></canvas>
     <div class="prompt" id="prompt" aria-live="polite"></div>
@@ -173,6 +213,37 @@
   </div>
   <noscript><p>the street needs javascript — everything is also written out below.</p></noscript>
 </section>
+
+<div class="rider" id="rider" hidden tabindex="-1" role="application" aria-label="hiro line rush. left and right arrows switch lanes, up or space jumps, down slides, P pauses, Escape returns to the street.">
+  <div class="r-stage" id="rStage">
+    <canvas id="rcv" width="320" height="180"></canvas>
+    <div class="r-hud"><button id="rPause" type="button" aria-label="pause (P)">II</button><button id="rQuit" type="button" aria-label="back to the street (Esc)">✕</button></div>
+    <div class="r-card" id="rStart">
+      <p class="r-kick">HIRO STN. · LAST TRAINS OF THE NIGHT</p>
+      <h2>hiro <i>line</i> rush</h2>
+      <ul class="r-how">
+        <li><span class="kbd-only"><kbd>←</kbd> <kbd>→</kbd> switch lanes · <kbd>↑</kbd>/<kbd>space</kbd> jump · <kbd>↓</kbd> slide · <kbd>P</kbd> pause · <kbd>Esc</kbd> street</span><span class="touch-only">swipe ◀ ▶ to switch lanes · swipe ▲ to jump · swipe ▼ to slide</span></li>
+        <li>dodge the oncoming trains, hop the barriers, slide under the signal gantries, run up ramps onto parked carriages.</li>
+        <li>grab <b>leaves</b> for points · <b>express</b> ticket = 2× score for 8s · <b>umbrella</b> = one free hit</li>
+      </ul>
+      <button class="r-btn" id="rGo" type="button">▶ <span class="kbd-only">start · space</span><span class="touch-only">tap to start</span></button>
+      <p class="r-foot">best · <span id="rBest0">0</span></p>
+    </div>
+    <div class="r-card" id="rPaused" hidden>
+      <p class="r-kick">HOLDING AT THE PLATFORM</p>
+      <h2>paused</h2>
+      <button class="r-btn" id="rResume" type="button">▶ resume</button><button class="r-btn alt" id="rBack1" type="button">back to street</button>
+    </div>
+    <div class="r-card" id="rOver" hidden>
+      <p class="r-kick">END OF THE LINE</p>
+      <h2>you got bumped</h2>
+      <div class="r-stats"><span>score<b id="rScore">0</b></span><span>best<b id="rBest">0</b></span><span>leaves<b id="rLeaves">0</b></span></div>
+      <p class="r-new" id="rNew" hidden>new best!</p>
+      <button class="r-btn" id="rAgain" type="button">↻ ride again</button><button class="r-btn alt" id="rBack2" type="button">back to street</button>
+    </div>
+  </div>
+</div>
+<div class="doors" id="doors" aria-hidden="true"><i></i><i></i></div>
 
 <div class="panel-bg" id="panelBg" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
@@ -385,7 +456,7 @@
     S:"011100010001110",T:"111010010010010",U:"101101101101111",V:"101101101101010",W:"101101111111101",X:"101101010101101",
     Y:"101101010010010",Z:"111001010100111","0":"111101101101111","1":"010110010010111","2":"110001010100111","3":"110001010001110",
     "4":"101101111001001","5":"111100110001110","6":"011100111101111","7":"111001010010010","8":"111101111101111","9":"111101111001110",
-    ".":"000000000000010","·":"000000010000000","-":"000000111000000"," ":"000000000000000"
+    ".":"000000000000010","!":"010010010000010",":":"000010000010000","/":"001001010100100","+":"000010111010000","·":"000000010000000","-":"000000111000000"," ":"000000000000000"
   };
   function textW(s){ return s.length * 4 - 1; }
   function pixText(s, x, y, col){
@@ -515,6 +586,16 @@
     ctx.fillStyle = "rgba(255,231,168,.10)"; ctx.fillRect(600, 128, 80, 14);
     sign(586, 70, "station · contact", C.red, C.paper);
   }
+  /* stairs up to the elevated line: the "ride the line" spot */
+  const RIDE = {id:"ride", name:"line", door:731};
+  function rideStairs(){
+    R(716, 49, 32, 3, "#3b3370"); R(716, 48, 32, 1, "#5a4f9a");
+    R(724, 52, 15, 76, "#2b2552"); R(726, 54, 11, 62, "#17132f");
+    for (let i = 0; i < 15; i++) { const y = 113 - i * 4, f = Math.floor(i / 5) % 2, w = i % 5; R(f ? 733 - w * 2 : 727 + w * 2, y, 3, 1, "#8b86b3"); }
+    R(722, 114, 19, 14, "#3b3561"); R(722, 114, 19, 2, "#a9e07a"); R(727, 118, 9, 10, "#ffe7a8"); R(731, 118, 1, 10, "#c89b4a");
+    const on = RM || Math.floor(time * 2) % 2; if (on) { R(730, 104, 3, 1, C.amber); R(729, 105, 5, 1, C.amber); R(731, 106, 1, 4, C.amber); }
+    sign(731, 56, "ride the line", "#a9e07a", C.ink);
+  }
   function studio(){
     R(756, 94, 86, 34, "#2d2a52"); R(756, 94, 86, 2, "#3d3a6a");
     for (let x = 752; x < 846; x += 8) R(x, 88, 4, 6, C.red), R(x + 4, 88, 4, 6, C.paper);
@@ -597,10 +678,11 @@
     else train.x = 560;
     let n = null;
     if (player.y < 146) for (const b of BUILDINGS) if (Math.abs(player.x - b.door) < 16) n = b;
+    if (!n && player.y < 146 && Math.abs(player.x - RIDE.door) < 12) n = RIDE;
     if (!n && Math.abs(player.x - cat.x) < 10 && Math.abs(player.y - cat.y) < 10) n = {id:"cat", name:"the cat", label:"say hi", tpl:"tpl-cat", title:"the cat"};
     if (n !== near) {
       near = n;
-      if (n) { promptEl.innerHTML = (matchMedia("(hover: none) and (pointer: coarse)").matches ? "tap <b>E</b> " : "press <b>E</b> ") + (n.id === "cat" ? "to say hi to the cat" : "to enter the " + n.name + " · " + n.label); promptEl.classList.add("on"); }
+      if (n) { promptEl.innerHTML = (matchMedia("(hover: none) and (pointer: coarse)").matches ? "tap <b>E</b> " : "press <b>E</b> ") + (n.id === "cat" ? "to say hi to the cat" : n.id === "ride" ? "· ride the line" : "to enter the " + n.name + " · " + n.label); promptEl.classList.add("on"); }
       else promptEl.classList.remove("on");
     }
   }
@@ -615,7 +697,7 @@
     ctx.setTransform(S, 0, 0, S, 0, 0); R(0, 0, VW, VH, C.night);
     ctx.setTransform(S * zoom, 0, 0, S * zoom, -camX * S * zoom, -camY * S * zoom);
     sky(camX, viewW); farSkyline(camX); track(camX);
-    house(); snowboard(); konbini(); tower(); torii(); station(); studio();
+    house(); snowboard(); konbini(); tower(); torii(); station(); rideStairs(); studio();
     street(camX, viewW);
     for (const l of lamps) lamp(l, false);
     const things = [{y:134, f:vending}].concat(lamps.map(l => ({y:135, f:() => lamp(l, true)})), [{y:cat.y, f:drawCat}, {y:player.y, f:drawPlayer}]);
@@ -628,7 +710,7 @@
   let last = performance.now();
   function loop(now){
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    update(dt); render();
+    if (rideOn) rideFrame(dt); else { update(dt); render(); }
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
@@ -654,13 +736,13 @@
 
   /* ---------- input ---------- */
   const MAP = {ArrowUp:"up", KeyW:"up", ArrowDown:"down", KeyS:"down", ArrowLeft:"left", KeyA:"left", ArrowRight:"right", KeyD:"right"};
-  function interact(){ if (near && !panelOpen) openPanel(near); }
+  function interact(){ if (near && !panelOpen) { if (near.id === "ride") startRide(); else openPanel(near); } }
   game.addEventListener("focus", () => { active = true; clickme.hidden = true; });
   game.addEventListener("blur", () => { active = false; Object.keys(keys).forEach(k => keys[k] = false); });
   clickme.addEventListener("click", () => { clickme.hidden = true; game.focus({preventScroll:true}); });
   game.addEventListener("pointerdown", () => { if (document.activeElement !== game) game.focus({preventScroll:true}); });
   window.addEventListener("keydown", e => {
-    if (!active || panelOpen) return;
+    if (!active || panelOpen || rideOn || rideBusy) return;
     if (MAP[e.code]) { keys[MAP[e.code]] = true; e.preventDefault(); }
     else if (e.code === "KeyE" || e.code === "Enter" || e.code === "Space") { e.preventDefault(); interact(); }
   });
@@ -673,6 +755,478 @@
     btn.addEventListener("pointerup", up); btn.addEventListener("pointercancel", up); btn.addEventListener("lostpointercapture", up);
     btn.addEventListener("contextmenu", e => e.preventDefault());
   });
+
+  /* ================= hiro line rush: an original 3-lane runner ================= */
+  const rider = document.getElementById("rider"), rStage = document.getElementById("rStage"), rcv = document.getElementById("rcv"), X = rcv.getContext("2d");
+  const doors = document.getElementById("doors"), $ = id => document.getElementById(id);
+  const cards = {start:$("rStart"), pause:$("rPaused"), over:$("rOver")}, rPause = $("rPause");
+  const BEST_KEY = "hiro-line-rush-best";
+  function loadBest(){ try { return +localStorage.getItem(BEST_KEY) || 0; } catch (e) { return 0; } }
+  function saveBest(v){ try { localStorage.setItem(BEST_KEY, String(v)); } catch (e) {} }
+  const LANE = 1.1, ZN = 2.2, ZFAR = 70, GRAV = 34, JV = 10.6, CH0 = 2.1;
+  const Q = (x,y,w,h,c) => { X.fillStyle = c; X.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+  let rideOn = false, rideBusy = false, rt = 0;
+  let LW = 320, LH = 180, PS = 2, HY = 60, F = 150, CX = 160, CHB = 1.5, camX = 0, camH = 1.5, KS = 4;
+  let bgSky = null, bgFar = null, bgNear = null, haze = null;
+  const M = 30; // parallax margin (px)
+  const run = {state:"start", objs:[], items:[], parts:[], best:loadBest()};
+
+  /* ---------- layout + cached backdrop ---------- */
+  function mk(w, h){ const c = document.createElement("canvas"); c.width = Math.max(1, w); c.height = Math.max(1, h); return [c, c.getContext("2d")]; }
+  function layout(){
+    const w = rStage.clientWidth || innerWidth, h = rStage.clientHeight || innerHeight;
+    PS = Math.max(2, Math.min(6, Math.round(Math.min(w * 1.6, h) / 190)));
+    LW = Math.ceil(w / PS); LH = Math.ceil(h / PS);
+    rcv.width = LW; rcv.height = LH; rcv.style.width = LW * PS + "px"; rcv.style.height = LH * PS + "px";
+    CX = LW / 2;
+    const ls = Math.min(LW * 0.27, LH * 0.42); F = ls * ZN / LANE;
+    HY = Math.round(Math.max(LH * 0.3, Math.min(LH * 0.62, LH * 0.86 - CH0 * F / ZN)));
+    CHB = (LH * 0.86 - HY) * ZN / F;
+    KS = Math.max(2, Math.round(F / ZN * 0.7 / 15));
+    buildBg();
+  }
+  function buildBg(){
+    const r = rng(11);
+    let [c, g] = mk(LW, HY + 1);
+    for (let y = 0; y <= HY; y += 3) { const f = Math.min(1, y / HY) * (SKY.length - 1), i = f | 0; g.fillStyle = lerpC(SKY[i], SKY[Math.min(i + 1, SKY.length - 1)], f - i); g.fillRect(0, y, LW, 3); }
+    for (let i = 0; i < LW * HY / 260; i++) { g.fillStyle = r() < .2 ? "#fff3d6" : "#c9c3ef"; g.fillRect(r() * LW | 0, r() * HY * 0.45 | 0, 1, 1); }
+    // mt fuji, far away
+    const fw = Math.min(LW * 0.92, LH * 1.1, HY * 2.4) | 0, fh = fw * 0.27 | 0, fx = LW * 0.6 | 0;
+    for (let y = 0; y < fh; y++) {
+      const t = y / fh, half = fw * 0.07 + fw * 0.43 * Math.pow(t, 1.7), yy = HY - fh + y;
+      g.fillStyle = "#3d3474"; g.fillRect(Math.round(fx - half), yy, Math.round(half), 1);
+      g.fillStyle = "#30295f"; g.fillRect(fx, yy, Math.round(half), 1);
+      for (let x = -half | 0; x < half; x++) {
+        const lim = 0.26 + 0.07 * Math.sin(x * 0.9) + 0.04 * Math.sin(x * 2.3);
+        if (t < lim) { g.fillStyle = x < 0 ? "#f3ead8" : "#cbbfdc"; g.fillRect(fx + x, yy, 1, 1); }
+      }
+    }
+    bgSky = c;
+    // far skyline layer
+    [c, g] = mk(LW + M * 2, HY + 1);
+    for (let x = 0; x < LW + M * 2; ) {
+      const w = 6 + (r() * 14 | 0), h = 4 + (r() * LH * 0.1 | 0);
+      g.fillStyle = "#241d4f"; g.fillRect(x, HY + 1 - h, w, h);
+      g.fillStyle = "#e8a45c"; for (let wy = HY - h + 3; wy < HY - 1; wy += 3) for (let wx = x + 2; wx < x + w - 1; wx += 3) if (r() < .3) g.fillRect(wx, wy, 1, 1);
+      x += w + (r() * 3 | 0);
+    }
+    bgFar = c;
+    // near skyline: only at the sides so the line stays clear
+    [c, g] = mk(LW + M * 2, HY + 1);
+    const side = (x0, x1) => { for (let x = x0; x < x1; ) {
+      const w = 10 + (r() * 16 | 0), h = LH * 0.08 + (r() * LH * 0.16 | 0);
+      g.fillStyle = "#1b1640"; g.fillRect(x, HY + 1 - h, w, h);
+      g.fillStyle = "#ffcf7a"; for (let wy = HY - h + 4; wy < HY - 2; wy += 4) for (let wx = x + 2; wx < x + w - 2; wx += 4) if (r() < .25) g.fillRect(wx, wy, 2, 1);
+      if (r() < .4) { g.fillStyle = r() < .5 ? C.red : C.amber; g.fillRect(x + w - 3, HY - h + 3, 2, Math.min(h - 6, 10)); }
+      x += w + 1; } };
+    side(0, (LW + M * 2) * 0.3); side((LW + M * 2) * 0.72, LW + M * 2);
+    bgNear = c;
+    haze = X.createLinearGradient(0, HY, 0, HY + LH * 0.2);
+    haze.addColorStop(0, "rgba(236,122,77,.38)"); haze.addColorStop(1, "rgba(236,122,77,0)");
+  }
+
+  /* ---------- projection ---------- */
+  const PX = (x, z) => CX + (x - camX) * F / (z + ZN);
+  const PY = (y, z) => HY + (camH - y) * F / (z + ZN);
+  const P3 = (x, y, z) => [PX(x, z), PY(y, z)];
+  const ZMIN = -ZN + 0.8;
+  function poly(pts, col){ X.fillStyle = col; X.beginPath(); X.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) X.lineTo(pts[i][0], pts[i][1]); X.closePath(); X.fill(); }
+  function box(x0, x1, y0, y1, z0, z1, cf, ct, cs){
+    const clipped = z0 < ZMIN; z0 = Math.max(z0, ZMIN); if (z1 <= z0) return null;
+    if (x0 > camX) poly([P3(x0,y0,z0), P3(x0,y1,z0), P3(x0,y1,z1), P3(x0,y0,z1)], cs);
+    else if (x1 < camX) poly([P3(x1,y0,z0), P3(x1,y1,z0), P3(x1,y1,z1), P3(x1,y0,z1)], cs);
+    if (y1 < camH) poly([P3(x0,y1,z0), P3(x1,y1,z0), P3(x1,y1,z1), P3(x0,y1,z1)], ct);
+    if (clipped) return null;
+    const fx = PX(x0, z0), fy = PY(y1, z0), fw = PX(x1, z0) - fx, fh = PY(y0, z0) - fy;
+    X.fillStyle = cf; X.fillRect(fx, fy, fw, fh);
+    return [fx, fy, fw, fh];
+  }
+  const fr = (f, a, b, c, d, col) => { if (f) Q(f[0] + f[2] * a, f[1] + f[3] * b, Math.max(1, f[2] * c), Math.max(1, f[3] * d), col); };
+  const fade = z => Math.max(0, Math.min(1, (ZFAR - z) / 16));
+
+  /* ---------- pixel bitmaps (all original) ---------- */
+  const PAL = {g:"#a9e07a", d:"#5f9e3a", a:C.amber, b:C.amber2, k:C.ink, r:C.torii, p:C.paper, w:"#c89b4a"};
+  const BM = {
+    leaf:["..gg.", ".gggd", "gggd.", ".gd..", "d...."],
+    express:["aaaaaaa", "akaakaa", "aakaaka", "akaakaa", "aaaaaaa"],
+    umbrella:["...r...", ".rrrrr.", "rrrrrrr", "rprprpr", "...w...", "...w...", "..ww..."],
+  };
+  function bmp(b, cx, by, ps){
+    const w = b[0].length, h = b.length, x0 = Math.round(cx - w * ps / 2), y0 = Math.round(by - h * ps);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const ch = b[y][x]; if (ch !== ".") { X.fillStyle = PAL[ch]; X.fillRect(x0 + x * ps, y0 + y * ps, ps, ps); } }
+  }
+  function txt(s, x, y, col, k){
+    k = k || 1; s = String(s).toUpperCase(); X.fillStyle = col;
+    for (let i = 0; i < s.length; i++) { const g = GLYPH[s[i]] || GLYPH[" "];
+      for (let b = 0; b < 15; b++) if (g[b] === "1") X.fillRect(Math.round(x) + i * 4 * k + (b % 3) * k, Math.round(y) + ((b / 3) | 0) * k, k, k); }
+  }
+  const txtS = (s, x, y, col, k) => { txt(s, x + 1, y + 1, "rgba(12,10,28,.85)", k); txt(s, x, y, col, k); };
+
+  /* ---------- run state ---------- */
+  function reset(){
+    Object.assign(run, {objs:[], items:[], parts:[], t:0, dist:0, speed:11, score:0, leaves:0, lane:0, px:0, py:0, vy:0, cy:0,
+      air:false, coy:0, jb:0, slide:0, fast:false, exp:0, umb:false, inv:0, shake:0, ct:0, spawnZ:34, last:["", "", ""], bump:0});
+    camX = 0;
+  }
+  function setState(s){
+    run.state = s;
+    cards.start.hidden = s !== "start"; cards.pause.hidden = s !== "pause"; cards.over.hidden = s !== "over";
+    rPause.hidden = s !== "play";
+    const f = s === "start" ? $("rGo") : s === "pause" ? $("rResume") : s === "over" ? $("rAgain") : null;
+    if (f) f.focus({preventScroll:true}); else rider.focus({preventScroll:true});
+    if (s === "start") $("rBest0").textContent = run.best;
+  }
+  function begin(){ if (run.state === "play" || !rideOn) return; reset(); setState("play"); }
+  function pause(){ if (run.state === "play") setState("pause"); }
+  function resume(){ if (run.state === "pause") setState("play"); }
+  function gameOver(){
+    const sc = Math.floor(run.score), nb = sc > run.best;
+    if (nb) { run.best = sc; saveBest(sc); }
+    $("rScore").textContent = sc; $("rBest").textContent = run.best; $("rLeaves").textContent = run.leaves; $("rNew").hidden = !nb;
+    setState("over");
+  }
+
+  /* ---------- spawning ---------- */
+  function add(k, lane, z){
+    const len = {train:7.5, barrier:.25, gantry:.25, carriage:9.2}[k];
+    run.objs.push({k, lane, z, len, hit:false, seed:Math.random()});
+  }
+  function spawnRow(z){
+    const lv = Math.min(1, run.t / 75), kinds = [];
+    for (let l = 0; l < 3; l++) {
+      const r = Math.random(); let k = "";
+      if (r < .2 + .12 * lv) k = "train"; else if (r < .36 + .1 * lv) k = "barrier"; else if (r < .5 + .1 * lv) k = "gantry"; else if (r < .6 + .06 * lv) k = "carriage";
+      if (k === "train" && run.last[l]) k = "";
+      kinds.push(k);
+    }
+    const tr = kinds.map((k, i) => k === "train" ? i : -1).filter(i => i >= 0);
+    if (tr.length > 1 && !(lv > .3 && tr.length === 2 && kinds[1] !== "train" && kinds[1] !== "carriage")) tr.slice(1).forEach(i => kinds[i] = "");
+    if (kinds.every(k => k)) kinds[(Math.random() * 3) | 0] = "";
+    kinds.forEach((k, i) => {
+      const lane = i - 1;
+      if (k) add(k, lane, z + (k === "train" ? 6 : 0));
+      if (!k && Math.random() < .5) for (let j = 0; j < 5; j++) run.items.push({k:"leaf", lane, z:z + j * 1.6, y:.45});
+      if (k === "carriage" && Math.random() < .7) for (let j = 0; j < 4; j++) run.items.push({k:"leaf", lane, z:z + 3.4 + j * 1.5, y:1.65});
+      if (k === "barrier" && Math.random() < .5) [[-1.3, .95], [0, 1.45], [1.3, .95]].forEach(([dz, y]) => run.items.push({k:"leaf", lane, z:z + dz, y}));
+    });
+    if (Math.random() < .09) {
+      const free = kinds.map((k, i) => k ? -1 : i).filter(i => i >= 0);
+      if (free.length) run.items.push({k:(!run.umb && Math.random() < .45) ? "umbrella" : "express", lane:free[(Math.random() * free.length) | 0] - 1, z:z + 9.5, y:.55});
+    }
+    run.last = kinds;
+  }
+
+  /* ---------- actions ---------- */
+  function move(d){
+    const n = run.lane + d;
+    if (n < -1 || n > 1) { run.bump = .15; run.shake = Math.max(run.shake, .12); return; }
+    run.lane = n;
+  }
+  function jump(){
+    if (!run.air || run.coy > 0) { run.vy = JV; run.air = true; run.coy = 0; run.slide = 0; run.fast = false; }
+    else run.jb = .14;
+  }
+  function slide(){
+    if (run.air) { run.fast = true; run.vy = Math.min(run.vy, -9); run.jb = 0; }
+    else run.slide = .62;
+  }
+  function burst(x, y, col, n){ for (let i = 0; i < n; i++) run.parts.push({x, y, vx:(Math.random() - .5) * 60, vy:-Math.random() * 50 - 10, t:.5 + Math.random() * .3, c:col}); }
+
+  /* ---------- simulation ---------- */
+  function groundAt(){
+    let gh = 0;
+    for (const o of run.objs) {
+      if (o.k !== "carriage" || Math.abs(run.px - o.lane * LANE) > .5) continue;
+      const dz = -o.z; if (dz < 0 || dz > o.len + .2) continue;
+      const h = dz < 2.2 ? 1.2 * dz / 2.2 : 1.2;
+      if (run.py >= h - .4) gh = Math.max(gh, h);
+    }
+    return gh;
+  }
+  function step(dt){
+    run.t += dt; run.speed = Math.min(30, 11 + run.t * 0.2);
+    const sp = run.speed, mul = run.exp > 0 ? 2 : 1;
+    run.dist += sp * dt; run.score += sp * dt * mul;
+    if (run.exp > 0) run.exp -= dt; if (run.inv > 0) run.inv -= dt; if (run.bump > 0) run.bump -= dt;
+    // world moves toward the player; oncoming trains move a bit faster
+    for (const o of run.objs) o.z -= (o.k === "train" ? sp + 4.5 : sp) * dt;
+    for (const it of run.items) it.z -= sp * dt;
+    run.objs = run.objs.filter(o => o.z + o.len > ZMIN - .5);
+    for (const o of run.objs) if (o.k === "train") for (const it of run.items) if (it.lane === o.lane && it.z > o.z - .5 && it.z < o.z + o.len) it.got = true;
+    run.items = run.items.filter(it => it.z > -2 && !it.got);
+    run.spawnZ -= sp * dt;
+    while (run.spawnZ < ZFAR) { spawnRow(run.spawnZ); run.spawnZ += 15 + sp * 0.42 + Math.random() * 4; }
+    // lanes
+    const d = run.lane * LANE - run.px; run.px += Math.sign(d) * Math.min(Math.abs(d), 11 * dt);
+    // vertical
+    const gh = groundAt();
+    run.vy -= GRAV * dt * (run.fast ? 2.4 : 1); run.py += run.vy * dt;
+    if (run.py < gh) run.py = gh;
+    if (run.py <= gh + 1e-3 && run.vy <= 0) {
+      if (run.air) { run.air = false; if (run.fast) { run.fast = false; run.slide = .55; } if (run.jb > 0) { run.jb = 0; jump(); } }
+      run.vy = 0; run.coy = .09; run.py = gh;
+    } else { if (!run.air) run.air = true; run.coy -= dt; }
+    if (run.jb > 0) run.jb -= dt;
+    if (run.slide > 0) run.slide -= dt;
+    // collisions
+    if (run.inv <= 0) for (const o of run.objs) {
+      if (o.hit || Math.abs(run.px - o.lane * LANE) > .72) continue;
+      const dz = -o.z; if (dz < -.25 || dz > o.len + .25) continue;
+      let bad = false;
+      if (o.k === "barrier") bad = run.py < .55;
+      else if (o.k === "gantry") bad = !(run.slide > 0 && run.py < .4);
+      else if (o.k === "train") bad = run.py < 1.7;
+      else { const h = dz < 2.2 ? 1.2 * Math.max(0, dz) / 2.2 : 1.2; bad = run.py < h - .4; }
+      if (bad) { hit(o); break; }
+    }
+    // pickups
+    for (const it of run.items) {
+      if (Math.abs(it.z) > .6 || Math.abs(run.px - it.lane * LANE) > .6 || Math.abs(run.py + .5 - it.y) > .9) continue;
+      it.got = true;
+      const sx = PX(it.lane * LANE, it.z), sy = PY(it.y, it.z);
+      if (it.k === "leaf") { run.leaves++; run.score += 10 * mul; burst(sx, sy, "#a9e07a", 4); }
+      else if (it.k === "express") { run.exp = 8; burst(sx, sy, C.amber, 10); }
+      else { run.umb = true; burst(sx, sy, C.paper, 10); }
+    }
+  }
+  function hit(o){
+    if (run.umb) { run.umb = false; o.hit = true; run.inv = 1.2; run.shake = .35; burst(PX(run.px, 0), PY(run.py + 1, 0), C.torii, 14); return; }
+    run.state = "crash"; run.ct = .85; run.shake = .5; rPause.hidden = true;
+    burst(PX(run.px, 0), PY(run.py + .8, 0), C.paper, 16);
+  }
+
+  /* ---------- drawing ---------- */
+  function ground(){
+    const s = run.dist;
+    for (let y = HY; y < LH; y++) {
+      const zp = camH * F / (y - HY + .5), z = zp - ZN, sc = F / zp;
+      const band = (Math.floor((z + s) / 2) % 2 + 2) % 2;
+      Q(0, y, LW, 1, band ? "#1a1636" : "#16122e");
+      const b0 = PX(-1.85, z), b1 = PX(1.85, z);
+      Q(b0, y, b1 - b0, 1, band ? "#2a2546" : "#262142");
+      Q(b0 - Math.max(1, .1 * sc), y, Math.max(1, .1 * sc), 1, "#4a4470"); Q(b1, y, Math.max(1, .1 * sc), 1, "#4a4470");
+      const sl = ((z + s) % 1.25 + 1.25) % 1.25 < .38, rw = Math.max(1, .07 * sc);
+      for (let l = -1; l <= 1; l++) {
+        const lc = PX(l * LANE, z);
+        if (sl) Q(lc - .5 * sc, y, sc, 1, "#3d3263");
+        Q(lc - .38 * sc - rw / 2, y, rw, 1, "#9a94c4"); Q(lc + .38 * sc - rw / 2, y, rw, 1, "#9a94c4");
+      }
+    }
+    X.fillStyle = haze; X.fillRect(0, HY, LW, LH * .2);
+  }
+  function poles(){
+    const ph = 9, off = run.dist % ph;
+    for (let i = Math.ceil(ZFAR / ph); i >= 0; i--) {
+      const z = i * ph - off; if (z < ZMIN) continue;
+      X.globalAlpha = fade(z);
+      const sc = F / (z + ZN), w = Math.max(1, .12 * sc);
+      for (const sd of [-1, 1]) {
+        const bx = PX(sd * 2.5, z), top = PY(3.1, z), bot = PY(0, z), ax = PX(sd * .7, z), ay = PY(2.9, z);
+        Q(bx - w / 2, top, w, bot - top, "#2a2450");
+        Q(Math.min(bx, ax), ay, Math.abs(bx - ax), Math.max(1, w * .6), "#2a2450");
+        const lw = Math.max(1, .14 * sc), ly = PY(2.55, z);
+        X.fillStyle = "rgba(255,181,71,.18)"; X.fillRect(bx - lw * 2.5, ly - lw * 1.5, lw * 5, lw * 4.5);
+        Q(bx - lw, ly, lw * 2, lw * 1.6, C.amber); Q(bx - lw, ly, lw * 2, Math.max(1, lw * .4), "#fff1cf");
+      }
+    }
+    X.globalAlpha = 1; X.strokeStyle = "#2b2552"; X.lineWidth = 1;
+    for (const xw of [-1.1, 0, 1.1]) { X.beginPath(); X.moveTo(PX(xw, ZFAR), PY(2.8, ZFAR)); X.lineTo(PX(xw, ZMIN), PY(2.8, ZMIN)); X.stroke(); }
+  }
+  function drawTrain(o){
+    const x0 = o.lane * LANE - .45, x1 = o.lane * LANE + .45, z0 = o.z, z1 = o.z + o.len, h = 1.75;
+    const f = box(x0, x1, 0, h, z0, z1, "#cfcae4", "#e9e5f6", "#a7a2c6");
+    const sx = x0 > camX ? x0 : x1 < camX ? x1 : null;
+    if (sx !== null) {
+      for (let zz = Math.max(z0 + .4, ZMIN); zz < z1 - .5; zz += 1.05) poly([P3(sx, 1.0, zz), P3(sx, 1.38, zz), P3(sx, 1.38, zz + .6), P3(sx, 1.0, zz + .6)], "#ffd98a");
+      const za = Math.max(z0, ZMIN); poly([P3(sx, .62, za), P3(sx, .74, za), P3(sx, .74, z1), P3(sx, .62, z1)], C.red);
+    }
+    if (!f) return;
+    fr(f, .08, .05, .84, .1, C.ink); if (f[2] > 26) txt("HIRO", f[0] + f[2] / 2 - 7, f[1] + f[3] * .06, C.amber);
+    fr(f, .1, .2, .8, .3, "#1a1733"); fr(f, .14, .23, .22, .07, "#4a4380"); fr(f, .14, .3, .08, .07, "#4a4380");
+    fr(f, 0, .58, 1, .06, C.red); fr(f, 0, .64, 1, .04, "#a9e07a");
+    fr(f, .1, .76, .16, .08, C.amber2); fr(f, .74, .76, .16, .08, C.amber2);
+    fr(f, .05, .93, .9, .07, "#6c6694");
+    X.fillStyle = "rgba(255,217,138,.16)"; X.fillRect(f[0] - f[2] * .1, f[1] + f[3], f[2] * 1.2, f[3] * .35);
+  }
+  function drawBarrier(o){
+    const c = o.lane * LANE, z0 = o.z, z1 = o.z + o.len;
+    box(c - .42, c - .34, 0, .5, z0, z1, "#4d4778", "#5d578a", "#3a3560"); box(c + .34, c + .42, 0, .5, z0, z1, "#4d4778", "#5d578a", "#3a3560");
+    const f = box(c - .5, c + .5, .26, .52, z0, z1, C.paper, "#fff8e8", "#cfc6b0");
+    if (f) for (let i = 0; i < 5; i += 2) fr(f, i * .2, 0, .2, 1, C.torii);
+  }
+  function drawGantry(o){
+    const c = o.lane * LANE, z0 = o.z, z1 = o.z + o.len;
+    box(c - .62, c - .54, 0, 1.08, z0, z1, "#4d4778", "#5d578a", "#3a3560"); box(c + .54, c + .62, 0, 1.08, z0, z1, "#4d4778", "#5d578a", "#3a3560");
+    const f = box(c - .64, c + .64, .8, 1.06, z0, z1, "#3a3560", "#4d4778", "#2a2450");
+    if (!f) return;
+    fr(f, 0, .8, 1, .2, C.amber); for (let i = 0; i < 6; i++) fr(f, i / 6 + .04, .8, .08, .2, C.ink);
+    const on = RM || Math.floor(rt * 4 + o.seed * 4) % 2;
+    fr(f, .2, .2, .12, .45, on ? C.red : "#5a1f2a"); fr(f, .68, .2, .12, .45, on ? "#5a1f2a" : C.red);
+  }
+  function drawCarriage(o){
+    const c = o.lane * LANE, x0 = c - .48, x1 = c + .48, z0 = o.z, zb = o.z + 2.2, z1 = o.z + o.len;
+    const f = box(x0, x1, 0, 1.2, zb, z1, "#3b3561", "#4c4578", "#2f2a55");
+    const sx = x0 > camX ? x0 : x1 < camX ? x1 : null;
+    if (sx !== null) for (let zz = Math.max(zb + .5, ZMIN); zz < z1 - .5; zz += 1.3) poly([P3(sx, .62, zz), P3(sx, .98, zz), P3(sx, .98, zz + .8), P3(sx, .62, zz + .8)], "#ffcf7a");
+    if (f) { fr(f, .12, .2, .3, .32, "#ffcf7a"); fr(f, .58, .2, .3, .32, "#ffcf7a"); fr(f, 0, .64, 1, .07, C.torii); }
+    // ramp up to the roof
+    if (zb <= ZMIN) return;
+    const za = Math.max(z0, ZMIN), ha = 1.2 * (za - z0) / 2.2;
+    if (sx !== null) poly([P3(sx, 0, za), P3(sx, ha, za), P3(sx, 1.2, zb), P3(sx, 0, zb)], "#3a3560");
+    poly([P3(x0, ha, za), P3(x1, ha, za), P3(x1, 1.2, zb), P3(x0, 1.2, zb)], "#7a739f");
+    for (let t = .1; t < 1; t += .22) {
+      const zA = z0 + 2.2 * t, zB = zA + .2; if (zA < za) continue;
+      poly([P3(x0, 1.2 * t, zA), P3(x1, 1.2 * t, zA), P3(x1, 1.2 * (t + .09), zB), P3(x0, 1.2 * (t + .09), zB)], C.amber);
+    }
+  }
+  function drawItem(it){
+    if (it.z < ZMIN) return;
+    const sc = F / (it.z + ZN), ps = Math.max(1, Math.round(.07 * sc)), bob = RM ? 0 : Math.sin(rt * 5 + it.z) * .06;
+    const x = PX(it.lane * LANE, it.z), y = PY(it.y + bob, it.z);
+    if (.07 * sc < .6) { Q(x, y - 1, 1, 1, it.k === "leaf" ? "#a9e07a" : C.amber); return; }
+    if (it.k !== "leaf") { X.fillStyle = "rgba(255,181,71,.22)"; X.fillRect(x - 6 * ps, y - 9 * ps, 12 * ps, 11 * ps); }
+    bmp(BM[it.k], x, y, it.k === "leaf" ? ps : Math.max(1, Math.round(ps * 1.25)));
+  }
+  function drawHiro(){
+    const cx = Math.round(PX(run.px, 0)), fy = Math.round(PY(run.py, 0)), k = KS;
+    const gy = PY(groundShadow(), 0), sw = 7 * k;
+    X.fillStyle = "rgba(0,0,0,.35)"; X.fillRect(cx - sw / 2, gy - k, sw, k * 2);
+    if (run.inv > 0 && Math.floor(rt * 20) % 2) return;
+    const crash = run.state === "crash" || run.state === "over";
+    const H = "#14101f", SK = "#f1c9a5", RD = C.red, RH = "#a52b21", LG = "#1c1836", SH = C.paper;
+    if (!crash && run.slide > 0 && !run.air) {
+      const s = (x, y, w, h, c) => Q(cx + (x - 5) * k, fy + (y - 9) * k, w * k, h * k, c);
+      s(3, 0, 4, 1, H); s(2, 1, 6, 3, H); s(4, 4, 2, 1, SK); s(1, 4, 8, 3, RD); s(1, 6, 8, 1, RH); s(0, 4, 1, 2, SK); s(9, 4, 1, 2, SK);
+      s(0, 7, 4, 1, LG); s(6, 7, 4, 1, LG); s(0, 8, 2, 1, SH); s(8, 8, 2, 1, SH);
+      return;
+    }
+    const s = (x, y, w, h, c) => Q(cx + (x - 4) * k, fy + (y - 15) * k, w * k, h * k, c);
+    if (crash) {
+      const s2 = (x, y, w, h, c) => Q(cx + (x - 7) * k, fy + (y - 6) * k, w * k, h * k, c);
+      s2(0, 1, 4, 4, H); s2(4, 2, 1, 2, SK); s2(5, 1, 5, 4, RD); s2(5, 4, 5, 1, RH); s2(10, 1, 3, 1, LG); s2(10, 3, 3, 1, LG); s2(13, 1, 1, 1, SH); s2(13, 3, 1, 1, SH);
+      if (Math.floor(rt * 6) % 2) { s2(1, -2, 1, 1, C.amber2); s2(4, -3, 1, 1, C.amber2); s2(7, -2, 1, 1, C.amber2); }
+      return;
+    }
+    const f = run.air ? 2 : Math.floor(rt * 13) % 2;
+    s(2, 0, 4, 1, H); s(1, 1, 6, 4, H); s(3, 5, 2, 1, SK);
+    s(1, 6, 6, 5, RD); s(1, 10, 6, 1, RH); s(3, 6, 2, 1, "#c23629");
+    if (f === 0) { s(0, 6, 1, 3, RD); s(0, 9, 1, 1, SK); s(7, 7, 1, 3, RD); s(7, 10, 1, 1, SK); }
+    else if (f === 1) { s(0, 7, 1, 3, RD); s(0, 10, 1, 1, SK); s(7, 6, 1, 3, RD); s(7, 9, 1, 1, SK); }
+    else { s(0, 5, 1, 3, RD); s(0, 4, 1, 1, SK); s(7, 5, 1, 3, RD); s(7, 4, 1, 1, SK); }
+    if (f === 2) { s(1, 11, 2, 2, LG); s(5, 11, 2, 2, LG); s(1, 13, 2, 1, SH); s(5, 13, 2, 1, SH); }
+    else { const a = f; s(1, 11, 2, 3 - a, LG); s(5, 11, 2, 2 + a, LG); s(1, 14 - a, 2, 1, SH); s(5, 13 + a, 2, 1, SH); }
+    if (run.umb) { const u = (x, y, w, h, c) => Q(cx + (x - 4) * k, fy + (y - 21) * k, w * k, h * k, c);
+      u(1, 0, 6, 1, C.torii); u(0, 1, 8, 2, C.torii); u(1, 2, 1, 1, C.paper); u(4, 2, 1, 1, C.paper); u(6, 2, 1, 1, C.paper); u(4, 3, 1, 3, "#c89b4a"); }
+  }
+  function groundShadow(){ const p = run.py; run.py = 99; const g = groundAt(); run.py = p; return g; }
+  function hud(){
+    txtS(String(Math.floor(run.score)).padStart(6, "0"), 4, 4, C.paper);
+    bmp(BM.leaf, 7, 18, 1); txtS(String(run.leaves), 12, 13, "#a9e07a");
+    let y = 22;
+    if (run.exp > 0) { bmp(BM.express, 8, y + 6, 1); txtS("X2", 14, y + 1, C.amber); Q(4, y + 8, 30, 2, "rgba(12,10,28,.7)"); Q(4, y + 8, 30 * run.exp / 8, 2, C.amber); y += 13; }
+    if (run.umb) { bmp(BM.umbrella, 8, y + 7, 1); txtS("SAFE", 14, y + 2, C.paper); }
+    if (run.exp > 0 && !RM) for (let i = 0; i < 6; i++) { const yy = (i * 53 + rt * 400) % LH, xx = i % 2 ? 2 : LW - 8; Q(xx, yy, 6, 1, "rgba(255,181,71,.55)"); }
+  }
+  function draw(){
+    camX += (run.px * .55 - camX) * Math.min(1, rt ? .2 : 1);
+    run.cy += (run.py - run.cy) * .12; camH = CHB + run.cy * .6;
+    const sh = run.shake > 0 && !RM ? Math.round((Math.random() * 2 - 1) * run.shake * 6) : 0;
+    X.setTransform(1, 0, 0, 1, sh, 0);
+    X.fillStyle = C.night; X.fillRect(-8, 0, LW + 16, LH);
+    X.drawImage(bgSky, 0, 0);
+    const par = RM ? 0 : camX;
+    X.drawImage(bgFar, Math.round(-M - par * 4), 0); X.drawImage(bgNear, Math.round(-M - par * 14), 0);
+    ground(); poles();
+    const list = [];
+    for (const o of run.objs) { if (o.hit || o.z > ZFAR) continue; list.push({key:(o.k === "carriage" && o.z < .3 && o.z + o.len > -.3) ? .5 : o.z, o}); }
+    for (const it of run.items) if (it.z <= ZFAR) list.push({key:it.z - .01, it});
+    list.push({key:0, me:true});
+    list.sort((a, b) => b.key - a.key);
+    for (const d of list) {
+      if (d.me) { drawHiro(); continue; }
+      const z = d.o ? d.o.z : d.it.z; X.globalAlpha = fade(z);
+      if (d.it) drawItem(d.it);
+      else ({train:drawTrain, barrier:drawBarrier, gantry:drawGantry, carriage:drawCarriage})[d.o.k](d.o);
+      X.globalAlpha = 1;
+    }
+    for (const p of run.parts) Q(p.x, p.y, 1, 1, p.c);
+    X.setTransform(1, 0, 0, 1, 0, 0);
+    if (run.state === "crash") { X.fillStyle = "rgba(227,66,52," + (.25 * run.ct).toFixed(3) + ")"; X.fillRect(0, 0, LW, LH); }
+    if (run.state !== "start") hud();
+  }
+  function rideFrame(dt){
+    rt += dt;
+    if (run.state === "play") { const n = Math.ceil(dt / .0125); for (let i = 0; i < n && run.state === "play"; i++) step(dt / n); }
+    else if (run.state === "start") { run.dist += 6 * dt; }
+    else if (run.state === "crash") { run.ct -= dt; if (run.ct <= 0) gameOver(); }
+    if (run.shake > 0) run.shake -= dt;
+    for (const p of run.parts) { p.t -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 120 * dt; }
+    run.parts = run.parts.filter(p => p.t > 0);
+    draw();
+  }
+
+  /* ---------- enter / leave (doors-closing wipe) ---------- */
+  const DUR = RM ? 40 : 360;
+  function wipe(mid){
+    doors.classList.add("run");
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      doors.classList.add("shut");
+      setTimeout(() => { mid(); setTimeout(() => { doors.classList.remove("shut"); setTimeout(() => doors.classList.remove("run"), DUR + 40); }, RM ? 0 : 160); }, DUR);
+    }));
+  }
+  function startRide(){
+    if (rideOn || rideBusy) return; rideBusy = true;
+    Object.keys(keys).forEach(k => keys[k] = false); promptEl.classList.remove("on");
+    wipe(() => {
+      rideOn = true; rider.hidden = false; document.documentElement.classList.add("riding");
+      layout(); reset(); setState("start"); rideBusy = false;
+    });
+  }
+  function endRide(){
+    if (!rideOn || rideBusy) return; rideBusy = true;
+    wipe(() => {
+      rideOn = false; rider.hidden = true; document.documentElement.classList.remove("riding");
+      run.state = "start"; near = null; rideBusy = false; game.focus({preventScroll:true});
+    });
+  }
+
+  /* ---------- runner input ---------- */
+  window.addEventListener("keydown", e => {
+    if (!rideOn || rideBusy) return;
+    const c = e.code, st = run.state, onBtn = e.target && e.target.tagName === "BUTTON";
+    if (c === "Escape") { e.preventDefault(); endRide(); return; }
+    if (st === "play") {
+      if (e.repeat && c !== "KeyP") { if (/Arrow|Key[WASD]|Space/.test(c)) e.preventDefault(); return; }
+      if (c === "ArrowLeft" || c === "KeyA") move(-1); else if (c === "ArrowRight" || c === "KeyD") move(1);
+      else if (c === "ArrowUp" || c === "KeyW" || c === "Space") jump(); else if (c === "ArrowDown" || c === "KeyS") slide();
+      else if (c === "KeyP") pause(); else return;
+      e.preventDefault();
+    } else if (st === "pause") { if (c === "KeyP" || ((c === "Space" || c === "Enter") && !onBtn)) { e.preventDefault(); resume(); } }
+    else if ((st === "start" || st === "over") && (c === "Space" || c === "Enter") && !onBtn) { e.preventDefault(); begin(); }
+    else if (/Arrow/.test(c)) e.preventDefault();
+  });
+  let sw = null;
+  rcv.addEventListener("pointerdown", e => { sw = {x:e.clientX, y:e.clientY, id:e.pointerId, done:false}; });
+  rcv.addEventListener("pointermove", e => {
+    if (!sw || sw.done || e.pointerId !== sw.id) return;
+    const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return;
+    sw.done = true; if (run.state !== "play") return;
+    if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 1 : -1); else if (dy < 0) jump(); else slide();
+  });
+  const swEnd = () => { if (sw && !sw.done && run.state === "start") begin(); sw = null; };
+  rcv.addEventListener("pointerup", swEnd); rcv.addEventListener("pointercancel", () => { sw = null; });
+  rider.addEventListener("touchmove", e => { if (!e.target.closest(".r-card")) e.preventDefault(); }, {passive:false});
+  rider.addEventListener("contextmenu", e => e.preventDefault());
+  $("rGo").addEventListener("click", begin); cards.start.addEventListener("click", e => { if (!e.target.closest("button")) begin(); });
+  $("rAgain").addEventListener("click", begin); $("rResume").addEventListener("click", resume);
+  rPause.addEventListener("click", pause);
+  [$("rQuit"), $("rBack1"), $("rBack2")].forEach(b => b.addEventListener("click", endRide));
+  document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
+  addEventListener("resize", () => { if (rideOn) layout(); });
+  addEventListener("orientationchange", () => { pause(); setTimeout(() => { if (rideOn) layout(); }, 250); });
+  addEventListener("blur", () => pause());
+  window.__lineRush = {run, start:startRide, end:endRide, get on(){ return rideOn; }};
 })();
 </script>
 </body>

@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hiroyuki Sen · the hiro line</title>
+<title>Hiroyuki Sen</title>
 <meta name="description" content="Hiroyuki Sen (ヒロユキ・セン) — business administration + data & business analytics at IE University. Tokyo-born, building a bridge between business and the environment. Ride the line: about, experience, projects, photography, contact.">
-<meta property="og:title" content="Hiroyuki Sen · the hiro line">
+<meta property="og:title" content="Hiroyuki Sen">
 <meta property="og:description" content="Tokyo-born IE University student heading for renewables and sustainable finance. Projects, experience, photography.">
 <meta property="og:url" content="https://hiroyukisen.com/">
 <meta name="theme-color" content="#0b0e1f">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='white' stroke='%23ec8a62' stroke-width='6'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/scroll.css">
 <style>
   /* ---------------------------------------------------------------- home */
   body.home { background: #20232e; }
@@ -219,16 +220,30 @@
 </style>
 <script src="/assets/skyline.js" defer></script>
 <script src="/assets/line.js" defer></script>
+<script>
+  // the route scene: light up the stop the train is passing, count the % ridden
+  window.SX_SCENES = {
+    route: function (p) {
+      var stops = this._s || (this._s = document.querySelectorAll("#route .stop"));
+      var pct = this._p || (this._p = document.querySelector("[data-route-pct]"));
+      var n = stops.length, on = Math.min(n - 1, Math.floor(p * n * 0.999 + 0.0001));
+      for (var i = 0; i < n; i++) stops[i].classList.toggle("on", i <= on);
+      if (pct) pct.textContent = String(Math.round(p * 100)).padStart(3, "0") + "%";
+    }
+  };
+</script>
+<script src="/assets/scroll.js" defer></script>
 </head>
 <body class="home" data-station="home">
+<div class="sx-progress" aria-hidden="true"><i></i></div>
 <a class="skip" href="#dests">Skip to destinations</a>
 <div class="carriage">
 
   <!-- ceiling: brand, line map (= main menu), LED next-stop panel -->
   <header class="linebar linebar--home">
-    <a class="linebar__brand" href="/" aria-label="the hiro line, home">
+    <a class="linebar__brand" href="/" aria-label="Hiroyuki Sen, home">
       <span class="roundel" aria-hidden="true">HS</span>
-      <span><b>the hiro line</b><small>hiroyuki sen</small></span>
+      <span><b>Hiroyuki Sen</b><small>ヒロユキ・セン</small></span>
     </a>
     <nav aria-label="Line map">
       <ol class="linemap linemap--bonus" id="linemap">
@@ -241,7 +256,7 @@
       </ol>
     </nav>
     <div class="led" data-led aria-live="off">
-      <div class="led__row"><span>HIRO LINE · LOCAL</span><span>TOKYO <span data-tokyo-clock>--:--</span></span></div>
+      <div class="led__row"><span>HS · LOCAL</span><span>TOKYO <span data-tokyo-clock>--:--</span></span></div>
       <div class="led__msg" id="led-main">NEXT · HS01 ABOUT</div>
       <div class="led__msg"><span class="kana">次は 自己紹介</span></div>
       <div class="led__msg">KNOW YOU ARE LOVED</div>
@@ -289,7 +304,123 @@
       <span class="keys"><span class="kbd-only">pick a stop, or press <kbd>→</kbd> to ride to the next one</span><span class="touch-only">tap a stop to ride there</span></span>
     </div>
     <div class="seat" aria-hidden="true"></div>
+    <a class="sx-cue" href="#manifesto" aria-label="Scroll down"><i aria-hidden="true"></i>scroll</a>
   </div>
+</div>
+
+<!-- ================================================================
+     the ride: everything below the carriage moves with the scroll
+     (assets/scroll.js + assets/scroll.css)
+     ================================================================ -->
+<div class="ride" id="ride">
+
+  <!-- 01 manifesto -->
+  <section class="mf" id="manifesto" data-scene aria-label="Motto">
+    <div class="mf__stage">
+      <div class="mf__ghost" aria-hidden="true">ヒロユキ・セン ヒロユキ・セン</div>
+      <div class="mf__meta mf__meta--tl" aria-hidden="true">01 · MANIFESTO<br>35.6762° N, 139.6503° E</div>
+      <p class="mf__line mf__line--1" style="--i:0">know you</p>
+      <p class="mf__line mf__line--2" style="--i:1"><span class="mf__px">are loved.</span></p>
+      <p class="mf__line mf__line--3" style="--i:2">know it,</p>
+      <p class="mf__line mf__line--4" style="--i:3">own it.</p>
+      <p class="mf__sign">tokyo → madrid, and wherever the trail goes next.</p>
+      <div class="mf__meta mf__meta--br" aria-hidden="true">40.4168° N, 3.7038° W<br>TOKYO → MADRID</div>
+    </div>
+  </section>
+
+  <div class="mq" data-marquee aria-hidden="true">
+    <div class="mq__row"><span>business <b>×</b> environment <b>✦</b> renewables <b>✦</b> sustainable finance <b>✦</b> data <b>✦</b> the tools behind the numbers <b>✦</b>&nbsp;</span></div>
+    <div class="mq__row"><span><span class="kana">東京</span> → madrid <b>✦</b> photography <b>✦</b> overnight hikes <b>✦</b> snowboarding <b>✦</b> <span class="kana">ヒロユキ・セン</span> <b>✦</b>&nbsp;</span></div>
+  </div>
+
+  <!-- 02 the route -->
+  <section class="hs" id="route" data-hscroll aria-labelledby="route-h">
+    <div class="hs__stage">
+      <div class="hs__head">
+        <div>
+          <span class="ride__label"><i></i>02 · the route</span>
+          <h2 id="route-h" data-scramble>tokyo → madrid,<br><span>so far.</span></h2>
+        </div>
+        <p>keep scrolling and the train rides through every stop that got me here.</p>
+      </div>
+      <ol class="hs__track" role="list">
+        <li class="stop"><span class="stop__yr kana">東京</span><h3>tokyo</h3><p>born and raised. half chinese, all tokyo.</p><span class="stop__geo">35.6762° N, 139.6503° E</span></li>
+        <li class="stop"><span class="stop__yr">2012</span><h3>st. mary's international school</h3><p>twelve years at an all-boys christian international school. honestly, i loved it.</p><span class="stop__geo">2012 → 2024 · IB</span></li>
+        <li class="stop"><span class="stop__yr">2020</span><h3>first photos on unsplash</h3><p>architecture, mostly looking up. 346 photos and 11M+ views since.</p><span class="stop__geo"><a href="https://unsplash.com/@hiroyukisenn">@hiroyukisenn ↗</a></span></li>
+        <li class="stop"><span class="stop__yr">2021</span><h3>ramen + english</h3><p>associate manager at kairikiya ramen, and teaching english to students aged 2 to 80. both part-time, until 2024.</p><span class="stop__geo">TOKYO · PART-TIME</span></li>
+        <li class="stop"><span class="stop__yr">2023</span><h3>TBWA\HAKUHODO</h3><p>marketing intern. social media and market research for clients including mcdonald's and p&amp;g.</p><span class="stop__geo">TOKYO · JUN → JUL 2023</span></li>
+        <li class="stop"><span class="stop__yr">2024</span><h3>madrid · IE University</h3><p>dual degree in business administration and data &amp; business analytics.</p><span class="stop__geo">40.4168° N, 3.7038° W</span></li>
+        <li class="stop"><span class="stop__yr">2025</span><h3>IEU Labs × CaixaBank AM</h3><p>finance lab apprentice. portfolios through an esg lens, investors mapped, saas valuations.</p><span class="stop__geo">MADRID · JAN → JUL 2025</span></li>
+        <li class="stop"><span class="stop__yr">now</span><h3>kaze <span class="kana">風</span></h3><p>following japan's money into renewables. a 30-day build, one commit at a time.</p><span class="stop__geo"><a href="https://github.com/knowyouareloved/kaze">github ↗</a></span></li>
+        <li class="stop stop--next"><span class="stop__yr">next</span><h3>the bridge</h3><p>business on one side, the environment on the other. renewables and sustainable finance in between.</p><span class="stop__geo">DESTINATION · TBC</span></li>
+      </ol>
+      <div class="hs__rail" aria-hidden="true">
+        <span class="hs__pct" data-route-pct>000%</span>
+        <span class="hs__fill"></span>
+        <span class="hs__train"><svg viewBox="0 0 50 13" shape-rendering="crispEdges"><rect x="2" y="1" width="46" height="9" fill="#e9ebef"/><rect x="0" y="3" width="3" height="7" fill="#e9ebef"/><rect x="2" y="6" width="46" height="1" fill="#ec8a62"/><rect x="2" y="7" width="46" height="1" fill="#b0587a"/><rect x="6" y="2" width="5" height="3" fill="#1d1848"/><rect x="14" y="2" width="5" height="3" fill="#1d1848"/><rect x="22" y="2" width="5" height="3" fill="#1d1848"/><rect x="30" y="2" width="5" height="3" fill="#1d1848"/><rect x="38" y="2" width="5" height="3" fill="#1d1848"/><rect x="44" y="2" width="4" height="4" fill="#ffcf7a"/><rect x="0" y="3" width="2" height="2" fill="#ffb43a"/><rect x="6" y="10" width="3" height="3" fill="#2b2f3c"/><rect x="14" y="10" width="3" height="3" fill="#2b2f3c"/><rect x="33" y="10" width="3" height="3" fill="#2b2f3c"/><rect x="41" y="10" width="3" height="3" fill="#2b2f3c"/></svg></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 numbers -->
+  <section class="nums" aria-labelledby="nums-h">
+    <span class="ride__label"><i></i>03 · by the numbers</span>
+    <h2 id="nums-h" data-scramble>the numbers, so far.</h2>
+    <ul class="nums__grid" data-stagger>
+      <li><b data-count="11" data-suffix="M+">11M+</b><span>views on my unsplash photos</span></li>
+      <li><b data-count="346">346</b><span>photos published, mostly architecture</span></li>
+      <li><b data-count="24">24</b><span>japanese companies valued in tokyo comps, straight from EDINET filings</span></li>
+      <li><b data-count="12">12</b><span>years at one school before madrid</span></li>
+      <li><b data-count="4">4</b><span>languages: japanese, english, spanish, and some chinese</span></li>
+    </ul>
+    <div class="nums__big" aria-hidden="true" data-parallax="-0.25">数字</div>
+  </section>
+
+  <!-- 04 lens -->
+  <section class="lens" aria-labelledby="lens-h">
+    <div class="lens__head">
+      <span class="ride__label"><i></i>04 · through the lens</span>
+      <h2 id="lens-h" data-scramble>photography taught me to <em>slow down.</em></h2>
+      <p data-reveal>facades, lines and repetition, usually shot looking up. a few favourites from unsplash; tap one to see it there.</p>
+    </div>
+    <div class="lens__cols">
+      <div class="lens__col" data-parallax="0.10"><a href="https://unsplash.com/photos/a-building-with-glass-walls-c2uAxnuASlE" aria-label="Open on Unsplash: a building with glass walls"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1666624832993-c1ee90125ac2?w=700&q=75&auto=format&fit=max" srcset="https://images.unsplash.com/photo-1666624832993-c1ee90125ac2?w=400&q=75&auto=format&fit=max 400w, https://images.unsplash.com/photo-1666624832993-c1ee90125ac2?w=700&q=75&auto=format&fit=max 700w" sizes="(max-width: 600px) 50vw, 33vw" alt="a building with glass walls"></a><a href="https://unsplash.com/photos/a-black-and-white-photo-of-a-building-abkWDJUHol4" aria-label="Open on Unsplash: a black and white photo of a building"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1712074228528-ada36ec53126?w=700&q=75&auto=format&fit=max" srcset="https://images.unsplash.com/photo-1712074228528-ada36ec53126?w=400&q=75&auto=format&fit=max 400w, https://images.unsplash.com/photo-1712074228528-ada36ec53126?w=700&q=75&auto=format&fit=max 700w" sizes="(max-width: 600px) 50vw, 33vw" alt="a black and white photo of a building"></a><a href="https://unsplash.com/photos/a-very-tall-building-with-a-sky-in-the-background-mdPdF0b4WrA" aria-label="Open on Unsplash: a very tall building with a sky in the background"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1712074228208-6b0de58d6a0b?w=700&q=75&auto=format&fit=max" srcset="https://images.unsplash.com/photo-1712074228208-6b0de58d6a0b?w=400&q=75&auto=format&fit=max 400w, https://images.unsplash.com/photo-1712074228208-6b0de58d6a0b?w=700&q=75&auto=format&fit=max 700w" sizes="(max-width: 600px) 50vw, 33vw" alt="a very tall building with a sky in the background"></a></div>
+      <div class="lens__col" data-parallax="-0.12"><a href="https://unsplash.com/photos/a-plane-flying-in-the-sky-near-a-building-c3MOZ5TYQWA" aria-label="Open on Unsplash: a plane flying in the sky near a building"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1653527853614-c0aa40da7334?w=700&q=75&auto=format&fit=max" srcset="https://images.unsplash.com/photo-1653527853614-c0aa40da7334?w=400&q=75&auto=format&fit=max 400w, https://images.unsplash.com/photo-1653527853614-c0aa40da7334?w=700&q=75&auto=format&fit=max 700w" sizes="(max-width: 600px) 50vw, 33vw" alt="a plane flying in the sky near a building"></a><a href="https://unsplash.com/photos/a-tall-building-with-lots-of-windows-next-to-a-street-sign-5k9JuXPbOKE" aria-label="Open on Unsplash: a tall building with lots of windows next to a street sign"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1712074228175-1ab6067e0318?w=700&q=75&auto=format&fit=max" srcset="https://images.unsplash.com/photo-1712074228175-1ab6067e0318?w=400&q=75&auto=format&fit=max 400w, https://images.unsplash.com/photo-1712074228175-1ab6067e0318?w=700&q=75&auto=format&fit=max 700w" sizes="(max-width: 600px) 50vw, 33vw" alt="a tall building with lots of windows next to a street sign"></a><a href="https://unsplash.com/photos/a-tall-building-with-lots-of-windows-next-to-it-H-vF0iTUsnQ" aria-label="Open on Unsplash: a tall building with lots of windows"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1712074228932-426a285d335b?w=700&q=75&auto=format&fit=max" srcset="https://images.unsplash.com/photo-1712074228932-426a285d335b?w=400&q=75&auto=format&fit=max 400w, https://images.unsplash.com/photo-1712074228932-426a285d335b?w=700&q=75&auto=format&fit=max 700w" sizes="(max-width: 600px) 50vw, 33vw" alt="a tall building with lots of windows"></a></div>
+      <div class="lens__col" data-parallax="0.22"><a href="https://unsplash.com/photos/a-tall-building-with-a-clock-on-the-side-of-it-yzDOTu0YTQ4" aria-label="Open on Unsplash: a tall building with a clock on the side of it"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1712074228527-3d5682dc192a?w=700&q=75&auto=format&fit=max" srcset="https://images.unsplash.com/photo-1712074228527-3d5682dc192a?w=400&q=75&auto=format&fit=max 400w, https://images.unsplash.com/photo-1712074228527-3d5682dc192a?w=700&q=75&auto=format&fit=max 700w" sizes="(max-width: 600px) 50vw, 33vw" alt="a tall building with a clock on the side of it"></a><a href="https://unsplash.com/photos/a-plane-flying-in-the-air-near-a-tall-building-d0ESaDCefj0" aria-label="Open on Unsplash: a plane flying in the air near a tall building"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1712074228135-fc6ee513a1cc?w=700&q=75&auto=format&fit=max" srcset="https://images.unsplash.com/photo-1712074228135-fc6ee513a1cc?w=400&q=75&auto=format&fit=max 400w, https://images.unsplash.com/photo-1712074228135-fc6ee513a1cc?w=700&q=75&auto=format&fit=max 700w" sizes="(max-width: 600px) 50vw, 33vw" alt="a plane flying in the air near a tall building"></a><a href="https://unsplash.com/photos/a-very-tall-building-with-lots-of-windows-16BCvD05jrw" aria-label="Open on Unsplash: a very tall building with lots of windows"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1712074228190-25f10d0ad847?w=700&q=75&auto=format&fit=max" srcset="https://images.unsplash.com/photo-1712074228190-25f10d0ad847?w=400&q=75&auto=format&fit=max 400w, https://images.unsplash.com/photo-1712074228190-25f10d0ad847?w=700&q=75&auto=format&fit=max 700w" sizes="(max-width: 600px) 50vw, 33vw" alt="a very tall building with lots of windows"></a></div>
+    </div>
+    <p class="lens__more" data-reveal><a class="btn btn--line" href="/photography/" data-ride data-label="Photography">see the gallery →</a></p>
+  </section>
+
+  <!-- 05 where to next -->
+  <section class="nx" aria-labelledby="nx-h">
+    <span class="ride__label"><i></i>05 · where to next?</span>
+    <h2 id="nx-h" data-scramble>pick a stop.</h2>
+    <ul class="nx__list" data-stagger>
+      <li><a href="/about/" data-ride data-label="About"><span class="nx__code">HS01</span><span><span class="nx__word"><span>About</span><span class="kana" aria-hidden="true">自己紹介</span></span><small>who i am, in my own words</small></span><span class="nx__arrow" aria-hidden="true">→</span></a></li>
+      <li><a href="/experience/" data-ride data-label="Experience"><span class="nx__code">HS02</span><span><span class="nx__word"><span>Experience</span><span class="kana" aria-hidden="true">経歴</span></span><small>finance lab, agency, ramen, teaching</small></span><span class="nx__arrow" aria-hidden="true">→</span></a></li>
+      <li><a href="/projects/" data-ride data-label="Projects"><span class="nx__code">HS03</span><span><span class="nx__word"><span>Projects</span><span class="kana" aria-hidden="true">制作</span></span><small>tokyo comps, spendscape, read receipts</small></span><span class="nx__arrow" aria-hidden="true">→</span></a></li>
+      <li><a href="/photography/" data-ride data-label="Photography"><span class="nx__code">HS04</span><span><span class="nx__word"><span>Photography</span><span class="kana" aria-hidden="true">写真</span></span><small>346 photos, 11M+ views</small></span><span class="nx__arrow" aria-hidden="true">→</span></a></li>
+      <li><a href="/contact/" data-ride data-label="Contact"><span class="nx__code">HS05</span><span><span class="nx__word"><span>Contact</span><span class="kana" aria-hidden="true">連絡</span></span><small>say hi</small></span><span class="nx__arrow" aria-hidden="true">→</span></a></li>
+      <li><a href="/arcade/" data-ride data-label="Arcade"><span class="nx__code">HS∞</span><span><span class="nx__word"><span>Arcade</span><span class="kana" aria-hidden="true">ゲーム</span></span><small>bonus stop: play the pixel street</small></span><span class="nx__arrow" aria-hidden="true">→</span></a></li>
+    </ul>
+    <div class="nx__end">
+      <p class="nx__motto" data-reveal><b>know you are loved.</b> know it, own it.</p>
+      <div class="nx__clocks" data-reveal>
+        <div class="clock"><small>TOKYO</small><b data-tokyo-clock>--:--</b></div>
+        <div class="clock"><small>MADRID</small><b data-madrid-clock>--:--</b></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="ride-foot">
+    <span>© 2026 Hiroyuki Sen · ヒロユキ・セン</span>
+    <nav aria-label="Elsewhere">
+      <a href="mailto:senhiroyuki99@gmail.com">email</a>
+      <a href="https://linkedin.com/in/hiroyukisen">LinkedIn</a>
+      <a href="https://github.com/knowyouareloved">GitHub</a>
+      <a href="https://unsplash.com/@hiroyukisenn">Unsplash</a>
+    </nav>
+  </footer>
 </div>
 
 <div class="doors" aria-hidden="true"><i></i><i></i></div>

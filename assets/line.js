@@ -208,6 +208,10 @@
     const clocks = document.querySelectorAll("[data-tokyo-clock]");
     const tick = () => clocks.forEach(el => { el.textContent = tokyoTime(); });
     if (clocks.length) { tick(); setInterval(tick, 15000); }
+    // Madrid clocks (home page footer)
+    const mclocks = document.querySelectorAll("[data-madrid-clock]");
+    const mtick = () => mclocks.forEach(el => { el.textContent = new Date().toLocaleTimeString("en-GB", { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit" }); });
+    if (mclocks.length) { mtick(); setInterval(mtick, 15000); }
 
     // LED panels
     document.querySelectorAll("[data-led]").forEach(led => {

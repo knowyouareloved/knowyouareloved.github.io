@@ -513,3 +513,52 @@ a.pcard:hover .pcard__go::after { transform: translateX(5px); }
   .site-foot a { display: inline-block; padding: 11px 0; }
   .linebar__brand { min-height: 44px; display: inline-flex; align-items: center; }
 }
+
+/* =========================================================================
+   calm layer: minimal spec (Dec 2026). One typeface for reading, one
+   accent (--line), hairlines instead of boxes, space between sections.
+   The pixel dusk stays on the brand mark and the line map only.
+   ========================================================================= */
+:root { --hair: rgba(255, 255, 255, .08); }
+
+/* inner pages: the skyline becomes a thin strip with a small station label */
+.band { height: 72px; }
+.sign { bottom: 50%; transform: translate(-50%, 50%); width: auto; display: flex; align-items: baseline; gap: 10px;
+  padding: 6px 14px; border-radius: 6px; background: rgba(251,251,247,.94); box-shadow: none; }
+.sign__main { padding: 0; display: flex; align-items: baseline; gap: 10px; }
+.sign__code, .sign__prev, .sign__next, .sign__bar { display: none; }
+.sign__ja { font-size: 18px; font-weight: 700; margin: 0; letter-spacing: .04em; }
+.sign__en { font-size: 13px; font-weight: 500; }
+
+.platform { padding-top: clamp(48px, 8vw, 96px); }
+.platform h1 { font-weight: 600; letter-spacing: -.03em; }
+.block { margin-top: 72px; }
+.block__title { font: 500 13px/1 var(--ui); letter-spacing: .02em; text-transform: none; color: var(--text-2); }
+.block__title::after { background: var(--hair); }
+
+/* cards -> quiet entries */
+.cards { gap: 0 32px; }
+.card { background: none; border: 0; border-top: 1px solid var(--hair); border-radius: 0; padding: 20px 0 24px; }
+a.card:hover { transform: none; background: none; box-shadow: none; border-color: var(--hair); }
+a.card:hover h3 { color: var(--line); }
+.card h3 { font-weight: 600; }
+.tag, .chip { background: none; border: 1px solid var(--hair); color: var(--text-2); font-weight: 500; padding: 5px 8px; }
+
+/* timeline: hairline + small dots */
+.timeline { padding-left: 24px; }
+.timeline::before { left: 4px; width: 1px; background: var(--hair); }
+.stop::before { left: -24px; top: 8px; width: 9px; height: 9px; border: 0; background: var(--text-2); }
+.stop__when { color: var(--text-2); letter-spacing: .04em; font-weight: 500; }
+.stop__what { font-weight: 600; }
+
+/* buttons */
+.btn { border: 0; background: var(--text); color: var(--night); box-shadow: none; }
+.btn:hover { transform: none; filter: none; background: #fff; }
+.btn--line { background: var(--text); color: var(--night); }
+.btn--ghost { background: transparent; color: var(--text); border: 1px solid var(--hair); }
+
+/* prev / next */
+.ridebar a { background: none; box-shadow: none; }
+.ridebar a:hover { transform: none; }
+.ridebar small { letter-spacing: .04em; text-transform: none; font-weight: 500; }
+.ridebar b { font-weight: 600; }

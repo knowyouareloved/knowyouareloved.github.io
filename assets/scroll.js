@@ -30,6 +30,7 @@
   /* ------------------------------------------------------------ scramble */
   function scramble(el) {
     if (el.__sx) return; el.__sx = 1;
+    return;                                   // minimal pass: text never scrambles
     var nodes = [], walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), n;
     while ((n = walk.nextNode())) if (n.nodeValue.trim()) nodes.push({ n: n, t: n.nodeValue });
     if (!nodes.length) return;
@@ -136,9 +137,7 @@
   /* ------------------------------------------------------ inner-page auto */
   function auto() {
     if (document.body.classList.contains("home")) return;
-    document.querySelectorAll("main h1, main h2, .sign b, .ridebar b").forEach(function (h) {
-      if (!h.hasAttribute("data-scramble")) h.setAttribute("data-scramble", "");
-    });
+    // minimal pass: headings no longer scramble; they simply appear
     document.querySelectorAll("main > *, main section > *, .timeline > li, .pcard, .tile, .chips").forEach(function (el, i) {
       if (el.matches("h1, h2, [data-reveal], dialog, script, template, [hidden], .lb")) return;
       if (el.closest("[data-reveal]")) return;

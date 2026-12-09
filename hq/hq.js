@@ -88,7 +88,7 @@
     const j = await r.json();
     return { sha: j.sha, data: JSON.parse(b64utf8(j.content)) };
   }
-  const LISTS = ["deadlines", "todos", "pipeline", "saved", "focus"];
+  const LISTS = ["deadlines", "todos", "pipeline", "saved", "focus", "classes"];
   function merge(local, remote) {
     if (!local) return remote;
     const out = Object.assign({}, remote);
@@ -100,6 +100,8 @@
       out[k] = [...m.values()].filter(x => !deleted.has(x.id));
     });
     out.courses = [...new Set([...(remote.courses || []), ...(local.courses || [])])];
+    const cm = new Map(); [...(local.courseMeta || []), ...(remote.courseMeta || [])].forEach(c => c && c.name && cm.set(c.name.toLowerCase(), Object.assign({}, cm.get(c.name.toLowerCase()) || {}, c)));
+    out.courseMeta = [...cm.values()];
     out.deleted = [...deleted].slice(-500);
     return out;
   }
@@ -258,7 +260,8 @@
   /* --------------------------------------------------------------- render */
   function render() {
     if (!S.data) return;
-    renderHello(); renderKPIs(); renderDepartures(); renderNeeds(); renderPipeline(); renderTodos(); renderStudy(); renderAgents(); renderSaved(); renderKaze();
+    renderHello(); renderKPIs(); renderDepartures(); renderNeeds(); renderTodayClasses(); renderAgenda7(); renderTodos();
+    renderPipeline(); renderStudy(); renderSchool(); renderCalendar(); renderAgents(); renderSaved(); renderKaze();
     syncPill(S.dirty ? "pending" : S.saving ? "saving" : "ok");
   }
   function renderHello() {
@@ -280,10 +283,10 @@
     const iv = P.filter(p => p.stage === "interview").length, pr = P.filter(p => p.stage === "progress").length;
     $("#kLive").textContent = iv + pr;
     $("#kLiveSub").textContent = `${iv} at interview · ${pr} in progress · ${P.length} contacted`;
-    const running = (S.runs || []).filter(r => r.status === "in_progress" || r.status === "queued").length;
-    $("#kAgents").innerHTML = `${running}<small>running</small>`;
-    const nx = (D().agents || []).map(a => ({ a, t: nextRun(a) })).filter(x => x.t).sort((x, y) => x.t - y.t)[0];
-    $("#kAgentsSub").textContent = nx ? `${(D().agents || []).length} scheduled · next: ${nx.a.name} in ${dur(nx.t - now())}` : `${(D().agents || []).length} scheduled`;
+    const wk = events().filter(e => !e.done && e.t > now() && e.t - now() < 7 * 864e5);
+    const nAss = wk.filter(e => e.kind === "assignment").length, nEx = wk.filter(e => e.kind === "exam").length;
+    $("#kWeek").textContent = wk.length;
+    $("#kWeekSub").textContent = wk.length ? `${nAss} assignment${nAss === 1 ? "" : "s"} · ${nEx} exam${nEx === 1 ? "" : "s"} · ${wk.length - nAss - nEx} other` : "a quiet week";
     const kd = S.kaze ? S.kaze.max : 0;
     $("#kKaze").innerHTML = `day ${kd}<small>/60</small>`;
     $("#kKazeSub").textContent = S.prs ? (S.prs.length ? `${S.prs.length} PR${S.prs.length > 1 ? "s" : ""} waiting for you` : "nothing waiting for review") : "loading…";
@@ -330,7 +333,7 @@
     const rows = upcoming().slice(0, 8);
     const tb = $("#depBody");
     tb.innerHTML = rows.length ? rows.map(d => `<tr class="row" data-dep="${esc(d.id)}" tabindex="0" title="${esc(d.note || "")}">
-      <td>${flaps(whenLabel(d), "", PHONE() ? 8 : 12)}</td><td>${flaps(d.title, "dest", PHONE() ? 9 : 24)}</td><td><span class="kind ${esc(d.kind)}">${esc(d.kind)}</span></td>
+      <td>${flaps(whenLabel(d), "", PHONE() ? 8 : 12)}</td><td>${flaps(d.title, "dest", PHONE() ? 9 : innerWidth < 1280 ? 11 : innerWidth < 1640 ? 14 : 20)}</td><td><span class="kind ${esc(d.kind)}">${esc(d.kind)}</span></td>
       <td class="mono" style="color:#f2d48c;white-space:nowrap" data-cd="${d.t}">${dur(d.t - now(), true)}</td><td>${status(d.t)}</td></tr>`).join("")
       : `<tr><td colspan="5" class="empty">Nothing on the board. Add an exam or interview.</td></tr>`;
     animateFlaps(tb);
@@ -437,10 +440,10 @@
   }
 
   /* exams + focus */
-  function courses() { return [...new Set([...(D().courses || []), ...(D().deadlines || []).filter(d => d.kind === "exam").map(d => d.title.replace(/ (final|midterm|exam).*$/i, ""))])]; }
+  function courses() { return [...new Set([...courseList().map(c => c.name), ...(D().deadlines || []).filter(d => d.kind === "exam" && !d.course).map(d => d.title.replace(/ (final|midterm|exam).*$/i, ""))])]; }
   function renderStudy() {
     const ex = (D().deadlines || []).filter(d => d.kind === "exam" && !d.done).map(d => Object.assign({ t: Date.parse(d.at) }, d)).filter(d => d.t > now() - 864e5).sort((a, b) => a.t - b.t);
-    $("#exams").innerHTML = ex.map(d => `<div class="exam" data-dep="${esc(d.id)}" tabindex="0"><span><b>${esc(d.title)}</b><br><small class="dim">${esc(fmt(new Date(d.t), { weekday: "long", day: "numeric", month: "long" }))}${d.allDay ? " · time not set" : " · " + fmt(new Date(d.t), { hour: "2-digit", minute: "2-digit" })}</small></span><span class="cd" data-cd="${d.t}">${dur(d.t - now())}</span></div>`).join("") || `<div class="empty">No exams on the board. Add one with “+ exam”.</div>`;
+    $("#exams").innerHTML = ex.slice(0, 6).map(d => `<div class="exam" data-dep="${esc(d.id)}" tabindex="0"><span><b>${esc(d.title)}</b><br><small class="dim">${esc(fmt(new Date(d.t), { weekday: "long", day: "numeric", month: "long" }))}${d.allDay ? " · time not set" : " · " + fmt(new Date(d.t), { hour: "2-digit", minute: "2-digit" })}</small></span><span class="cd" data-cd="${d.t}">${dur(d.t - now())}</span></div>`).join("") || `<div class="empty">No exams on the board. Add one with “+ exam”.</div>`;
     $$("#exams [data-dep]").forEach(el => el.addEventListener("click", () => editDeadline(el.dataset.dep)));
     const sel = $("#fCourse"), cur = sel.value;
     sel.innerHTML = [...courses(), "kaze", "Internship prep", "Other"].map(c => `<option>${esc(c)}</option>`).join("");
@@ -508,6 +511,217 @@
       : `<div class="empty">No pull requests waiting. Next build at 18:43.</div>`;
   }
 
+  /* ======================================================= dates + events */
+  const KCOL = { exam: "#ff8a7a", assignment: "#ffc766", interview: "#7be3ad", deadline: "#f2b36b", kaze: "#c4a4e4", followup: "#8fb6ff", class: "#9aa3b5" };
+  const KLABEL = { exam: "Exams", assignment: "Assignments", interview: "Interviews", deadline: "Deadlines", kaze: "kaze", followup: "Follow-ups", class: "Classes" };
+  const MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const parseYmd = k => k.split("-").map(Number);
+  const addDays = (k, n) => { const [y, m, d] = parseYmd(k); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); };
+  const wday = k => { const [y, m, d] = parseYmd(k); return new Date(Date.UTC(y, m - 1, d)).getUTCDay(); };
+  const mondayOf = k => addDays(k, -((wday(k) + 6) % 7));
+  const dayLabel = (k, o) => { const [y, m, d] = parseYmd(k); return new Intl.DateTimeFormat("en-GB", Object.assign({ timeZone: "UTC" }, o)).format(new Date(Date.UTC(y, m - 1, d, 12))); };
+  const todayK = () => ymd(new Date());
+  const hm = s => { const [h, m] = String(s || "0:0").split(":").map(Number); return (h || 0) * 60 + (m || 0); };
+  const norm = s => String(s || "").trim().toLowerCase();
+  function meta(course) {
+    if (!course) return null; const n = norm(course);
+    return (D().courseMeta || []).find(c => norm(c.name) === n || (c.code && norm(c.code) === n)) || null;
+  }
+  const colorOf = (kind, course) => (meta(course) && meta(course).color) || KCOL[kind] || KCOL.deadline;
+  const sameCourse = (a, b) => !!a && !!b && (norm(a) === norm(b) || (meta(a) && meta(a) === meta(b)));
+  function events() {
+    return (D().deadlines || []).map(d => { const t = Date.parse(d.at); return Object.assign({}, d, { t, day: ymd(new Date(t)), c: colorOf(d.kind, d.course) }); }).filter(e => !isNaN(e.t));
+  }
+  function classesOn(k) {
+    const w = wday(k);
+    return (D().classes || []).filter(c => +c.day === w && (!c.from || c.from <= k) && (!c.to || c.to >= k)).map(c => {
+      const [y, m, d] = parseYmd(k), [sh, sm] = String(c.start).split(":").map(Number), [eh, em] = String(c.end).split(":").map(Number);
+      return Object.assign({}, c, { kind: "class", day: k, t: zoned(y, m, d, sh, sm, TZ), tEnd: zoned(y, m, d, eh, em, TZ), title: c.course, c: colorOf("class", c.course) });
+    }).sort((a, b) => a.t - b.t);
+  }
+  function courseList() {
+    const seen = new Map(), add = (name, extra) => { if (!name) return; const k = norm(name); if (!seen.has(k)) seen.set(k, Object.assign({ name }, extra || {})); else Object.assign(seen.get(k), extra || {}); };
+    (D().courseMeta || []).forEach(c => add(c.name, c));
+    (D().courses || []).forEach(n => add(n));
+    (D().classes || []).forEach(c => add(c.course));
+    (D().deadlines || []).filter(d => d.course).forEach(d => add(d.course));
+    return [...seen.values()];
+  }
+  const evAttrs = e => `style="--c:${esc(e.c)}"`;
+  const timeOf = e => e.allDay ? "all day" : fmt(new Date(e.t), { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+
+  /* ============================================================= today */
+  function renderTodayClasses() {
+    const k = todayK(), L = classesOn(k), box = $("#todayClasses");
+    if (!L.length) {
+      let nxt = null; for (let i = 1; i <= 120 && !nxt; i++) { const c = classesOn(addDays(k, i)); if (c.length) nxt = c[0]; }
+      box.innerHTML = `<div class="empty">No classes today.${nxt ? ` Next: <b>${esc(nxt.course)}</b>, ${esc(dayLabel(nxt.day, { weekday: "short", day: "numeric", month: "short" }))} at ${esc(nxt.start)}.` : (D().classes || []).length ? "" : " Your timetable appears here once it's added from Blackboard."}</div>`;
+      return;
+    }
+    box.innerHTML = L.map(c => `<div class="tclass ${now() >= c.t && now() < c.tEnd ? "now" : now() >= c.tEnd ? "past" : ""}" style="--c:${esc(c.c)}">
+      <div class="tm">${esc(c.start)}<small>${esc(c.end)}</small></div><i></i><div><b>${esc(c.course)}</b><small>${esc(c.room || "")}</small></div></div>`).join("");
+  }
+  function renderAgenda7() {
+    const k0 = todayK(), E = events().filter(e => !e.done);
+    $("#agenda7").innerHTML = [...Array(7)].map((_, i) => {
+      const k = addDays(k0, i), ev = E.filter(e => e.day === k).sort((a, b) => a.t - b.t), cl = classesOn(k).length;
+      return `<div class="a7 ${i === 0 ? "today" : ""}" data-day="${k}" tabindex="0"><h4>${i === 0 ? "Today" : esc(dayLabel(k, { weekday: "short" }))}<b>${+k.slice(8)}</b></h4>
+        ${ev.slice(0, 3).map(e => `<span class="ev" ${evAttrs(e)} title="${esc(e.title)}">${esc(e.title)}</span>`).join("")}${ev.length > 3 ? `<span class="more">+${ev.length - 3} more</span>` : ""}
+        ${cl ? `<span class="cls">${cl} class${cl > 1 ? "es" : ""}</span>` : ""}</div>`;
+    }).join("");
+    $$("#agenda7 [data-day]").forEach(el => { const go = () => { CAL.sel = el.dataset.day; CAL.cursor = el.dataset.day.slice(0, 8) + "01"; location.hash = "#/calendar"; }; el.addEventListener("click", go); el.addEventListener("keydown", e => { if (e.key === "Enter") go(); }); });
+  }
+
+  /* ========================================================== calendar */
+  const CAL = { view: "month", cursor: null, sel: null, kinds: new Set(Object.keys(KCOL)), courses: null };
+  function calVisible(e) {
+    if (!CAL.kinds.has(e.kind in KCOL ? e.kind : "deadline")) return false;
+    if (CAL.courses && !(e.course ? [...CAL.courses].some(c => sameCourse(c, e.course)) : CAL.courses.has("__none"))) return false;
+    return true;
+  }
+  function renderCalendar() {
+    if (!CAL.cursor) { CAL.cursor = todayK().slice(0, 8) + "01"; CAL.sel = todayK(); }
+    // filters
+    const cl = courseList();
+    $("#calFilters").innerHTML = Object.keys(KCOL).map(k => `<button type="button" data-kf="${k}" aria-pressed="${CAL.kinds.has(k)}"><span class="kdot" style="--c:${KCOL[k]}"></span>${KLABEL[k]}</button>`).join("")
+      + (cl.length ? `<span class="sep"></span>` + cl.map(c => `<button type="button" data-cf="${esc(c.name)}" aria-pressed="${!CAL.courses || CAL.courses.has(c.name)}"><span class="kdot" style="--c:${esc(c.color || KCOL.class)}"></span>${esc(c.code || c.name)}</button>`).join("") : "");
+    $$("#calFilters [data-kf]").forEach(b => b.addEventListener("click", () => { const k = b.dataset.kf; CAL.kinds.has(k) ? CAL.kinds.delete(k) : CAL.kinds.add(k); renderCalendar(); }));
+    $$("#calFilters [data-cf]").forEach(b => b.addEventListener("click", () => {
+      const n = b.dataset.cf; if (!CAL.courses) CAL.courses = new Set([...cl.map(c => c.name), "__none"]);
+      CAL.courses.has(n) ? CAL.courses.delete(n) : CAL.courses.add(n);
+      if (cl.every(c => CAL.courses.has(c.name))) CAL.courses = null; renderCalendar();
+    }));
+    $$(".seg [data-cv]").forEach(b => b.setAttribute("aria-pressed", b.dataset.cv === CAL.view));
+    const E = events().filter(calVisible);
+    const main = $("#calMain");
+    if (CAL.view === "month") {
+      const [y, m] = parseYmd(CAL.cursor); $("#calTitle").textContent = `${MON[m - 1]} ${y}`;
+      const start = mondayOf(CAL.cursor), nDays = (wday(CAL.cursor) + 6) % 7 + new Date(Date.UTC(y, m, 0)).getUTCDate() > 35 ? 42 : 35;
+      const showCls = CAL.kinds.has("class"), tk = todayK();
+      let html = `<div class="mgrid">${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(d => `<div class="dow">${d}</div>`).join("")}`;
+      for (let i = 0; i < nDays; i++) {
+        const k = addDays(start, i), ev = E.filter(e => e.day === k).sort((a, b) => (b.allDay - a.allDay) || a.t - b.t);
+        const cls = showCls ? classesOn(k).filter(c => !CAL.courses || [...CAL.courses].some(x => sameCourse(x, c.course))) : [];
+        html += `<div class="mcell ${k.slice(0, 7) !== CAL.cursor.slice(0, 7) ? "out" : ""} ${k === tk ? "today" : ""} ${k === CAL.sel ? "sel" : ""}" data-day="${k}" tabindex="0" aria-label="${esc(dayLabel(k, { weekday: "long", day: "numeric", month: "long" }))}, ${ev.length} items">
+          <div class="n"><b>${+k.slice(8)}</b><span class="marks">${cls.slice(0, 4).map(c => `<i style="--c:${esc(c.c)}"></i>`).join("")}</span></div>
+          ${ev.slice(0, 3).map(e => `<span class="chipc ${e.done ? "done" : ""}" ${evAttrs(e)} title="${esc(timeOf(e) + " · " + e.title)}">${e.allDay ? "" : esc(timeOf(e)) + " "}${esc(e.title)}</span>`).join("")}
+          ${ev.length > 3 ? `<span class="more">+${ev.length - 3} more</span>` : ""}
+          <span class="dots">${ev.slice(0, 5).map(e => `<i style="--c:${esc(e.c)}"></i>`).join("")}</span></div>`;
+      }
+      main.innerHTML = html + "</div>";
+      $$(".mcell", main).forEach(c => { const pick = () => { CAL.sel = c.dataset.day; renderCalendar(); }; c.addEventListener("click", pick); c.addEventListener("keydown", e => { if (e.key === "Enter") pick(); }); });
+    } else if (CAL.view === "week") {
+      const ws = mondayOf(CAL.sel || CAL.cursor), we = addDays(ws, 6);
+      $("#calTitle").textContent = `${+ws.slice(8)} ${dayLabel(ws, { month: "short" })} – ${+we.slice(8)} ${dayLabel(we, { month: "short" })}`;
+      const days = [...Array(7)].map((_, i) => addDays(ws, i));
+      const dayCls = days.map(k => CAL.kinds.has("class") ? classesOn(k).filter(c => !CAL.courses || [...CAL.courses].some(x => sameCourse(x, c.course))) : []);
+      const dayEv = days.map(k => E.filter(e => e.day === k));
+      const mins = [...dayCls.flat().map(c => hm(c.start)), ...dayEv.flat().filter(e => !e.allDay).map(e => hm(timeOf(e)))];
+      const maxs = [...dayCls.flat().map(c => hm(c.end)), ...dayEv.flat().filter(e => !e.allDay).map(e => hm(timeOf(e)) + 45)];
+      const H0 = Math.min(8, ...mins.map(x => Math.floor(x / 60))), H1 = Math.max(20, ...maxs.map(x => Math.ceil(x / 60))), PX = 44, tk = todayK();
+      const pos = (a, b) => `top:${(a - H0 * 60) / 60 * PX}px;height:${Math.max(22, (b - a) / 60 * PX - 2)}px`;
+      let html = `<div class="wkscroll"><div class="wk"><div class="hd"></div>${days.map(k => `<div class="hd ${k === tk ? "today" : ""}">${esc(dayLabel(k, { weekday: "short" }))}<b>${+k.slice(8)}</b></div>`).join("")}`;
+      html += `<div></div><div class="allday">${days.map((k, i) => `<div>${dayEv[i].filter(e => e.allDay).map(e => `<span class="chipc" ${evAttrs(e)} data-ev="${esc(e.id)}">${esc(e.title)}</span>`).join("")}</div>`).join("")}</div>`;
+      html += `<div class="hours">${[...Array(H1 - H0)].map((_, i) => `<div>${String(H0 + i).padStart(2, "0")}:00</div>`).join("")}</div>`;
+      html += days.map((k, i) => `<div class="col7" style="height:${(H1 - H0) * PX}px">${dayCls[i].map(c => `<div class="blk" style="--c:${esc(c.c)};${pos(hm(c.start), hm(c.end))}"><b>${esc(c.course)}</b><small>${esc(c.start)}–${esc(c.end)}${c.room ? " · " + esc(c.room) : ""}</small></div>`).join("")}
+        ${dayEv[i].filter(e => !e.allDay).map(e => { const a = hm(timeOf(e)); return `<div class="blk" data-ev="${esc(e.id)}" style="--c:${esc(e.c)};${pos(a, a + 45)}"><b>${esc(e.title)}</b><small>${esc(timeOf(e))}</small></div>`; }).join("")}
+        ${k === tk ? (() => { const n = hm(fmt(new Date(), { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })); return n >= H0 * 60 && n <= H1 * 60 ? `<div class="nowline" style="top:${(n - H0 * 60) / 60 * PX}px"></div>` : ""; })() : ""}</div>`).join("");
+      main.innerHTML = html + "</div></div>";
+    } else {
+      const k0 = CAL.sel || todayK(), tk = todayK();
+      $("#calTitle").textContent = `From ${dayLabel(k0, { day: "numeric", month: "short" })}`;
+      let html = "", shown = 0;
+      for (let i = 0; i < 60 && shown < 40; i++) {
+        const k = addDays(k0, i), ev = E.filter(e => e.day === k).sort((a, b) => (b.allDay - a.allDay) || a.t - b.t);
+        const cls = CAL.kinds.has("class") ? classesOn(k).filter(c => !CAL.courses || [...CAL.courses].some(x => sameCourse(x, c.course))) : [];
+        if (!ev.length && !cls.length) continue; shown++;
+        const rows = [...cls.map(c => ({ c: c.c, tm: c.start, title: c.course, sub: `${c.start}–${c.end}${c.room ? " · " + c.room : ""}`, kind: "class" })),
+          ...ev.map(e => ({ c: e.c, tm: e.allDay ? "all day" : timeOf(e), title: e.title, sub: [e.course, e.weight, e.note].filter(Boolean).join(" · "), kind: e.kind, id: e.id, link: e.link }))].sort((a, b) => String(a.tm).localeCompare(String(b.tm)));
+        html += `<div class="agday ${k === tk ? "today" : ""}"><h4><b>${+k.slice(8)}</b>${esc(dayLabel(k, { weekday: "long" }))} · ${esc(dayLabel(k, { month: "long" }))}</h4>${rows.map(r => `<div class="agrow" ${r.id ? `data-ev="${esc(r.id)}"` : ""} style="--c:${esc(r.c)}"><span class="tm">${esc(r.tm)}</span><i></i><span><b>${esc(r.title)}</b>${r.sub ? `<small>${esc(r.sub)}</small>` : ""}</span><span class="kind ${esc(r.kind)}">${esc(r.kind)}</span></div>`).join("")}</div>`;
+      }
+      main.innerHTML = `<div class="agl">${html || '<div class="empty">Nothing in the next 60 days with these filters.</div>'}</div>`;
+    }
+    $$("[data-ev]", main).forEach(el => el.addEventListener("click", ev => { ev.stopPropagation(); editDeadline(el.dataset.ev); }));
+    renderCalSide(E);
+  }
+  function renderCalSide(E) {
+    const k = CAL.sel || todayK(), ev = E.filter(e => e.day === k).sort((a, b) => (b.allDay - a.allDay) || a.t - b.t);
+    const cls = CAL.kinds.has("class") ? classesOn(k) : [];
+    $("#calSide").innerHTML = `<h3>${esc(dayLabel(k, { weekday: "long", day: "numeric", month: "long" }))}</h3><div class="sub">${ev.length} item${ev.length === 1 ? "" : "s"}${cls.length ? ` · ${cls.length} class${cls.length > 1 ? "es" : ""}` : ""}</div>
+      ${cls.map(c => `<div class="sitem" style="--c:${esc(c.c)}"><i></i><span><b>${esc(c.course)}</b><small>${esc(c.start)}–${esc(c.end)}${c.room ? " · " + esc(c.room) : ""}</small></span></div>`).join("")}
+      ${ev.map(e => `<div class="sitem" data-ev="${esc(e.id)}" style="--c:${esc(e.c)}" tabindex="0"><i></i><span><b>${esc(e.title)}</b><small>${esc(timeOf(e))} · ${esc(e.kind)}${e.course ? " · " + esc(e.course) : ""}${e.weight ? " · " + esc(e.weight) : ""}${e.note ? "<br>" + esc(e.note) : ""}${safeLink(e.link) ? `<br><a href="${esc(e.link)}" target="_blank" rel="noopener noreferrer">open ↗</a>` : ""}</small></span></div>`).join("")}
+      ${!ev.length && !cls.length ? '<div class="empty">A free day.</div>' : ""}
+      <button class="btn-hq btn-hq--ghost btn-hq--full" type="button" id="calAdd">+ add on this day</button>`;
+    $$("#calSide [data-ev]").forEach(el => el.addEventListener("click", e => { if (e.target.tagName !== "A") editDeadline(el.dataset.ev); }));
+    $("#calAdd").addEventListener("click", () => { const [y, m, d] = parseYmd(k); editDeadline(null, { at: new Date(zoned(y, m, d, 9, 0, TZ)).toISOString() }); });
+  }
+  const safeLink = u => /^https:\/\/[^\s"'<>]+$/i.test(String(u || "")) ? u : "";
+  function calStep(dir) {
+    if (CAL.view === "month") { const [y, m] = parseYmd(CAL.cursor); const d = new Date(Date.UTC(y, m - 1 + dir, 1)); CAL.cursor = d.toISOString().slice(0, 10); }
+    else { const base = CAL.sel || CAL.cursor; CAL.sel = addDays(base, dir * (CAL.view === "week" ? 7 : 14)); CAL.cursor = CAL.sel.slice(0, 8) + "01"; }
+    renderCalendar();
+  }
+
+  /* ============================================================ school */
+  function renderSchool() {
+    const E = events().filter(e => !e.done && e.t > now()), cl = courseList();
+    const terms = [...new Set((D().courseMeta || []).map(c => c.term).filter(Boolean))];
+    $("#termLabel").textContent = terms.join(" · ");
+    $("#courses").innerHTML = cl.map(c => {
+      const mine = E.filter(e => sameCourse(e.course, c.name)).sort((a, b) => a.t - b.t);
+      const na = mine.find(e => e.kind === "assignment"), nx = mine.find(e => e.kind === "exam");
+      const url = safeLink(c.url);
+      return `<div class="course" data-course="${esc(c.name)}" style="--c:${esc(c.color || KCOL.class)}" tabindex="0">
+        <div class="ctop"><span class="code">${esc([c.code, c.term].filter(Boolean).join(" · ") || "course")}</span><span class="count">${mine.length} upcoming</span></div>
+        <h4>${esc(c.name)}</h4>
+        <div class="row"><span>Next assignment</span><span>${na ? esc(na.title) + "<br><small class=\"dim\">" + esc(dayLabel(na.day, { day: "numeric", month: "short" })) + "</small>" : "—"}</span></div>
+        <div class="row"><span>Next exam</span><span>${nx ? `<span class="cd" data-cd="${nx.t}">${dur(nx.t - now())}</span>` : "—"}</span></div>
+        ${url ? `<a class="bb" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Blackboard ↗</a>` : ""}</div>`;
+    }).join("") || `<div class="empty">Courses appear here once they're added from Blackboard.</div>`;
+    $$("#courses [data-course]").forEach(el => el.addEventListener("click", e => {
+      if (e.target.closest("a")) return;
+      CAL.courses = new Set([el.dataset.course]); CAL.view = "agenda"; CAL.sel = todayK(); location.hash = "#/calendar";
+    }));
+    // timetable
+    const C = D().classes || [], tk = todayK();
+    let ref = tk, label = "This week";
+    if (!C.some(c => (!c.from || c.from <= tk) && (!c.to || c.to >= tk))) {
+      const fut = C.filter(c => c.from && c.from > tk).map(c => c.from).sort()[0];
+      if (fut) { ref = fut; label = `From ${dayLabel(fut, { day: "numeric", month: "short" })} (next term)`; } else label = C.length ? "No classes this week" : "";
+    }
+    $("#ttLabel").textContent = label;
+    const ws = mondayOf(ref), days = [0, 1, 2, 3, 4, 5].map(i => addDays(ws, i));
+    const hasSat = C.some(c => +c.day === 6); const dd = hasSat ? days : days.slice(0, 5);
+    const occ = dd.map(k => classesOn(k));
+    if (!occ.flat().length) { $("#timetable").innerHTML = `<div class="empty">Your weekly timetable appears here once classes are added from Blackboard.</div>`; }
+    else {
+      const H0 = Math.min(...occ.flat().map(c => Math.floor(hm(c.start) / 60))), H1 = Math.max(...occ.flat().map(c => Math.ceil(hm(c.end) / 60))), PX = 38;
+      $("#timetable").innerHTML = `<div class="tt" style="--tdays:${dd.length}"><div class="hd"></div>${dd.map(k => `<div class="hd ${k === tk ? "today" : ""}">${esc(dayLabel(k, { weekday: "short" }))}</div>`).join("")}
+        <div class="hours">${[...Array(H1 - H0)].map((_, i) => `<div>${String(H0 + i).padStart(2, "0")}</div>`).join("")}</div>
+        ${occ.map(L => `<div class="col7" style="height:${(H1 - H0) * PX}px">${L.map(c => `<div class="blk" style="--c:${esc(c.c)};top:${(hm(c.start) - H0 * 60) / 60 * PX}px;height:${Math.max(20, (hm(c.end) - hm(c.start)) / 60 * PX - 2)}px" title="${esc(c.course + " " + c.start + "–" + c.end)}"><b>${esc((meta(c.course) || {}).code || c.course)}</b><small>${esc(c.start)}${c.room ? " · " + esc(c.room) : ""}</small></div>`).join("")}</div>`).join("")}</div>`;
+    }
+    // coming up: assignments + exams
+    const up = E.filter(e => e.kind === "assignment" || e.kind === "exam").sort((a, b) => a.t - b.t).slice(0, 40);
+    $("#assignList").innerHTML = up.map(e => `<div class="arow ${e.t - now() < 3 * 864e5 ? "soon" : ""}" data-ev="${esc(e.id)}" style="--c:${esc(e.c)}" tabindex="0">
+      <span class="when">${esc(dayLabel(e.day, { weekday: "short", day: "numeric", month: "short" }))}<br><small class="dim">${esc(timeOf(e))}</small></span><i></i>
+      <span><b>${esc(e.title)}</b><small>${esc([e.course, e.weight].filter(Boolean).join(" · "))}</small></span>
+      <span class="kind ${esc(e.kind)}">${esc(e.kind)}</span><span class="cdn" data-cd="${e.t}">${dur(e.t - now())}</span></div>`).join("") || `<div class="empty">No assignments or exams on file yet.</div>`;
+    $$("#assignList [data-ev]").forEach(el => { el.addEventListener("click", () => editDeadline(el.dataset.ev)); el.addEventListener("keydown", e => { if (e.key === "Enter") editDeadline(el.dataset.ev); }); });
+  }
+
+  /* ============================================================ routing */
+  const ROUTES = { today: ["Today", "発車案内 · TODAY"], calendar: ["Calendar", "時刻表 · CALENDAR"], school: ["School", "学業 · SCHOOL"], internships: ["Internships", "就活 · INTERNSHIPS"], agents: ["Agents", "運行管理 · AGENTS"] };
+  function route() {
+    const r = (location.hash.match(/^#\/(\w+)/) || [])[1];
+    const v = ROUTES[r] ? r : "today";
+    $$(".view").forEach(s => { s.hidden = s.dataset.view !== v; });
+    $$("[data-route]").forEach(a => { if (a.dataset.route === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    $("#vTitle").textContent = ROUTES[v][0]; $("#vKicker").textContent = ROUTES[v][1];
+    document.title = `${ROUTES[v][0]} · 駅長室`;
+    if (S.data) { if (v === "calendar") renderCalendar(); if (v === "school") renderSchool(); }
+    window.scrollTo({ top: 0 });
+  }
+
   /* ---------------------------------------------------------- 1 s ticker */
   function tick() {
     $$("[data-clock]").forEach(el => { el.textContent = new Date().toLocaleTimeString("en-GB", { timeZone: el.dataset.clock, hour: "2-digit", minute: "2-digit" }); });
@@ -534,7 +748,7 @@
       <div class="field"><label for="f_${f.k}">${esc(f.label)}</label>${f.type === "select"
         ? `<select id="f_${f.k}">${f.options.map(o => `<option value="${esc(o[0])}" ${o[0] === f.v ? "selected" : ""}>${esc(o[1])}</option>`).join("")}</select>`
         : f.type === "textarea" ? `<textarea id="f_${f.k}">${esc(f.v || "")}</textarea>`
-        : `<input id="f_${f.k}" type="${f.type || "text"}" value="${esc(f.v == null ? "" : f.v)}" ${f.step ? `step="${f.step}"` : ""}>`}${f.help ? `<small>${esc(f.help)}</small>` : ""}</div>`).join("")}
+        : `<input id="f_${f.k}" type="${f.type || "text"}" value="${esc(f.v == null ? "" : f.v)}" ${f.step ? `step="${f.step}"` : ""} ${f.list ? `list="dl_${f.k}"` : ""} ${f.ph ? `placeholder="${esc(f.ph)}"` : ""}>${f.list ? `<datalist id="dl_${f.k}">${f.list.map(o => `<option value="${esc(o)}"></option>`).join("")}</datalist>` : ""}`}${f.help ? `<small>${esc(f.help)}</small>` : ""}</div>`).join("")}
       <div class="acts"><button class="btn-hq" type="submit">Save</button>${extra ? extra.map((x, i) => `<button class="btn-hq btn-hq--ghost" type="button" data-x="${i}">${esc(x.label)}</button>`).join("") : ""}</div></form>`;
     $("#drForm").addEventListener("submit", e => { e.preventDefault(); const v = {}; fields.forEach(f => v[f.k] = $("#f_" + f.k).value); onSave(v); closeDrawer(); });
     (extra || []).forEach((x, i) => $(`[data-x="${i}"]`, body).addEventListener("click", () => { x.fn(); closeDrawer(); }));
@@ -542,7 +756,7 @@
     setTimeout(() => { const f = $("#drForm input, #drForm select, #drForm textarea"); if (f) f.focus(); }, 60);
   }
   function closeDrawer() { $("#scrim").classList.remove("on"); $("#drawer").classList.remove("on"); }
-  const KINDS = [["interview", "Interview"], ["exam", "Exam"], ["deadline", "Deadline"], ["followup", "Follow-up"], ["kaze", "kaze"]];
+  const KINDS = [["assignment", "Assignment"], ["exam", "Exam"], ["interview", "Interview"], ["deadline", "Deadline"], ["followup", "Follow-up"], ["kaze", "kaze"]];
   function localParts(t) { const d = new Date(t); return [ymd(d), fmt(d, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })]; }
   function editDeadline(id, preset) {
     const L = D().deadlines = D().deadlines || [];
@@ -550,14 +764,18 @@
     const [date, time] = localParts(Date.parse(d.at));
     drawer(L.includes(d) ? "Edit departure" : "New departure", "Times are Madrid time.", [
       { k: "title", label: "What", v: d.title }, { k: "kind", label: "Type", type: "select", options: KINDS, v: d.kind },
+      { k: "course", label: "Course (optional)", v: d.course || "", list: courseList().map(c => c.name) },
       { k: "date", label: "Date", type: "date", v: date }, { k: "time", label: "Time (leave empty if not known yet)", type: "time", v: d.allDay ? "" : time },
+      { k: "weight", label: "Weight (optional)", v: d.weight || "", ph: "e.g. 30%" },
+      { k: "link", label: "Link (optional)", type: "url", v: d.link || "", ph: "https://…" },
       { k: "note", label: "Notes", type: "textarea", v: d.note },
     ], v => {
-      if (!v.title.trim()) return;
+      if (!v.title.trim() || !v.date) return;
       const [y, m, dd] = v.date.split("-").map(Number), [hh, mi] = (v.time || "00:00").split(":").map(Number);
-      Object.assign(d, { title: v.title.trim(), kind: v.kind, note: v.note, allDay: !v.time, at: new Date(zoned(y, m, dd, hh, mi, TZ)).toISOString(), updated: iso() });
+      Object.assign(d, { title: v.title.trim(), kind: v.kind, course: v.course.trim(), weight: v.weight.trim(), link: safeLink(v.link.trim()), note: v.note, allDay: !v.time, at: new Date(zoned(y, m, dd, hh, mi, TZ)).toISOString(), updated: iso() });
       if (!L.includes(d)) L.push(d);
-      if (d.kind === "exam") { const c = d.title.replace(/ (final|midterm|exam).*$/i, ""); D().courses = [...new Set([...(D().courses || []), c])]; }
+      if (d.kind === "exam" && !d.course) { const c = d.title.replace(/ (final|midterm|exam).*$/i, ""); D().courses = [...new Set([...(D().courses || []), c])]; }
+      if (d.course) D().courses = [...new Set([...(D().courses || []), d.course])];
       flapped.clear(); save();
     }, L.includes(d) ? [{ label: "Mark done", fn: () => { d.done = true; d.updated = iso(); save(); } }, { label: "Delete", fn: () => { D().deadlines = L.filter(x => x !== d); (D().deleted = D().deleted || []).push(d.id); save(); } }] : null);
   }
@@ -608,7 +826,12 @@
       ["Add an exam", "command", () => { palClose(); editDeadline(null, { kind: "exam" }); }],
       ["Add an interview / deadline", "command", () => { palClose(); editDeadline(null, { kind: "interview" }); }],
       ["Start a 25-minute focus session", "command", () => { palClose(); focusStart(25); }],
-      ["Go to the internship line", "jump", () => { palClose(); $("#pipelinePanel").scrollIntoView({ behavior: "smooth" }); }],
+      ["Go to Today", "jump", () => { palClose(); location.hash = "#/today"; }],
+      ["Go to Calendar", "jump", () => { palClose(); location.hash = "#/calendar"; }],
+      ["Go to School", "jump", () => { palClose(); location.hash = "#/school"; }],
+      ["Go to Internships", "jump", () => { palClose(); location.hash = "#/internships"; }],
+      ["Go to Agents", "jump", () => { palClose(); location.hash = "#/agents"; }],
+      ["Add an assignment", "command", () => { palClose(); editDeadline(null, { kind: "assignment" }); }],
       ["Sync now", "command", () => { palClose(); poll(); loadGitHub(); }],
       ["Lock the office", "command", lock],
     ];
@@ -637,6 +860,12 @@
     $("#addDep").addEventListener("click", () => editDeadline(null));
     $("#addExam").addEventListener("click", () => editDeadline(null, { kind: "exam" }));
     $("#addFirm").addEventListener("click", () => editFirm(null));
+    $("#addAssign").addEventListener("click", () => editDeadline(null, { kind: "assignment" }));
+    $("#calPrev").addEventListener("click", () => calStep(-1));
+    $("#calNext").addEventListener("click", () => calStep(1));
+    $("#calToday").addEventListener("click", () => { CAL.sel = todayK(); CAL.cursor = todayK().slice(0, 8) + "01"; renderCalendar(); });
+    $$(".seg [data-cv]").forEach(b => b.addEventListener("click", () => { CAL.view = b.dataset.cv; renderCalendar(); }));
+    addEventListener("hashchange", route); route();
     $("#depBody").addEventListener("click", e => { const r = e.target.closest("[data-dep]"); if (r) editDeadline(r.dataset.dep); });
     $("#depBody").addEventListener("keydown", e => { const r = e.target.closest("[data-dep]"); if (r && e.key === "Enter") editDeadline(r.dataset.dep); });
     $("#tform").addEventListener("submit", e => { e.preventDefault(); const v = $("#tin").value; if (v.trim()) { addTodo(v); $("#tin").value = ""; } });
@@ -657,9 +886,10 @@
       const t = e.target; if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if ($("#pal").classList.contains("on") || $("#drawer").classList.contains("on")) return;
-      if (e.key === "/") { e.preventDefault(); $("#pq").focus(); }
+      if (e.key === "/") { e.preventDefault(); location.hash = "#/internships"; setTimeout(() => $("#pq").focus(), 30); }
       if (e.key === "L" && e.shiftKey) lock();
-      if (e.key.toLowerCase() === "t") { e.preventDefault(); $("#tin").focus(); }
+      if (e.key.toLowerCase() === "t") { e.preventDefault(); location.hash = "#/today"; setTimeout(() => $("#tin").focus(), 30); }
+      const R = ["today", "calendar", "school", "internships", "agents"][+e.key - 1]; if (R) location.hash = "#/" + R;
     });
     addEventListener("beforeunload", e => { if (S.dirty) { e.preventDefault(); e.returnValue = ""; } });
     document.addEventListener("visibilitychange", () => { if (!document.hidden && S.token) { poll(); loadGitHub(); } });

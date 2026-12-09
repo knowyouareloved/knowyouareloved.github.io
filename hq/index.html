@@ -75,110 +75,177 @@
 
 <!-- ============================================================ app -->
 <div class="app" id="app" hidden>
-  <header class="topbar">
-    <a class="brand" href="/" aria-label="Back to hiroyukisen.com">
+  <nav class="side" aria-label="Office">
+    <a class="side__brand" href="/" aria-label="Back to hiroyukisen.com">
       <span class="roundel" aria-hidden="true">HS</span>
-      <span><b>Station master</b><small>駅長室 · HIROYUKI SEN</small></span>
+      <span class="side__brandtx"><b>駅長室</b><small>STATION MASTER</small></span>
     </a>
-    <div class="clocks">
-      <div class="clk"><small>MADRID</small><b data-clock="Europe/Madrid">--:--</b></div>
-      <div class="clk"><small>TOKYO</small><b data-clock="Asia/Tokyo">--:--</b></div>
+    <div class="side__nav">
+      <a href="#/today" data-route="today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg><span>Today</span></a>
+      <a href="#/calendar" data-route="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Calendar</span></a>
+      <a href="#/school" data-route="school"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9L12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v4.5c0 1.6 2.5 3 5.5 3s5.5-1.4 5.5-3V11"/></svg><span>School</span></a>
+      <a href="#/internships" data-route="internships"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5V5.5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5.5v2M3.5 12.5h17"/></svg><span>Internships</span></a>
+      <a href="#/agents" data-route="agents"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg><span>Agents</span></a>
     </div>
-    <span class="pill" id="sync" title="Sync with your private repo"><i class="dot idle"></i><span>connecting…</span></span>
-    <button class="iconbtn k-hint" id="openPal" type="button">Search <kbd>⌘K</kbd></button>
-    <button class="iconbtn" id="lock" type="button" title="Lock (Shift+L)">Lock</button>
-  </header>
-
-  <section class="hello">
-    <div>
-      <h1 id="greet">Good evening, <em>Hiro.</em></h1>
-      <p id="brief">Loading the timetable…</p>
+    <div class="side__foot">
+      <span class="pill" id="sync" title="Sync with your private repo"><i class="dot idle"></i><span>connecting…</span></span>
+      <button class="side__lock" id="lock" type="button" title="Lock (Shift+L)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg><span>Lock</span></button>
     </div>
-    <div class="motto">know you are loved.<br>know it, own it.</div>
-  </section>
+  </nav>
 
-  <div class="grid">
-    <!-- KPIs -->
-    <div class="panel span-3 kpi kpi--px"><div class="kpi__label">Time saved by AI</div><div class="kpi__num" id="kSaved">0<small>h</small></div><div class="kpi__sub">estimates · <a href="#saved">see how</a></div></div>
-    <div class="panel span-3 kpi"><div class="kpi__label">Internships live</div><div class="kpi__num" id="kLive">0</div><div class="kpi__sub" id="kLiveSub">—</div></div>
-    <div class="panel span-3 kpi"><div class="kpi__label">Agents</div><div class="kpi__num" id="kAgents">0<small>running</small></div><div class="kpi__sub" id="kAgentsSub">—</div></div>
-    <div class="panel span-3 kpi"><div class="kpi__label">kaze</div><div class="kpi__num" id="kKaze">—</div><div class="kpi__sub" id="kKazeSub">—</div><div class="bar"><i id="kKazeBar" style="width:0"></i></div></div>
-
-    <!-- departures -->
-    <section class="panel span-8" aria-labelledby="h-dep">
-      <div class="ph"><h2 id="h-dep">Departures</h2><span class="jp">発車案内</span><span class="sp"></span>
-        <button class="btn-hq btn-hq--ghost btn-hq--tiny" type="button" id="addDep">+ add</button></div>
-      <div class="board"><table><thead><tr><th>When</th><th>Destination</th><th>Type</th><th>In</th><th>Status</th></tr></thead><tbody id="depBody"></tbody></table></div>
-    </section>
-
-    <!-- needs you -->
-    <section class="panel span-4" aria-labelledby="h-need">
-      <div class="ph"><h2 id="h-need">Needs you</h2><span class="jp">要対応</span></div>
-      <div class="needs" id="needs"></div>
-    </section>
-
-    <!-- pipeline -->
-    <section class="panel" id="pipelinePanel" aria-labelledby="h-pipe">
-      <div class="ph"><h2 id="h-pipe">Internship line</h2><span class="jp">就活路線</span><span class="sp"></span>
-        <span class="dim" id="pipeSrc" style="font-size:12px"></span>
-        <button class="btn-hq btn-hq--ghost btn-hq--tiny" type="button" id="addFirm">+ firm</button></div>
-      <div class="funnel" id="funnel"></div>
-      <div class="tools">
-        <input id="pq" type="search" placeholder="Search firms, notes, next steps…  ( / )" aria-label="Search firms">
-        <select id="pcity" aria-label="City"><option value="">All cities</option><option>Tokyo</option><option>Hong Kong</option><option>Shanghai</option></select>
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar__title"><small id="vKicker">発車案内 · TODAY</small><h1 id="vTitle">Today</h1></div>
+      <div class="clocks">
+        <div class="clk"><small>MADRID</small><b data-clock="Europe/Madrid">--:--</b></div>
+        <div class="clk"><small>TOKYO</small><b data-clock="Asia/Tokyo">--:--</b></div>
       </div>
-      <div class="kanban" id="kanban"></div>
+      <button class="iconbtn k-hint" id="openPal" type="button">Search <kbd>⌘K</kbd></button>
+    </header>
+
+    <!-- ===================== TODAY -->
+    <section class="view" data-view="today" aria-label="Today">
+      <div class="hello">
+        <div><h2 id="greet">Good evening, <em>Hiro.</em></h2><p id="brief">Loading the timetable…</p></div>
+        <div class="motto">know you are loved.<br>know it, own it.</div>
+      </div>
+      <div class="grid">
+        <div class="panel span-3 kpi kpi--px"><div class="kpi__label">Time saved by AI</div><div class="kpi__num" id="kSaved">0<small>h</small></div><div class="kpi__sub">estimates · <a href="#/agents">see how</a></div></div>
+        <div class="panel span-3 kpi"><div class="kpi__label">Internships live</div><div class="kpi__num" id="kLive">0</div><div class="kpi__sub" id="kLiveSub">—</div></div>
+        <div class="panel span-3 kpi"><div class="kpi__label">Due this week</div><div class="kpi__num" id="kWeek">0</div><div class="kpi__sub" id="kWeekSub">—</div></div>
+        <div class="panel span-3 kpi"><div class="kpi__label">kaze</div><div class="kpi__num" id="kKaze">—</div><div class="kpi__sub" id="kKazeSub">—</div><div class="bar"><i id="kKazeBar" style="width:0"></i></div></div>
+
+        <section class="panel span-8" aria-labelledby="h-dep">
+          <div class="ph"><h3 id="h-dep">Departures</h3><span class="jp">発車案内</span><span class="sp"></span>
+            <button class="btn-hq btn-hq--ghost btn-hq--tiny" type="button" id="addDep">+ add</button></div>
+          <div class="board"><table><thead><tr><th>When</th><th>Destination</th><th>Type</th><th>In</th><th>Status</th></tr></thead><tbody id="depBody"></tbody></table></div>
+        </section>
+        <section class="panel span-4" aria-labelledby="h-need">
+          <div class="ph"><h3 id="h-need">Needs you</h3><span class="jp">要対応</span></div>
+          <div class="needs" id="needs"></div>
+        </section>
+
+        <section class="panel span-5" aria-labelledby="h-cls">
+          <div class="ph"><h3 id="h-cls">Today's classes</h3><span class="jp">本日の授業</span><span class="sp"></span><a class="link-sm" href="#/school">timetable →</a></div>
+          <div class="tclasses" id="todayClasses"></div>
+        </section>
+        <section class="panel span-7" aria-labelledby="h-wk">
+          <div class="ph"><h3 id="h-wk">Next 7 days</h3><span class="jp">今週</span><span class="sp"></span><a class="link-sm" href="#/calendar">calendar →</a></div>
+          <div class="agenda7" id="agenda7"></div>
+        </section>
+
+        <section class="panel span-12" aria-labelledby="h-todo">
+          <div class="ph"><h3 id="h-todo">To-do</h3><span class="jp">やること</span><span class="sp"></span><div class="tabs" id="ttabs"></div></div>
+          <form class="addline" id="tform"><input id="tin" placeholder="Add… try “email NAXA tomorrow #internships”" aria-label="New to-do" autocomplete="off"><button class="btn-hq" type="submit">Add</button></form>
+          <ul class="todos" id="todos"></ul>
+        </section>
+      </div>
     </section>
 
-    <!-- todos -->
-    <section class="panel span-6" aria-labelledby="h-todo">
-      <div class="ph"><h2 id="h-todo">To-do</h2><span class="jp">やること</span><span class="sp"></span><div class="tabs" id="ttabs"></div></div>
-      <form class="addline" id="tform"><input id="tin" placeholder="Add… try “email NAXA tomorrow #internships”" aria-label="New to-do" autocomplete="off"><button class="btn-hq" type="submit">Add</button></form>
-      <ul class="todos" id="todos"></ul>
-    </section>
-
-    <!-- study -->
-    <section class="panel span-6" aria-labelledby="h-study">
-      <div class="ph"><h2 id="h-study">Exams &amp; focus</h2><span class="jp">試験・集中</span><span class="sp"></span>
-        <button class="btn-hq btn-hq--ghost btn-hq--tiny" type="button" id="addExam">+ exam</button></div>
-      <div class="exams" id="exams"></div>
-      <div class="focus">
-        <div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="7"/><circle id="ringArc" cx="50" cy="50" r="44" fill="none" stroke="#ffb43a" stroke-width="7" stroke-linecap="round" stroke-dasharray="276.46" stroke-dashoffset="276.46"/></svg>
-          <div class="t"><div><b id="fTime">25:00</b><small id="fLabel">ready</small></div></div></div>
-        <div class="focus__ctl">
-          <div class="field" style="margin:0"><label for="fCourse">Studying</label><select id="fCourse"></select></div>
-          <div class="row"><button class="btn-hq btn-hq--tiny" type="button" data-f="25">25 min</button><button class="btn-hq btn-hq--tiny" type="button" data-f="50">50 min</button><button class="btn-hq btn-hq--ghost btn-hq--tiny" type="button" id="fStop">Stop</button></div>
-          <div><small class="dim">This week</small><div class="week" id="week"></div></div>
+    <!-- ===================== CALENDAR -->
+    <section class="view" data-view="calendar" aria-label="Calendar" hidden>
+      <div class="cal-bar">
+        <div class="cal-nav">
+          <button class="iconbtn" type="button" id="calPrev" aria-label="Previous">‹</button>
+          <h2 id="calTitle">—</h2>
+          <button class="iconbtn" type="button" id="calNext" aria-label="Next">›</button>
+          <button class="iconbtn" type="button" id="calToday">Today</button>
+        </div>
+        <div class="seg" role="tablist" aria-label="Calendar view">
+          <button type="button" data-cv="month" aria-pressed="true">Month</button>
+          <button type="button" data-cv="week" aria-pressed="false">Week</button>
+          <button type="button" data-cv="agenda" aria-pressed="false">Agenda</button>
         </div>
       </div>
+      <div class="filters" id="calFilters"></div>
+      <div class="cal-wrap">
+        <div class="cal-main panel" id="calMain"></div>
+        <aside class="cal-side panel" id="calSide" aria-live="polite"></aside>
+      </div>
     </section>
 
-    <!-- agents -->
-    <section class="panel span-7" aria-labelledby="h-ag">
-      <div class="ph"><h2 id="h-ag">Agents</h2><span class="jp">運行管理</span><span class="sp"></span><span class="pill" id="agLive"><i class="dot idle"></i><span>—</span></span></div>
-      <div class="agents" id="agents"></div>
-      <div class="runs" id="runs"></div>
+    <!-- ===================== SCHOOL -->
+    <section class="view" data-view="school" aria-label="School" hidden>
+      <div class="grid">
+        <section class="panel span-12" aria-labelledby="h-courses">
+          <div class="ph"><h3 id="h-courses">Courses</h3><span class="jp">履修科目</span><span class="sp"></span><span class="dim small" id="termLabel"></span></div>
+          <div class="courses" id="courses"></div>
+        </section>
+        <section class="panel span-7" aria-labelledby="h-tt">
+          <div class="ph"><h3 id="h-tt">Weekly timetable</h3><span class="jp">時間割</span><span class="sp"></span><span class="dim small" id="ttLabel"></span></div>
+          <div class="ttwrap" id="timetable"></div>
+        </section>
+        <section class="panel span-5" aria-labelledby="h-study">
+          <div class="ph"><h3 id="h-study">Exams &amp; focus</h3><span class="jp">試験・集中</span><span class="sp"></span>
+            <button class="btn-hq btn-hq--ghost btn-hq--tiny" type="button" id="addExam">+ exam</button></div>
+          <div class="exams" id="exams"></div>
+          <div class="focus">
+            <div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="7"/><circle id="ringArc" cx="50" cy="50" r="44" fill="none" stroke="#ffb43a" stroke-width="7" stroke-linecap="round" stroke-dasharray="276.46" stroke-dashoffset="276.46"/></svg>
+              <div class="t"><div><b id="fTime">25:00</b><small id="fLabel">ready</small></div></div></div>
+            <div class="focus__ctl">
+              <div class="field" style="margin:0"><label for="fCourse">Studying</label><select id="fCourse"></select></div>
+              <div class="row"><button class="btn-hq btn-hq--tiny" type="button" data-f="25">25 min</button><button class="btn-hq btn-hq--tiny" type="button" data-f="50">50 min</button><button class="btn-hq btn-hq--ghost btn-hq--tiny" type="button" id="fStop">Stop</button></div>
+              <div><small class="dim">This week</small><div class="week" id="week"></div></div>
+            </div>
+          </div>
+        </section>
+        <section class="panel span-12" aria-labelledby="h-ass">
+          <div class="ph"><h3 id="h-ass">Coming up</h3><span class="jp">課題・試験</span><span class="sp"></span>
+            <button class="btn-hq btn-hq--ghost btn-hq--tiny" type="button" id="addAssign">+ assignment</button></div>
+          <div class="assign" id="assignList"></div>
+        </section>
+      </div>
     </section>
 
-    <!-- saved -->
-    <section class="panel span-5" id="saved" aria-labelledby="h-sv">
-      <div class="ph"><h2 id="h-sv">Time saved by AI</h2><span class="jp">節約時間</span></div>
-      <div class="saved__big" id="svBig">0<small>hours</small></div>
-      <div class="saved__eq" id="svEq"></div>
-      <div class="saved__list" id="svList"></div>
-      <div class="est">Every number here is an estimate of how long the work would have taken by hand. Tap a row to change it.</div>
+    <!-- ===================== INTERNSHIPS -->
+    <section class="view" data-view="internships" aria-label="Internships" hidden>
+      <section class="panel" id="pipelinePanel" aria-labelledby="h-pipe">
+        <div class="ph"><h3 id="h-pipe">Internship line</h3><span class="jp">就活路線</span><span class="sp"></span>
+          <span class="dim small" id="pipeSrc"></span>
+          <button class="btn-hq btn-hq--ghost btn-hq--tiny" type="button" id="addFirm">+ firm</button></div>
+        <div class="funnel" id="funnel"></div>
+        <div class="tools">
+          <input id="pq" type="search" placeholder="Search firms, notes, next steps…  ( / )" aria-label="Search firms">
+          <select id="pcity" aria-label="City"><option value="">All cities</option><option>Tokyo</option><option>Hong Kong</option><option>Shanghai</option></select>
+        </div>
+        <div class="kanban" id="kanban"></div>
+      </section>
     </section>
 
-    <!-- kaze -->
-    <section class="panel" aria-labelledby="h-kz">
-      <div class="ph"><h2 id="h-kz">kaze 風 · 60 days</h2><span class="jp">運行状況</span><span class="sp"></span>
-        <a class="btn-hq btn-hq--ghost btn-hq--tiny" href="https://github.com/knowyouareloved/kaze" target="_blank" rel="noopener noreferrer">repo ↗</a></div>
-      <div class="days" id="days"></div>
-      <div class="prs" id="prs"></div>
+    <!-- ===================== AGENTS -->
+    <section class="view" data-view="agents" aria-label="Agents" hidden>
+      <div class="grid">
+        <section class="panel span-7" aria-labelledby="h-ag">
+          <div class="ph"><h3 id="h-ag">Agents</h3><span class="jp">運行管理</span><span class="sp"></span><span class="pill" id="agLive"><i class="dot idle"></i><span>—</span></span></div>
+          <div class="agents" id="agents"></div>
+          <div class="runs" id="runs"></div>
+        </section>
+        <section class="panel span-5" id="saved" aria-labelledby="h-sv">
+          <div class="ph"><h3 id="h-sv">Time saved by AI</h3><span class="jp">節約時間</span></div>
+          <div class="saved__big" id="svBig">0<small>hours</small></div>
+          <div class="saved__eq" id="svEq"></div>
+          <div class="saved__list" id="svList"></div>
+          <div class="est">Every number here is an estimate of how long the work would have taken by hand. Tap a row to change it.</div>
+        </section>
+        <section class="panel span-12" aria-labelledby="h-kz">
+          <div class="ph"><h3 id="h-kz">kaze 風 · 60 days</h3><span class="jp">運行状況</span><span class="sp"></span>
+            <a class="btn-hq btn-hq--ghost btn-hq--tiny" href="https://github.com/knowyouareloved/kaze" target="_blank" rel="noopener noreferrer">repo ↗</a></div>
+          <div class="days" id="days"></div>
+          <div class="prs" id="prs"></div>
+        </section>
+      </div>
     </section>
-  </div>
 
-  <footer class="foot"><span id="footSync">—</span><span>auto-locks after 20 min idle · <kbd>⇧L</kbd> to lock</span></footer>
+    <footer class="foot"><span id="footSync">—</span><span>auto-locks after 20 min idle · <kbd>⇧L</kbd> to lock</span></footer>
+  </main>
+
+  <nav class="tabbar" aria-label="Office (mobile)">
+    <a href="#/today" data-route="today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg><span>Today</span></a>
+    <a href="#/calendar" data-route="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Calendar</span></a>
+    <a href="#/school" data-route="school"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9L12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v4.5c0 1.6 2.5 3 5.5 3s5.5-1.4 5.5-3V11"/></svg><span>School</span></a>
+    <a href="#/internships" data-route="internships"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5V5.5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5.5v2M3.5 12.5h17"/></svg><span>Jobs</span></a>
+    <a href="#/agents" data-route="agents"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg><span>Agents</span></a>
+  </nav>
 </div>
 
 <!-- drawer, palette, toasts -->

@@ -10,20 +10,22 @@
     const { $, esc, now, dur, ago, fmt, nextRun, zoned, ymd, reduce, D, S } = H;
     const T = 16;                                   // world tile, in pixels
     const WORK_MS = 25 * 6e4;                       // "working" window after a scheduled run
-    const SPECIES = ["shiba", "cat", "tanuki", "fox", "penguin", "owl", "crow", "frog"];
+    const SPECIES = ["shiba", "cat", "tanuki", "fox", "penguin", "owl", "crow", "frog", "rabbit", "hedgehog", "beaver"];
     const DEF_OFF = [
       { id: "internships", name: "Internships", jp: "就活室", kind: "internships", order: 1 },
       { id: "kaze", name: "kaze lab", jp: "風研究所", kind: "kaze", order: 2 },
       { id: "school", name: "School", jp: "学習室", kind: "school", order: 3 },
       { id: "lab", name: "Saturday lab", jp: "土曜ラボ", kind: "lab", order: 4 },
     ];
-    const DEF_MAP = { a_kaze: ["kaze", "crow"], a_sat: ["lab", "owl"], a_calaris: ["internships", "cat"] };
+    const DEF_MAP = { a_kaze: ["kaze", "crow"], a_sat: ["lab", "owl"], a_calaris: ["internships", "cat"], a_mail: ["mailroom", "rabbit"], a_bugs: ["workshop", "hedgehog"] };
     const LOBBY = { id: "lobby", name: "Lobby", jp: "駅長室", kind: "lobby" };
     const KIND = {                                  // floor rug + accent per office kind
       internships: { rug: "#3b2740", edge: "#ffb43a", desks: 6 },
       kaze: { rug: "#173a4c", edge: "#7fd6e8", desks: 2 },
       school: { rug: "#2b2456", edge: "#b9a3ff", desks: 3 },
       lab: { rug: "#24402f", edge: "#8fe39a", desks: 2 },
+      mailroom: { rug: "#40301f", edge: "#f2c46b", desks: 2 },
+      workshop: { rug: "#2a3036", edge: "#7fd6e8", desks: 2 },
       lobby: { rug: "#3d1f36", edge: "#ec8a62", desks: 0 },
       other: { rug: "#2a2d55", edge: "#8fb6ff", desks: 2 },
     };
@@ -41,6 +43,9 @@
       owl:     { b: "#93724f", d: "#6b5136", c: "#f1dfbf", o: "#2b1f14", ear: "tuft", beak: "#ffb43a", face: "owl", eye: "#ffb43a" },
       crow:    { b: "#2e3450", d: "#1e2238", c: "#3d4670", o: "#080a16", ear: "none", beak: "#c9ccd8", shine: "#6d7cb3", eyeW: 1 },
       frog:    { b: "#6cc46a", d: "#4b9a4b", c: "#d4f0b6", o: "#16381b", ear: "frog", cheek: "#ff9c8a" },
+      rabbit:  { b: "#ece6dc", d: "#c9bfb2", c: "#ffffff", o: "#4a3b38", ear: "bunny", inn: "#f2a9b8", tail: "puff", cheek: "#f7b6c2", nose: "#e8798f" },
+      hedgehog:{ b: "#9b7656", d: "#5b3f2b", c: "#f0dcbc", o: "#2a1a10", ear: "none", face: "hog", spines: 1, nose: "#2a1a10" },
+      beaver:  { b: "#8e5b34", d: "#653f22", c: "#d9b48a", o: "#2b1a0e", ear: "round", inn: "#653f22", tail: "flat", muzzle: 1, teeth: 1 },
     };
     const sprites = new Map();
     function sprite(sp, legs, blink) {
@@ -55,11 +60,14 @@
       if (P.tail === "curl") { rect(12, 8, 2, 3, P.b); set(13, 8, P.c); set(12, 11, P.b); }
       if (P.tail === "long") { set(12, 12, P.b); set(13, 12, P.b); set(13, 11, P.b); set(14, 10, P.b); set(14, 9, P.b); set(14, 8, P.d); set(14, 11, P.b); }
       if (P.tail === "stripe") { rect(12, 9, 3, 4, P.b); rect(12, 10, 3, 1, P.d); rect(12, 12, 3, 1, P.d); set(14, 9, null); }
+      if (P.tail === "puff") { rect(12, 10, 2, 2, P.c); set(14, 11, P.c); set(12, 12, P.d); }
+      if (P.tail === "flat") { rect(11, 11, 4, 3, "#4a3a34"); set(12, 12, "#5e4b43"); set(14, 12, "#5e4b43"); set(13, 13, "#5e4b43"); }
       if (P.tail === "bush") { rect(12, 8, 3, 5, P.b); rect(13, 7, 2, 1, P.c); set(14, 8, P.c); set(14, 12, null); }
       // ears
       if (P.ear === "pointy" || P.ear === "tall") { sym(3, 1, P.ear === "tall" ? P.inn : P.b); sym(3, 2, P.b); sym(4, 2, P.b); sym(3, 3, P.b); sym(4, 3, P.inn); sym(5, 3, P.b); }
       if (P.ear === "round") { sym(3, 2, P.inn); sym(4, 2, P.inn); sym(3, 3, P.inn); sym(4, 3, P.b); }
       if (P.ear === "tuft") { sym(3, 1, P.d); sym(4, 2, P.d); }
+      if (P.ear === "bunny") { for (let y = 0; y <= 3; y++) { sym(4, y, P.b); sym(5, y, y > 0 && y < 3 ? P.inn : P.b); } sym(5, 0, null); }
       // body
       rect(4, 10, 8, 3, P.b); rect(5, 13, 6, 1, P.b);
       if (P.face === "peng") rect(5, 10, 6, 4, P.c); else if (sp !== "crow") rect(6, 11, 4, 3, P.c); else rect(6, 11, 4, 2, P.c);
@@ -69,6 +77,11 @@
       }
       if (P.face === "peng") { for (let y = 5; y <= 10; y++) for (let x = 3; x <= 12; x++) { const a = (x - 7.5) / 4.2, b = (y - 7.6) / 2.9; if (a * a + b * b <= 1) set(x, y, P.c); } }
       if (P.face === "owl") { for (let y = 4; y <= 10; y++) for (let x = 3; x <= 12; x++) { const a = (x - 7.5) / 4.6, b = (y - 7) / 3.2; if (a * a + b * b <= 1) set(x, y, P.c); } }
+      if (P.face === "hog") { for (let y = 5; y <= 11; y++) for (let x = 2; x <= 13; x++) { const a = (x - 7.5) / 4.4, b = (y - 8.4) / 2.9; if (a * a + b * b <= 1) set(x, y, P.c); } }
+      if (P.spines) {
+        for (let x = 2; x <= 13; x++) for (let y = 1; y <= 5; y++) { const a = (x - 7.5) / 6, b = (y - 5.2) / 3.6; if (a * a + b * b <= 1 && y <= 5 - (Math.abs(x - 7.5) > 4 ? -1 : 0)) set(x, y, (x + y) % 2 ? P.d : "#7a5a40"); }
+        [2, 5, 8, 11, 13].forEach(x => set(x, x === 2 || x === 13 ? 3 : 1, P.d)); sym(1, 5, P.d); sym(1, 6, P.d);
+      }
       if (P.muzzle) { rect(6, 8, 4, 2, P.c); if (P.muzzle === 2) { sym(4, 8, P.c); sym(5, 9, P.c); } }
       if (P.mask) { sym(4, 6, P.mask); sym(5, 6, P.mask); sym(4, 7, P.mask); sym(3, 7, P.mask); }
       if (P.stripes) { set(7, 3, P.d); set(8, 3, P.d); sym(6, 4, P.d); }
@@ -89,6 +102,8 @@
         if (P.beak) { set(7, 8, P.beak); set(8, 8, P.beak); if (sp === "crow") { set(7, 9, P.beak); set(8, 9, "#9ea2b8"); } }
         else { set(7, 8, P.o); set(8, 8, P.o); }
       }
+      if (P.nose) { set(7, 8, P.nose); set(8, 8, P.nose); }
+      if (P.teeth) { set(7, 9, "#ffffff"); set(8, 9, "#ffffff"); set(7, 10, P.o); set(8, 10, P.o); }
       if (P.cheek) { set(4, 8, P.cheek); set(11, 8, P.cheek); }
       // feet: 0 stand, 1/2 alternate steps
       const fc = P.feet || P.d;
@@ -145,7 +160,7 @@
       const seen = new Set();
       offs = offs.filter(o => o && o.id && o.id !== "lobby" && !seen.has(o.id) && seen.add(o.id))
         .map(o => Object.assign({ name: o.id, jp: "", kind: "other" }, o))
-        .sort((a, b) => (+a.order || 99) - (+b.order || 99)).slice(0, 7);
+        .sort((a, b) => (+a.order || 99) - (+b.order || 99)).slice(0, 12);
       const ids = new Set(offs.map(o => o.id));
       const members = [];
       (Array.isArray(d.agents) ? d.agents : []).filter(a => a && a.id).forEach(a => {
@@ -225,6 +240,18 @@
         r.desks = r.seats;
         return r;
       }
+      // special furniture
+      if (r.kind === "mailroom") {
+        bx(fx0, fy0 + 1); bx(fx0, fy0 + 2);
+        r.items.push({ kind: "parcels", x: fx0 * T, y: (fy0 + 1) * T, key: (fy0 + 2) * T + 15 });
+        bx(fx0 + 1, fy1); r.items.push({ kind: "cart", x: (fx0 + 1) * T, y: fy1 * T, key: fy1 * T + 14 });
+      }
+      if (r.kind === "workshop") {
+        bx(fx0, fy0 + 1); bx(fx0, fy0 + 2);
+        r.items.push({ kind: "rack", x: fx0 * T, y: (fy0 + 1) * T, key: (fy0 + 2) * T + 15 });
+        bx(fx0 + 1, fy1); bx(fx0 + 2, fy1); r.items.push({ kind: "bench", x: (fx0 + 1) * T, y: fy1 * T, w: 2 * T, key: fy1 * T + 13 });
+        r.board.bugs = true;
+      }
       // desks
       const want = Math.max(K.desks, r.members.length, 1);
       const usableW = fx1 - fx0 - 2;               // keep a lane at each side
@@ -236,7 +263,7 @@
       const startX = fx0 + 1 + Math.max(0, Math.floor((fx1 - fx0 - 1 - blockW) / 2));
       for (let j = 0; j < nRows; j++) for (let i = 0; i < perRow && r.desks.length < want; i++) {
         const dx = startX + i * 3, dy = fy0 + 2 + j * 3;
-        if (dx + 1 > fx1 - 1 || dy > fy1 - 1) continue;
+        if (dx + 1 > fx1 - 1 || dy > fy1 - 1 || r.blocked.has(dx + "," + dy) || r.blocked.has((dx + 1) + "," + dy)) continue;
         bx(dx, dy); bx(dx + 1, dy);
         const desk = { x: dx * T + T, y: dy * T + 7, ax: dx, ay: dy - 1, dx, dy, used: false };
         r.desks.push(desk);
@@ -452,7 +479,25 @@
       // windows on the top row (or shelves/posters elsewhere)
       const wx0 = r.board ? r.board.x + r.board.w + 8 : x + 8;
       const wx1 = (r.id === "lobby" ? r.board.x - 8 : (r.coffee ? r.coffee.tx * T - 6 : x + w - 8));
-      if (r.top) {
+      if (r.kind === "mailroom" || r.kind === "workshop") {
+        for (let wx = wx0; wx + 26 <= wx1; wx += 34) {
+          if (r.kind === "mailroom") {                // pigeonholes
+            R(s, wx, y + 7, 26, 21, "#5a3e2a"); R(s, wx + 1, y + 8, 24, 19, "#3a281c");
+            const rr = rng(hash(r.id) + wx);
+            for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++) {
+              const hx = wx + 2 + i * 6, hy = y + 9 + j * 6; R(s, hx, hy, 5, 5, "#24180f");
+              if (rr() < 0.6) R(s, hx + 1, hy + 2, 3, 2, pick(rr, ["#f4efe6", "#e9ecf6", "#ffd27a", "#f2a9b8"]));
+            }
+          } else {                                    // tools pegboard
+            R(s, wx, y + 7, 26, 21, "#3a4248"); R(s, wx + 1, y + 8, 24, 19, "#2c3338");
+            for (let i = wx + 3; i < wx + 25; i += 3) for (let j = y + 10; j < y + 27; j += 3) R(s, i, j, 1, 1, "#20262a");
+            R(s, wx + 4, y + 10, 1, 9, "#c9ccd8"); R(s, wx + 3, y + 10, 3, 2, "#c9ccd8");          // spanner
+            R(s, wx + 9, y + 11, 2, 7, "#d8574a"); R(s, wx + 9, y + 18, 2, 4, "#8c90a8");           // screwdriver
+            R(s, wx + 15, y + 10, 6, 3, "#8c90a8"); R(s, wx + 17, y + 13, 2, 8, "#7a5641");          // hammer
+            R(s, wx + 3, y + 23, 20, 2, "#ffb43a");                                                 // tape
+          }
+        }
+      } else if (r.top) {
         for (let wx = wx0; wx + 22 <= wx1; wx += 30) {
           R(s, wx - 1, y + 6, 24, 21, "#0d1029");
           s.drawImage(sky, wx, 0, 22, 2 * T, wx, y + 7, 22, 19);
@@ -477,6 +522,9 @@
       const b = r.board;
       if (b && b.departures) {
         R(s, b.x - 1, b.y - 1, b.w + 2, b.h + 2, "#4a52a0"); R(s, b.x, b.y, b.w, b.h, "#05060f");
+      } else if (b && b.bugs) {
+        R(s, b.x - 1, b.y - 1, b.w + 2, b.h + 2, "#7a5641"); R(s, b.x, b.y, b.w, b.h, "#2f3a2f");
+        R(s, b.x + 2, b.y + b.h, b.w - 4, 2, "#5b6080");
       } else if (b) {
         R(s, b.x - 1, b.y - 1, b.w + 2, b.h + 2, "#8c90a8"); R(s, b.x, b.y, b.w, b.h, "#e9ecf6");
         const rr = rng(hash(r.id) + 9);
@@ -533,6 +581,34 @@
         R(c, x + 6, y - 1, 4, 3, "#ec8a62");                                                   // bell
         return;
       }
+      if (it.kind === "parcels") {                // parcel shelves (1×2 tiles)
+        R(c, x + 1, y - 6, 14, 22, "#6b4a30"); R(c, x + 2, y - 5, 12, 20, "#3a281c");
+        [[3, -4, 6, 5, "#c9935a"], [9, -3, 4, 4, "#e0b27a"], [3, 3, 5, 4, "#e0b27a"], [8, 2, 5, 5, "#c9935a"], [4, 10, 8, 4, "#b98450"]].forEach(([a, b, w, h, col]) => { R(c, x + a, y + b, w, h, col); R(c, x + a + Math.floor(w / 2), y + b, 1, h, "#f4efe6"); });
+        R(c, x + 2, y + 1, 12, 1, "#6b4a30"); R(c, x + 2, y + 8, 12, 1, "#6b4a30");
+        return;
+      }
+      if (it.kind === "cart") {                   // mail cart
+        R(c, x + 2, y + 3, 12, 8, "#8c90a8"); R(c, x + 3, y + 4, 10, 6, "#5b6080");
+        R(c, x + 4, y + 1, 3, 4, "#f4efe6"); R(c, x + 7, y + 2, 3, 3, "#ffd27a"); R(c, x + 10, y + 1, 2, 4, "#e9ecf6");
+        R(c, x + 13, y, 1, 5, "#c9ccd8"); R(c, x + 3, y + 11, 2, 2, "#1d2240"); R(c, x + 11, y + 11, 2, 2, "#1d2240");
+        return;
+      }
+      if (it.kind === "rack") {                   // server rack with blinking lights
+        R(c, x + 2, y - 8, 12, 24, "#2a2f36"); R(c, x + 3, y - 7, 10, 22, "#15191e");
+        for (let j = 0; j < 5; j++) {
+          const yy = y - 6 + j * 4; R(c, x + 4, yy, 8, 3, "#232a31");
+          const on = reduce ? (j % 2 === 0) : Math.sin(t * (3 + j) + j * 1.7) > 0;
+          R(c, x + 5, yy + 1, 1, 1, on ? "#5fd39a" : "#1f5a3d"); R(c, x + 7, yy + 1, 1, 1, (j === 2 && !reduce && Math.sin(t * 9) > 0.6) ? "#ffb43a" : "#3a4248");
+        }
+        return;
+      }
+      if (it.kind === "bench") {                  // workbench with a laptop being fixed
+        R(c, x, y + 4, it.w, 5, "#9a7154"); R(c, x, y + 4, it.w, 1, "#b88a66"); R(c, x + 1, y + 9, 2, 6, "#553a2d"); R(c, x + it.w - 3, y + 9, 2, 6, "#553a2d");
+        R(c, x + 4, y + 1, 9, 4, "#c9ccd8"); R(c, x + 5, y + 2, 7, 2, "#2b3157");
+        R(c, x + 17, y + 2, 7, 2, "#d8574a"); R(c, x + 23, y + 1, 3, 4, "#8c90a8");                 // screwdriver
+        R(c, x + 28, y + 2, 2, 2, "#ffb43a");
+        return;
+      }
       if (it.kind === "sofa") {
         R(c, x + 1, y + 2, it.w - 2, 6, "#7a3d5c"); R(c, x + 1, y + 2, it.w - 2, 1, "#9a5277");
         R(c, x + 1, y + 8, it.w - 2, 6, "#5c2c45"); R(c, x - 1, y + 4, 3, 10, "#6b3550"); R(c, x + it.w - 2, y + 4, 3, 10, "#6b3550");
@@ -576,12 +652,18 @@
         if (r.board && r.board.departures) {
           const b = r.board; for (let i = 0; i < b.w - 4; i += 2) if ((Math.floor(t * 8) + i) % 9 < 6) R(bx, b.x + 2 + i, b.y + b.h - 4, 1, 1, "#7a5320");
         }
+        if (r.board && r.board.bugs) {
+          const b = r.board, n = Math.min(24, L.squashed || 0);
+          for (let i = 0; i < n; i++) { const g = Math.floor(i / 5), k = i % 5, x0 = b.x + 3 + g * 8; if (k < 4) R(bx, x0 + k * 1.5, b.y + 8, 1, 6, "#e9ecf6"); else R(bx, x0 - 1, b.y + 10, 7, 1, "#e9ecf6"); }
+          if (!n) R(bx, b.x + 3, b.y + 11, 6, 1, "rgba(233,236,246,.35)");
+        }
         if (r.live) { const on = Math.sin(t * 5) > 0; R(bx, r.plate.x + 3, r.plate.y + 4, 3, 3, on ? "#5fd39a" : "#1f5a3d"); }
       });
       // y-sorted items + creatures
       const list = [];
-      L.rooms.forEach(r => r.items.forEach(it => list.push({ k: it.key, it })));
-      C.forEach(k => list.push({ k: k.y + 0.1, cr: k }));
+      const V = viewWorld(24);
+      L.rooms.forEach(r => r.items.forEach(it => { if (it.x + 40 >= V.x0 && it.x - 8 <= V.x1 && it.y + 24 >= V.y0 && it.y - 16 <= V.y1) list.push({ k: it.key, it }); }));
+      C.forEach(k => { if (k.x >= V.x0 && k.x <= V.x1 && k.y >= V.y0 && k.y <= V.y1 + 8) list.push({ k: k.y + 0.1, cr: k }); });
       list.sort((a, b) => a.k - b.k);
       list.forEach(e => e.it ? drawItem(bx, e.it, t) : drawCreature(bx, e.cr, t));
       P.forEach(p => { bx.globalAlpha = Math.max(0, Math.min(1, p.life * 2)); R(bx, p.x, p.y, 1, 1, p.c); });
@@ -593,8 +675,9 @@
       // blit
       ctx.imageSmoothingEnabled = false;
       ctx.clearRect(0, 0, cv.width, cv.height);
-      ctx.drawImage(buf, 0, 0, W, Hh, 0, 0, W * scale, Hh * scale);
-      hires(t);
+      const ox = Math.round(camX * dpr), oy = Math.round(camY * dpr);
+      ctx.drawImage(buf, 0, 0, W, Hh, -ox, -oy, W * scale, Hh * scale);
+      ctx.save(); ctx.translate(-ox, -oy); hires(t); ctx.restore();
     }
 
     /* hi-res overlay: plates, labels, bubbles */
@@ -609,7 +692,10 @@
       // HQ sign
       ctx.font = font(Math.min(12, 5 * cssScale)); ctx.fillStyle = "#ffb43a";
       ctx.fillText("本部 · HQ", L.hqX * s, (T - 2) / 2 * s);
+      const V = viewWorld(40);
       L.rooms.forEach(r => {
+        if ((r.X + r.w) * T < V.x0 || r.X * T > V.x1 || (r.Y + r.h) * T < V.y0 || r.Y * T - 10 > V.y1) return;
+        if (r.board && r.board.bugs) { const b = r.board; ctx.font = font(Math.max(7, Math.min(10, 2.9 * cssScale))); ctx.fillStyle = "#cfe8cf"; ctx.fillText("bugs squashed", (b.x + b.w / 2) * s, (b.y + 4) * s); }
         const p = r.plate; const cx = (p.x + p.w / 2) * s, cy = (p.y + p.h / 2 + 0.5) * s;
         const label = (r.jp ? r.jp + "  " : "") + String(r.name || "").toUpperCase();
         let fpx = Math.max(9, Math.min(12, 4.4 * cssScale)); ctx.font = font(fpx);
@@ -634,7 +720,7 @@
       // name tags + bubbles
       ctx.font = font(fs);
       const placed = [];
-      C.slice().sort((a, b) => b.y - a.y).forEach(k => {
+      C.filter(k => k.x >= V.x0 && k.x <= V.x1 && k.y >= V.y0 && k.y <= V.y1 + 30).sort((a, b) => b.y - a.y).forEach(k => {
         const x = k.x * s, th = (fs + 5) * dpr, tw = ctx.measureText(k.name).width + 10 * dpr;
         let y = (k.y - 17) * s;
         for (let n = 0; n < 4; n++) {
@@ -670,17 +756,70 @@
     function size() {
       const full = wrap.clientWidth; if (!full) return false;
       const narrow = full < 640;
-      if (!L || L.narrow !== narrow) { L = layout(narrow); syncCreatures(); staticKey = ""; }
+      if (!L || L.narrow !== narrow) { L = layout(narrow); syncCreatures(); staticKey = ""; camInit = false; }
       dpr = Math.min(3, window.devicePixelRatio || 1);
       const W = L.W * T, Hh = L.H * T + 8;
-      const cw = narrow ? full : Math.min(full, Math.max(560, (innerHeight - 250) * W / Hh));
-      cssScale = cw / W;
-      const ch = Math.round(Hh * cssScale);
-      cv.style.width = cw + "px"; cv.style.height = ch + "px";
-      const bw = Math.round(cw * dpr), bh = Math.round(ch * dpr);
+      cssScale = narrow ? 1.25 : full >= 1000 ? 2 : 1.75;         // rooms keep a fixed comfortable size
+      worldCW = W * cssScale; worldCH = Hh * cssScale;
+      const maxH = narrow ? Math.max(340, Math.round(innerHeight * 0.62)) : Math.max(420, innerHeight - 270);
+      vw = full; vh = Math.round(Math.min(worldCH, maxH));
+      cv.style.width = vw + "px"; cv.style.height = vh + "px";
+      const bw = Math.round(vw * dpr), bh = Math.round(vh * dpr);
       if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
-      scale = bw / W;
+      scale = cssScale * dpr;
+      if (!camInit) { camX = (worldCW - vw) / 2; camY = 0; camInit = true; }
+      setCam(camX, camY, true);
       return true;
+    }
+
+    /* ============================================================ camera */
+    let camX = 0, camY = 0, camInit = false, worldCW = 1, worldCH = 1, vw = 1, vh = 1;
+    let drag = null, vel = null, glide = null, pending = 0, hintGone = false;
+    try { hintGone = sessionStorage.getItem("hq.bld.dragged") === "1"; } catch (e) {}
+    const hint = document.createElement("div"); hint.className = "bld__drag"; hint.setAttribute("aria-hidden", "true"); hint.textContent = "drag to look around"; wrap.appendChild(hint);
+    const clampAx = (c, world, view) => world <= view + 1 ? -(view - world) / 2 : Math.max(0, Math.min(world - view, c));
+    const canPan = () => worldCW > vw + 1 || worldCH > vh + 1;
+    function viewWorld(m) { return { x0: camX / cssScale - m, x1: (camX + vw) / cssScale + m, y0: camY / cssScale - m, y1: (camY + vh) / cssScale + m }; }
+    function setCam(x, y, quiet) {
+      camX = clampAx(x, worldCW, vw); camY = clampAx(y, worldCH, vh);
+      const pan = canPan();
+      wrap.classList.toggle("can-pan", pan);
+      cv.style.touchAction = pan ? "none" : "manipulation";
+      wrap.style.setProperty("--fl", worldCW > vw + 1 && camX > 2 ? 1 : 0);
+      wrap.style.setProperty("--fr", worldCW > vw + 1 && camX < worldCW - vw - 2 ? 1 : 0);
+      wrap.style.setProperty("--ft", worldCH > vh + 1 && camY > 2 ? 1 : 0);
+      wrap.style.setProperty("--fb", worldCH > vh + 1 && camY < worldCH - vh - 2 ? 1 : 0);
+      hint.classList.toggle("on", pan && !hintGone);
+      if (!quiet) redraw();
+    }
+    function redraw() {                             // the loop redraws anyway; otherwise draw once on the next frame
+      if (raf || pending || !active || !L) return;
+      pending = requestAnimationFrame(() => { pending = 0; if (active && L) { frame(performance.now()); if (pinned || hover) placeCard(pinned || hover); } });
+    }
+    function dismissHint() { if (hintGone) return; hintGone = true; hint.classList.remove("on"); try { sessionStorage.setItem("hq.bld.dragged", "1"); } catch (e) {} }
+    function panTo(x, y) {
+      vel = null;
+      const tx = clampAx(x, worldCW, vw), ty = clampAx(y, worldCH, vh);
+      if (reduce) { setCam(tx, ty); return; }
+      glide = { x0: camX, y0: camY, x1: tx, y1: ty, t0: performance.now(), d: 420 };
+      if (!raf) { (function g() { if (!glide) return; stepCam(performance.now(), 16); redraw(); if (glide) requestAnimationFrame(g); })(); }
+    }
+    function roomCam(id) {
+      const r = L && L.rooms.find(x => x.id === id); if (!r) return null;
+      const side = panelRoom && !L.narrow ? 170 : 0;
+      return { x: (r.X + r.w / 2) * T * cssScale - vw / 2 + side, y: (r.Y + r.h / 2) * T * cssScale - vh / 2 };
+    }
+    function stepCam(ts, dtms) {
+      if (glide) {
+        const p = Math.min(1, (ts - glide.t0) / glide.d), e = 1 - Math.pow(1 - p, 3);
+        setCam(glide.x0 + (glide.x1 - glide.x0) * e, glide.y0 + (glide.y1 - glide.y0) * e, true);
+        if (p >= 1) glide = null;
+      } else if (vel && !drag) {
+        const bx0 = camX, by0 = camY;
+        setCam(camX + vel.x * dtms, camY + vel.y * dtms, true);
+        const k = Math.pow(0.9, dtms / 16); vel.x *= k; vel.y *= k;
+        if ((Math.abs(vel.x) < 0.01 && Math.abs(vel.y) < 0.01) || (camX === bx0 && camY === by0)) vel = null;
+      }
     }
 
     /* ============================================================ status */
@@ -690,6 +829,7 @@
       M.agents.forEach(a => { const m = M.members.find(x => x.agent === a); const room = L && L.rooms.find(r => r.id === (m && m.office)); work.set(a.id, workInfo(a, room)); });
       C.forEach(k => { k.workCache = work.get(k.agent.id) || { on: false }; k.work = k.workCache; });
       if (L) L.rooms.forEach(r => { r.live = r.members.some(m => (work.get(m.agent.id) || {}).on); });
+      if (L) L.squashed = (Array.isArray(D().agentLog) ? D().agentLog : []).filter(e => e && e.agent === "a_bugs" && /\bfix(ed)?\b/i.test(e.text || "") && !/^\s*\d+ pages/i.test(e.text || "")).length;
       // legend + next departure
       let next = null, nextA = null;
       M.agents.forEach(a => { const t = safeNext(a); if (t && (!next || t < next)) { next = t; nextA = a; } });
@@ -712,7 +852,7 @@
     /* ======================================================= interaction */
     const card = $("#bldCard"), panel = $("#bldPanel");
     let hover = null, pinned = null, panelRoom = null;
-    function toWorld(e) { const b = cv.getBoundingClientRect(); return { x: (e.clientX - b.left) / cssScale, y: (e.clientY - b.top) / cssScale }; }
+    function toWorld(e) { const b = cv.getBoundingClientRect(); return { x: (e.clientX - b.left + camX) / cssScale, y: (e.clientY - b.top + camY) / cssScale }; }
     function hitCreature(p) { let best = null; C.forEach(k => { if (p.x >= k.x - 8 && p.x <= k.x + 8 && p.y >= k.y - 17 && p.y <= k.y + 2 && (!best || k.y > best.y)) best = k; }); return best; }
     function hitRoom(p) { return L.rooms.find(r => p.x >= r.X * T && p.x < (r.X + r.w) * T && p.y >= r.Y * T - 8 && p.y < (r.Y + r.h) * T) || null; }
     function statusOf(k) {
@@ -745,8 +885,9 @@
     function placeCard(k) {
       if (card.hidden) return;
       const cw = wrap.clientWidth, w = card.offsetWidth, h = card.offsetHeight;
-      let x = cv.offsetLeft + k.x * cssScale - w / 2, y = (k.y - 22) * cssScale - h - 8;
-      if (y < 4) y = k.y * cssScale + 10;
+      let x = k.x * cssScale - camX - w / 2, y = (k.y - 22) * cssScale - camY - h - 8;
+      if (y < 4) y = k.y * cssScale - camY + 10;
+      y = Math.max(4, Math.min(vh - h - 4, y));
       x = Math.max(6, Math.min(cw - w - 6, x));
       card.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
     }
@@ -785,27 +926,84 @@
       setTimeout(() => { if (!panelRoom) panel.hidden = true; }, 220);
       document.querySelectorAll("#bldRooms [data-room]").forEach(b => b.setAttribute("aria-pressed", "false"));
     }
-    cv.addEventListener("pointermove", e => {
+    function hoverAt(e) {
       if (e.pointerType !== "mouse" || !L) return;
       const p = toWorld(e), k = hitCreature(p);
-      cv.style.cursor = k || hitRoom(p) ? "pointer" : "default";
+      cv.style.cursor = k || hitRoom(p) ? "pointer" : canPan() ? "grab" : "default";
       if (k !== hover) { hover = k; if (!pinned) { if (k) showCard(k); else card.hidden = true; } }
-      if (reduce && active) frame(performance.now());
-    });
-    cv.addEventListener("pointerleave", () => { hover = null; if (!pinned) card.hidden = true; });
-    cv.addEventListener("click", e => {
+      if (reduce && active) redraw();
+    }
+    function tap(e) {
       if (!L) return;
       const p = toWorld(e), k = hitCreature(p);
       if (k) { pinned = k; showCard(k); card.classList.add("is-pinned"); return; }
       hideCard();
       const r = hitRoom(p); if (r) openRoom(r.id); else closeRoom();
+    }
+    cv.addEventListener("pointerdown", e => {
+      if (e.button !== 0 || !L) return;
+      glide = null; vel = null;
+      drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, cx: camX, cy: camY, t: performance.now(), moved: false };
+    });
+    cv.addEventListener("pointermove", e => {
+      if (drag && e.pointerId === drag.id) {
+        const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+        if (!drag.moved && canPan() && Math.hypot(dx, dy) > 6) {
+          drag.moved = true; try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+          wrap.classList.add("is-dragging"); hover = null; if (!pinned) card.hidden = true; dismissHint();
+        }
+        if (drag.moved) {
+          const t = performance.now(), dt = Math.max(8, t - drag.t);
+          vel = { x: -(e.clientX - drag.x) / dt, y: -(e.clientY - drag.y) / dt };
+          drag.x = e.clientX; drag.y = e.clientY; drag.t = t;
+          setCam(drag.cx - dx, drag.cy - dy);
+          return;
+        }
+      }
+      hoverAt(e);
+    });
+    function endDrag(e, cancel) {
+      if (!drag || e.pointerId !== drag.id) return;
+      const d = drag; drag = null; wrap.classList.remove("is-dragging");
+      if (d.moved) { if (reduce || cancel || performance.now() - d.t > 90) vel = null; else if (vel && !raf) panInertia(); return; }
+      vel = null;
+      if (!cancel) tap(e);
+    }
+    function panInertia() { let last = performance.now(); (function g(ts) { if (!vel || raf) return; stepCam(ts, Math.min(40, ts - last)); last = ts; redraw(); requestAnimationFrame(g); })(last); }
+    cv.addEventListener("pointerup", e => endDrag(e, false));
+    cv.addEventListener("pointercancel", e => endDrag(e, true));
+    cv.addEventListener("pointerleave", () => { hover = null; if (!pinned) card.hidden = true; });
+    cv.addEventListener("wheel", e => {
+      if (!L || !canPan()) return;
+      let dx = e.deltaX, dy = e.deltaY;
+      if (e.deltaMode === 1) { dx *= 16; dy *= 16; } else if (e.deltaMode === 2) { dx *= vw; dy *= vh; }
+      if (e.shiftKey && !dx) { dx = dy; dy = 0; }
+      const nx = clampAx(camX + dx, worldCW, vw), ny = clampAx(camY + dy, worldCH, vh);
+      if (Math.abs(nx - camX) < 0.5 && Math.abs(ny - camY) < 0.5) return;   // at the edge: let the page scroll
+      e.preventDefault(); glide = null; vel = null; dismissHint();
+      setCam(nx, ny);
+      if (pinned || hover) placeCard(pinned || hover);
+    }, { passive: false });
+    cv.tabIndex = 0;
+    cv.addEventListener("keydown", e => {
+      const step = e.shiftKey ? 240 : 90, m = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+      if (!m || !canPan()) return;
+      e.preventDefault(); e.stopPropagation(); dismissHint();
+      panTo(camX + m[0], camY + m[1]);
     });
     wrap.addEventListener("click", e => {
       const x = e.target.closest("[data-close]"); if (x) { if (x.dataset.close === "card") hideCard(); else closeRoom(); return; }
       const li = e.target.closest("[data-cr]"); if (li) { const k = C.find(c => c.id === li.dataset.cr); if (k) { pinned = k; showCard(k); card.classList.add("is-pinned"); } }
     });
     panel.addEventListener("keydown", e => { if (e.key === "Enter") { const li = e.target.closest("[data-cr]"); if (li) li.click(); } });
-    $("#bldRooms").addEventListener("click", e => { const b = e.target.closest("[data-room]"); if (b) { hideCard(); panelRoom === b.dataset.room ? closeRoom() : openRoom(b.dataset.room); } });
+    $("#bldRooms").addEventListener("click", e => {
+      const b = e.target.closest("[data-room]"); if (!b) return;
+      hideCard();
+      if (panelRoom === b.dataset.room) { closeRoom(); return; }
+      openRoom(b.dataset.room);
+      const c = roomCam(b.dataset.room); if (c) panTo(c.x, c.y);
+      if (L && L.narrow) wrap.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
+    });
     document.addEventListener("keydown", e => { if (e.key === "Escape" && active) { hideCard(); closeRoom(); } });
 
     /* ============================================================== loop */
@@ -816,6 +1014,7 @@
       if (!lastT) lastT = ts;
       const dt = Math.min(0.05, (ts - lastT) / 1000); lastT = ts;
       if (ts - statusT > 1000) { statusT = ts; refreshStatus(); }
+      stepCam(ts, dt * 1000);
       update(dt, ts / 1000);
       frame(ts);
       if (pinned || hover) placeCard(pinned || hover);
@@ -835,7 +1034,7 @@
     }
     function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; clearInterval(slow); }
     document.addEventListener("visibilitychange", () => document.hidden ? stop() : start());
-    if ("ResizeObserver" in window) new ResizeObserver(() => { if (active && size()) { if (reduce) frame(performance.now()); } }).observe(wrap);
+    if ("ResizeObserver" in window) new ResizeObserver(() => { if (active && size()) redraw(); }).observe(wrap);
 
     return {
       setActive(on) { active = on; if (on) start(); else { stop(); hideCard(); } },

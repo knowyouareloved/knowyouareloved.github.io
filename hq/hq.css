@@ -719,3 +719,9 @@ body[data-view="today"] .topbar__title { visibility: hidden; }
 .filters .sep { background: var(--hair); }
 .seg { background: none; border-color: var(--hair); }
 .seg button[aria-pressed="true"] { background: rgba(255,255,255,.08); color: var(--text); }
+
+/* fix: 11 gaps x 48px forced the 12-column grid to >=528px on phones, pushing the tab bar off-screen */
+@media (max-width: 860px) { .grid { column-gap: 12px; } }
+/* fix: nowrap countdowns/figures were squeezed by flex and spilled past the screen edge on phones */
+.exam > span:first-child, .sv .l span:first-child { min-width: 0; }
+.exam .cd, .sv .l span:last-child { flex: none; }

@@ -1,0 +1,853 @@
+/* 本部 · BUILDING — hiroyukisen.com/hq
+   A top-down pixel-art headquarters where each AI agent (and its crew) lives
+   as a small original animal. Everything is drawn procedurally on <canvas>:
+   no images, no external assets. Data is read from the unlocked hq.json via
+   the helpers hq.js passes in; every field is optional. */
+(function () {
+  "use strict";
+
+  window.HQBuilding = function (H) {
+    const { $, esc, now, dur, ago, fmt, nextRun, zoned, ymd, reduce, D, S } = H;
+    const T = 16;                                   // world tile, in pixels
+    const WORK_MS = 25 * 6e4;                       // "working" window after a scheduled run
+    const SPECIES = ["shiba", "cat", "tanuki", "fox", "penguin", "owl", "crow", "frog"];
+    const DEF_OFF = [
+      { id: "internships", name: "Internships", jp: "就活室", kind: "internships", order: 1 },
+      { id: "kaze", name: "kaze lab", jp: "風研究所", kind: "kaze", order: 2 },
+      { id: "school", name: "School", jp: "学習室", kind: "school", order: 3 },
+      { id: "lab", name: "Saturday lab", jp: "土曜ラボ", kind: "lab", order: 4 },
+    ];
+    const DEF_MAP = { a_kaze: ["kaze", "crow"], a_sat: ["lab", "owl"], a_calaris: ["internships", "cat"] };
+    const LOBBY = { id: "lobby", name: "Lobby", jp: "駅長室", kind: "lobby" };
+    const KIND = {                                  // floor rug + accent per office kind
+      internships: { rug: "#3b2740", edge: "#ffb43a", desks: 6 },
+      kaze: { rug: "#173a4c", edge: "#7fd6e8", desks: 2 },
+      school: { rug: "#2b2456", edge: "#b9a3ff", desks: 3 },
+      lab: { rug: "#24402f", edge: "#8fe39a", desks: 2 },
+      lobby: { rug: "#3d1f36", edge: "#ec8a62", desks: 0 },
+      other: { rug: "#2a2d55", edge: "#8fb6ff", desks: 2 },
+    };
+    const hash = s => { let h = 2166136261; for (const ch of String(s)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+    function rng(seed) { let a = seed >>> 0 || 1; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+    const pick = (r, arr) => arr[Math.floor(r() * arr.length)];
+
+    /* ============================================================ sprites */
+    const PAL = {
+      shiba:   { b: "#e39443", d: "#b8692a", c: "#f7e6c8", o: "#3a2414", ear: "pointy", inn: "#f7e6c8", tail: "curl", cheek: "#ff9c8a", muzzle: 1 },
+      cat:     { b: "#aaa4c6", d: "#7d7799", c: "#ecE9f4", o: "#2a2540", ear: "pointy", inn: "#f2a9b8", tail: "long", cheek: "#f2a9b8", stripes: 1 },
+      tanuki:  { b: "#9a7652", d: "#6e5238", c: "#ead7b8", o: "#2b1f16", ear: "round", inn: "#4a3626", tail: "stripe", mask: "#4a3626", muzzle: 1 },
+      fox:     { b: "#f08236", d: "#c25e1f", c: "#fff3e6", o: "#3a1c0c", ear: "tall", inn: "#2d1a10", tail: "bush", muzzle: 2 },
+      penguin: { b: "#2b3157", d: "#1d2240", c: "#f1f2f8", o: "#0b0e22", ear: "none", beak: "#ffb43a", feet: "#ffb43a", face: "peng" },
+      owl:     { b: "#93724f", d: "#6b5136", c: "#f1dfbf", o: "#2b1f14", ear: "tuft", beak: "#ffb43a", face: "owl", eye: "#ffb43a" },
+      crow:    { b: "#2e3450", d: "#1e2238", c: "#3d4670", o: "#080a16", ear: "none", beak: "#c9ccd8", shine: "#6d7cb3", eyeW: 1 },
+      frog:    { b: "#6cc46a", d: "#4b9a4b", c: "#d4f0b6", o: "#16381b", ear: "frog", cheek: "#ff9c8a" },
+    };
+    const sprites = new Map();
+    function sprite(sp, legs, blink) {
+      const key = sp + legs + (blink ? 1 : 0);
+      if (sprites.has(key)) return sprites.get(key);
+      const P = PAL[sp] || PAL.shiba;
+      const g = Array.from({ length: 16 }, () => Array(16).fill(null));
+      const set = (x, y, c) => { if (x >= 0 && x < 16 && y >= 0 && y < 16) g[y][x] = c; };
+      const sym = (x, y, c) => { set(x, y, c); set(15 - x, y, c); };
+      const rect = (x, y, w, h, c) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) set(i, j, c); };
+      // tail (behind)
+      if (P.tail === "curl") { rect(12, 8, 2, 3, P.b); set(13, 8, P.c); set(12, 11, P.b); }
+      if (P.tail === "long") { set(12, 12, P.b); set(13, 12, P.b); set(13, 11, P.b); set(14, 10, P.b); set(14, 9, P.b); set(14, 8, P.d); set(14, 11, P.b); }
+      if (P.tail === "stripe") { rect(12, 9, 3, 4, P.b); rect(12, 10, 3, 1, P.d); rect(12, 12, 3, 1, P.d); set(14, 9, null); }
+      if (P.tail === "bush") { rect(12, 8, 3, 5, P.b); rect(13, 7, 2, 1, P.c); set(14, 8, P.c); set(14, 12, null); }
+      // ears
+      if (P.ear === "pointy" || P.ear === "tall") { sym(3, 1, P.ear === "tall" ? P.inn : P.b); sym(3, 2, P.b); sym(4, 2, P.b); sym(3, 3, P.b); sym(4, 3, P.inn); sym(5, 3, P.b); }
+      if (P.ear === "round") { sym(3, 2, P.inn); sym(4, 2, P.inn); sym(3, 3, P.inn); sym(4, 3, P.b); }
+      if (P.ear === "tuft") { sym(3, 1, P.d); sym(4, 2, P.d); }
+      // body
+      rect(4, 10, 8, 3, P.b); rect(5, 13, 6, 1, P.b);
+      if (P.face === "peng") rect(5, 10, 6, 4, P.c); else if (sp !== "crow") rect(6, 11, 4, 3, P.c); else rect(6, 11, 4, 2, P.c);
+      // head
+      for (let y = 2; y <= 11; y++) for (let x = 1; x <= 14; x++) {
+        const a = (x - 7.5) / 5.4, b = (y - 6.6) / 4.3; if (a * a + b * b <= 1) set(x, y, P.b);
+      }
+      if (P.face === "peng") { for (let y = 5; y <= 10; y++) for (let x = 3; x <= 12; x++) { const a = (x - 7.5) / 4.2, b = (y - 7.6) / 2.9; if (a * a + b * b <= 1) set(x, y, P.c); } }
+      if (P.face === "owl") { for (let y = 4; y <= 10; y++) for (let x = 3; x <= 12; x++) { const a = (x - 7.5) / 4.6, b = (y - 7) / 3.2; if (a * a + b * b <= 1) set(x, y, P.c); } }
+      if (P.muzzle) { rect(6, 8, 4, 2, P.c); if (P.muzzle === 2) { sym(4, 8, P.c); sym(5, 9, P.c); } }
+      if (P.mask) { sym(4, 6, P.mask); sym(5, 6, P.mask); sym(4, 7, P.mask); sym(3, 7, P.mask); }
+      if (P.stripes) { set(7, 3, P.d); set(8, 3, P.d); sym(6, 4, P.d); }
+      if (P.shine) { set(6, 4, P.shine); set(7, 3, P.shine); }
+      if (P.ear === "frog") {                        // frog: eye bulges on top of the head
+        [[3, 7], [10, 13]].forEach(([x0]) => { rect(x0, 2, 3, 3, P.b); });
+        if (!blink) { set(4, 3, "#ffffff"); set(5, 3, P.o); set(10, 3, P.o); set(11, 3, "#ffffff"); set(4, 2, "#ffffff"); set(11, 2, "#ffffff"); }
+        else { set(4, 3, P.o); set(5, 3, P.o); set(10, 3, P.o); set(11, 3, P.o); }
+        rect(6, 8, 4, 1, P.o); set(5, 7, P.o); set(10, 7, P.o);
+      } else if (P.face === "owl") {
+        if (!blink) { rect(4, 5, 3, 3, P.eye); rect(9, 5, 3, 3, P.eye); set(5, 6, P.o); set(10, 6, P.o); }
+        else { rect(4, 6, 3, 1, P.o); rect(9, 6, 3, 1, P.o); }
+        set(7, 8, P.beak); set(8, 8, P.beak); set(7, 9, P.beak);
+      } else {
+        const ec = P.eyeW ? "#eef1ff" : P.o;
+        if (!blink) { set(5, 6, ec); set(5, 7, ec); set(10, 6, ec); set(10, 7, ec); if (!P.eyeW) { set(5, 6, "#ffffff"); set(10, 6, "#ffffff"); set(5, 6, P.o); set(10, 6, P.o); } }
+        else { set(5, 7, P.o); set(6, 7, P.o); set(9, 7, P.o); set(10, 7, P.o); }
+        if (P.beak) { set(7, 8, P.beak); set(8, 8, P.beak); if (sp === "crow") { set(7, 9, P.beak); set(8, 9, "#9ea2b8"); } }
+        else { set(7, 8, P.o); set(8, 8, P.o); }
+      }
+      if (P.cheek) { set(4, 8, P.cheek); set(11, 8, P.cheek); }
+      // feet: 0 stand, 1/2 alternate steps
+      const fc = P.feet || P.d;
+      if (legs !== 1) { set(5, 14, fc); set(6, 14, fc); }
+      if (legs !== 2) { set(9, 14, fc); set(10, 14, fc); }
+      // outline
+      const out = g.map(r => r.slice());
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+        if (g[y][x]) continue;
+        if ((g[y - 1] || [])[x] || (g[y + 1] || [])[x] || g[y][x - 1] || g[y][x + 1]) out[y][x] = P.o;
+      }
+      const cv = document.createElement("canvas"); cv.width = cv.height = 16;
+      const cx = cv.getContext("2d");
+      out.forEach((r, y) => r.forEach((c, x) => { if (c) { cx.fillStyle = c; cx.fillRect(x, y, 1, 1); } }));
+      sprites.set(key, cv);
+      return cv;
+    }
+
+    /* ============================================================== model */
+    function prevRun(a) {
+      try {
+        if (a.kind === "once") { const t = Date.parse(a.at); return t <= now() ? t : null; }
+        const c = a.cron; if (!c || !Array.isArray(c.days)) return null;
+        for (let k = 0; k < 8; k++) {
+          const d = new Date(now() - k * 864e5);
+          const [y, mo, dd] = ymd(d).split("-").map(Number);
+          const wd = new Date(Date.UTC(y, mo - 1, dd)).getUTCDay();
+          if (!c.days.includes(wd)) continue;
+          const t = zoned(y, mo, dd, c.h, c.m, c.tz || "Europe/Madrid");
+          if (t <= now()) return t;
+        }
+      } catch (e) { /* malformed agent: treat as never run */ }
+      return null;
+    }
+    function safeNext(a) {
+      try { if (a.kind === "once" ? !a.at : !(a.cron && Array.isArray(a.cron.days))) return null; return nextRun(a); } catch (e) { return null; }
+    }
+    const lastOf = a => (a && a.last && typeof a.last === "object") ? a.last : null;
+    function workInfo(a, office) {
+      const lr = lastOf(a), lt = lr ? Date.parse(lr.at) : NaN;
+      if (lr && lr.status === "running") return { on: true, since: isNaN(lt) ? now() : lt };
+      const p = prevRun(a);
+      if (p && now() - p >= 0 && now() - p < WORK_MS && !(lt >= p)) return { on: true, since: p };
+      if (office && office.kind === "kaze" && (S.runs || []).some(r => r.repo === "kaze" && r.status && r.status !== "completed")) return { on: true, since: now() - 5 * 6e4 };
+      return { on: false };
+    }
+    const madridHour = () => +fmt(new Date(), { hour: "numeric", hourCycle: "h23" });
+    const isNight = () => { const h = madridHour(); return h >= 23 || h < 7; };
+
+    let M = null;                                   // current model
+    function model() {
+      const d = D();
+      let offs = Array.isArray(d.offices) && d.offices.length ? d.offices : DEF_OFF;
+      const seen = new Set();
+      offs = offs.filter(o => o && o.id && o.id !== "lobby" && !seen.has(o.id) && seen.add(o.id))
+        .map(o => Object.assign({ name: o.id, jp: "", kind: "other" }, o))
+        .sort((a, b) => (+a.order || 99) - (+b.order || 99)).slice(0, 7);
+      const ids = new Set(offs.map(o => o.id));
+      const members = [];
+      (Array.isArray(d.agents) ? d.agents : []).filter(a => a && a.id).forEach(a => {
+        const def = DEF_MAP[a.id] || [];
+        let office = a.office || def[0];
+        if (!ids.has(office)) office = "lobby";
+        const sp = SPECIES.includes(a.creature) ? a.creature : (def[1] || SPECIES[hash(a.id) % SPECIES.length]);
+        members.push({ id: a.id, name: a.name || a.id, species: sp, role: a.role || "", agent: a, lead: true, office });
+        (Array.isArray(a.crew) ? a.crew : []).slice(0, 12).forEach((m, i) => {
+          if (!m || typeof m !== "object") return;
+          const id = a.id + "/" + (m.id || i);
+          members.push({ id, name: m.name || "crew " + (i + 1), species: SPECIES.includes(m.creature) ? m.creature : SPECIES[hash(id) % SPECIES.length], role: m.role || "", agent: a, lead: false, office });
+        });
+      });
+      const rooms = [...offs, LOBBY].map(o => Object.assign({}, o, { members: members.filter(m => m.office === o.id) }));
+      return { rooms, members: members.slice(0, 48), agents: (d.agents || []).filter(a => a && a.id) };
+    }
+
+    /* ============================================================= layout */
+    let L = null;                                   // layout: world size, rooms with geometry
+    function layout(narrow) {
+      const rooms = M.rooms;
+      const offices = rooms.filter(r => r.id !== "lobby"), lobby = rooms.find(r => r.id === "lobby");
+      const W = narrow ? 24 : 36;
+      const rows = [];
+      if (narrow) {
+        rows.push({ h: 13, rooms: offices.slice(0, 1) });
+        const rest = [...offices.slice(1), lobby];
+        for (let i = 0; i < rest.length; i += 2) rows.push({ h: 11, rooms: rest.slice(i, i + 2) });
+      } else {
+        rows.push({ h: 12, rooms: offices.slice(0, 2) });
+        const rest = [...offices.slice(2), lobby];
+        for (let i = 0; i < rest.length; i += 3) rows.push({ h: 11, rooms: rest.slice(i, i + 3) });
+      }
+      const geo = []; let y = 1;
+      rows.forEach((row, ri) => {
+        if (!row.rooms.length) return;
+        const wts = row.rooms.map(r => (r.kind === "internships" || r.members.length > 4) ? 3 : 2);
+        const tot = wts.reduce((a, b) => a + b, 0);
+        let x = 1, left = W - 2;
+        row.rooms.forEach((r, i) => {
+          const w = i === row.rooms.length - 1 ? left : Math.round((W - 2) * wts[i] / tot);
+          geo.push(furnish(Object.assign({}, r, { X: x, Y: y, w, h: row.h, top: ri === 0 })));
+          x += w; left -= w;
+        });
+        y += row.h + 2;
+      });
+      const Hh = y - 1;
+      return { W, H: Hh, rooms: geo, narrow, corridors: rows.slice(0, -1).map((r, i) => i) };
+    }
+    function furnish(r) {
+      const K = KIND[r.kind] || KIND.other;
+      r.K = K; r.blocked = new Set(); r.items = []; r.desks = [];
+      const bx = (x, y) => r.blocked.add(x + "," + y);
+      const fx0 = r.X + 1, fx1 = r.X + r.w - 2, fy0 = r.Y + 2, fy1 = r.Y + r.h - 2;
+      r.floor = { fx0, fx1, fy0, fy1 };
+      const rnd = rng(hash(r.id));
+      // whiteboard on the back wall, left; coffee in the back-right corner
+      r.board = { x: (r.X + 1) * T + 6, y: r.Y * T + 6, w: 3 * T - 4, h: 18, tx: r.X + 2, ty: fy0 };
+      if (r.id !== "lobby") {
+        r.coffee = { tx: fx1, ty: fy0, ax: fx1 - 1, ay: fy0 }; bx(fx1, fy0);
+        r.items.push({ kind: "coffee", x: fx1 * T, y: fy0 * T, key: fy0 * T + 15 });
+      }
+      // plants in the front corners
+      [[fx0, fy1], [fx1, fy1]].forEach(([x, y], i) => { if (r.id === "lobby" && i === 1) return; bx(x, y); r.items.push({ kind: "plant", x: x * T, y: y * T, key: y * T + 15, v: Math.floor(rnd() * 3) }); });
+      if (r.id === "lobby") {
+        // reception counter, sofa, departure board
+        const cx = Math.round((fx0 + fx1) / 2) - 1, cy = fy0 + 2;
+        for (let i = 0; i < 4; i++) bx(cx + i - 1, cy);
+        r.items.push({ kind: "counter", x: (cx - 1) * T, y: cy * T, w: 4 * T, key: cy * T + 12 });
+        const sy = fy1 - 1, sx = fx0 + 1;
+        for (let i = 0; i < 3; i++) bx(sx + i, sy);
+        r.items.push({ kind: "sofa", x: sx * T, y: sy * T, w: 3 * T, key: sy * T + 10 });
+        r.seats = [0, 1, 2].map(i => ({ x: (sx + i) * T + 8, y: sy * T + 12, ax: sx + i, ay: sy - 1 }));
+        bx(fx1, fy1); r.items.push({ kind: "plant", x: fx1 * T, y: fy1 * T, key: fy1 * T + 15, v: 2 });
+        r.board = { x: (r.X + r.w - 5) * T, y: r.Y * T + 6, w: 4 * T - 4, h: 16, tx: r.X + r.w - 4, ty: fy0, departures: true };
+        r.desks = r.seats;
+        return r;
+      }
+      // desks
+      const want = Math.max(K.desks, r.members.length, 1);
+      const usableW = fx1 - fx0 - 2;               // keep a lane at each side
+      const perRowMax = Math.max(1, Math.floor((usableW + 1) / 3));
+      const rowsMax = Math.max(1, Math.floor((fy1 - fy0 - 1) / 3));
+      const perRow = Math.min(perRowMax, want <= 3 ? want : Math.max(3, Math.ceil(want / rowsMax)));
+      const nRows = Math.min(rowsMax, Math.ceil(want / perRow));
+      const blockW = perRow * 3 - 1;
+      const startX = fx0 + 1 + Math.max(0, Math.floor((fx1 - fx0 - 1 - blockW) / 2));
+      for (let j = 0; j < nRows; j++) for (let i = 0; i < perRow && r.desks.length < want; i++) {
+        const dx = startX + i * 3, dy = fy0 + 2 + j * 3;
+        if (dx + 1 > fx1 - 1 || dy > fy1 - 1) continue;
+        bx(dx, dy); bx(dx + 1, dy);
+        const desk = { x: dx * T + T, y: dy * T + 7, ax: dx, ay: dy - 1, dx, dy, used: false };
+        r.desks.push(desk);
+        r.items.push({ kind: "desk", x: dx * T, y: dy * T, key: dy * T + 8, desk });
+      }
+      if (!r.desks.length) r.desks.push({ x: (fx0 + 2) * T + 8, y: (fy0 + 1) * T + 11, ax: fx0 + 2, ay: fy0 + 1 });
+      return r;
+    }
+    const walk = (r, x, y) => x >= r.floor.fx0 && x <= r.floor.fx1 && y >= r.floor.fy0 && y <= r.floor.fy1 && !r.blocked.has(x + "," + y);
+    function bfs(r, sx, sy, gx, gy) {
+      if (!walk(r, gx, gy)) return null;
+      const k = (x, y) => x + "," + y, prev = new Map([[k(sx, sy), null]]), q = [[sx, sy]];
+      while (q.length) {
+        const [x, y] = q.shift();
+        if (x === gx && y === gy) { const p = []; let c = k(x, y); while (c) { const [a, b] = c.split(",").map(Number); p.unshift([a, b]); c = prev.get(c); } return p.slice(1); }
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const nx = x + dx, ny = y + dy, kk = k(nx, ny);
+          if (!prev.has(kk) && walk(r, nx, ny)) { prev.set(kk, k(x, y)); q.push([nx, ny]); }
+        }
+      }
+      return null;
+    }
+    const tc = (tx, ty) => ({ x: tx * T + 8, y: ty * T + 11 });
+    function freeTiles(r) { const a = []; for (let y = r.floor.fy0; y <= r.floor.fy1; y++) for (let x = r.floor.fx0; x <= r.floor.fx1; x++) if (walk(r, x, y)) a.push([x, y]); return a; }
+
+    /* ========================================================= creatures */
+    let C = [];                                     // live creatures
+    const P = [];                                   // particles
+    function syncCreatures() {
+      const old = new Map(C.map(c => [c.id, c]));
+      C = [];
+      L.rooms.forEach(r => {
+        r.desks.forEach(d => { d.used = false; });
+        r.members.forEach((m, i) => {
+          const desk = r.desks[i % r.desks.length];
+          const o = old.get(m.id);
+          const c = o && o.room.id === r.id && L === o.L ? Object.assign(o, m, { room: r, desk }) : Object.assign({}, m, {
+            room: r, desk, L, x: desk.x, y: desk.y, path: [], goal: null, act: "sit", t: 0.5 + Math.random() * 3,
+            face: 1, step: 0, phase: Math.random() * 6.28, blinkAt: 1 + Math.random() * 4, blinkT: 0, emitT: 0, partner: null,
+            work: { on: false }, workCache: { on: false },
+          });
+          if (!o || o.L !== L) { c.L = L; c.x = desk.x; c.y = desk.y; c.path = []; c.goal = null; c.act = "sit"; }
+          desk.used = true;
+          C.push(c);
+        });
+      });
+    }
+    function go(c, tx, ty, then) {
+      const st = [Math.floor(c.x / T), Math.floor(c.y / T)];
+      const p = bfs(c.room, st[0], st[1], tx, ty);
+      if (!p) { c.goal = null; c.act = "idle"; c.t = 1 + Math.random() * 2; return false; }
+      c.path = p.map(([x, y]) => tc(x, y));
+      if (then.px) c.path.push(then.px);
+      c.goal = then; c.act = "walk";
+      return true;
+    }
+    function decide(c) {
+      const r = c.room, W = c.work;
+      c.partner = null;
+      if (reduce) { c.act = "sit"; return; }
+      if (W.on) {                                   // rush: desk ↔ whiteboard
+        if (c.act === "type" && r.board && r.id !== "lobby") {
+          const opts = []; for (let dx = -1; dx <= 3; dx++) for (let dy = 0; dy <= 1; dy++) if (walk(r, r.board.tx + dx, r.board.ty + dy) && !C.some(o => o !== c && o.goal && o.goal.bt === (r.board.tx + dx) + "," + (r.board.ty + dy))) opts.push([r.board.tx + dx, r.board.ty + dy]);
+          const bt = opts.length ? opts[Math.floor(Math.random() * opts.length)] : [r.board.tx, r.board.ty];
+          return go(c, bt[0], bt[1], { act: "board", dur: 1 + Math.random() * 1.2, face: -1, bt: bt.join() });
+        }
+        return go(c, c.desk.ax, c.desk.ay, { act: "type", dur: 1.6 + Math.random() * 2.4, px: { x: c.desk.x, y: c.desk.y } });
+      }
+      if (c.night) return go(c, c.desk.ax, c.desk.ay, { act: "sleep", dur: 30 + Math.random() * 40, px: { x: c.desk.x, y: c.desk.y } });
+      const roll = Math.random();
+      if (roll < 0.42) return go(c, c.desk.ax, c.desk.ay, { act: r.id === "lobby" ? "sit" : "type", dur: 4 + Math.random() * 7, px: { x: c.desk.x, y: c.desk.y } });
+      if (roll < 0.58 && r.coffee) return go(c, r.coffee.ax, r.coffee.ay, { act: "coffee", dur: 2.5 + Math.random() * 2.5, face: 1 });
+      if (roll < 0.74) {
+        const mates = C.filter(o => o !== c && o.room === r && o.act !== "walk" && o.act !== "sleep" && !o.partner);
+        if (mates.length) {
+          const m = mates[Math.floor(Math.random() * mates.length)];
+          const mx = Math.floor(m.x / T), my = Math.floor(m.y / T);
+          for (const [dx, dy] of [[-1, 0], [1, 0], [0, 1], [0, -1]]) {
+            if (walk(r, mx + dx, my + dy) && go(c, mx + dx, my + dy, { act: "chat", dur: 3 + Math.random() * 2, with: m })) return true;
+          }
+        }
+      }
+      const F = freeTiles(r); const [fx, fy] = F[Math.floor(Math.random() * F.length)] || [c.desk.ax, c.desk.ay];
+      return go(c, fx, fy, { act: "idle", dur: 0.8 + Math.random() * 2.2 });
+    }
+    function update(dt, t) {
+      const night = isNight();
+      C.forEach(c => {
+        c.work = c.workCache; c.night = night && !c.work.on;
+        const speed = c.work.on ? 44 : 24;
+        // blink
+        c.blinkAt -= dt; if (c.blinkAt <= 0) { c.blinkT = 0.13; c.blinkAt = 2.2 + Math.random() * 3.5; }
+        if (c.blinkT > 0) c.blinkT -= dt;
+        if (c.act === "walk") {
+          let left = speed * dt;
+          while (left > 0 && c.path.length) {
+            const p = c.path[0], dx = p.x - c.x, dy = p.y - c.y, dd = Math.hypot(dx, dy);
+            if (Math.abs(dx) > 0.5) c.face = dx > 0 ? 1 : -1;
+            if (dd <= left) { c.x = p.x; c.y = p.y; c.path.shift(); left -= dd; c.step += dd; }
+            else { c.x += dx / dd * left; c.y += dy / dd * left; c.step += left; left = 0; }
+          }
+          if (!c.path.length) {
+            const g = c.goal || { act: "idle", dur: 1 };
+            c.act = g.act; c.t = g.dur; if (g.face) c.face = g.face;
+            if (g.act === "chat" && g.with && g.with.room === c.room && g.with.act !== "walk") {
+              const m = g.with; c.partner = m; m.partner = c; m.act = "chat"; m.t = g.dur + 0.3;
+              c.face = m.x > c.x ? 1 : -1; m.face = -c.face;
+            } else if (g.act === "chat") { c.act = "idle"; }
+          }
+          return;
+        }
+        // working state changes interrupt long idles / sleep
+        if ((c.work.on && (c.act === "sleep" || c.act === "idle" || c.act === "sit" || c.act === "coffee")) || (!c.night && c.act === "sleep")) c.t = Math.min(c.t, 0.2);
+        c.t -= dt;
+        if (c.act === "type" || c.act === "board") {
+          c.emitT -= dt;
+          if (c.emitT <= 0 && !reduce) {
+            c.emitT = c.work.on ? 0.07 : 0.22;
+            const x = c.act === "type" ? c.desk.x + 6 : c.x + c.face * 6, y = c.act === "type" ? c.desk.y - 6 : c.y - 14;
+            P.push({ x: x + (Math.random() * 6 - 3), y, vx: (Math.random() - 0.5) * 14, vy: -14 - Math.random() * 16, life: 0.6 + Math.random() * 0.4, c: Math.random() < 0.6 ? "#ffb43a" : "#fff4d6" });
+          }
+        }
+        if (c.act === "coffee" && Math.random() < dt * 6 && !reduce) P.push({ x: c.room.coffee.tx * T + 5 + Math.random() * 4, y: c.room.coffee.ty * T - 2, vx: (Math.random() - 0.5) * 4, vy: -8, life: 1.2, c: "rgba(220,225,245,.55)" });
+        if (c.t <= 0) { if (c.partner) { c.partner.partner = null; c.partner = null; } decide(c); }
+      });
+      for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 10 * dt; if (p.life <= 0) P.splice(i, 1); }
+      if (P.length > 400) P.splice(0, P.length - 400);
+    }
+
+    /* ============================================================ drawing */
+    const wrap = $("#bldMap"), cv = $("#bldCv"), ctx = cv.getContext("2d");
+    const buf = document.createElement("canvas"), bx = buf.getContext("2d");
+    const stat = document.createElement("canvas"), sx = stat.getContext("2d");
+    const sky = document.createElement("canvas"), kx = sky.getContext("2d");
+    let scale = 1, cssScale = 1, dpr = 1, staticAt = 0, staticKey = "";
+    const R = (c, x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+
+    function skyColors(h) {
+      if (h >= 7 && h < 17) return ["#4b6bb8", "#9cbbe8", 0];
+      if (h >= 17 && h < 20) return ["#2a1f5c", "#ec8a62", 1];
+      if (h >= 20 && h < 23) return ["#141a44", "#5a3a78", 2];
+      return ["#070a1c", "#1d1848", 3];
+    }
+    function drawSky() {
+      const h = madridHour(); const [top, bot, dark] = skyColors(h);
+      sky.width = L.W * T; sky.height = 2 * T;
+      const gr = kx.createLinearGradient(0, 0, 0, sky.height); gr.addColorStop(0, top); gr.addColorStop(1, bot);
+      kx.fillStyle = gr; kx.fillRect(0, 0, sky.width, sky.height);
+      const r = rng(77);
+      if (dark >= 2) for (let i = 0; i < 40; i++) R(kx, r() * sky.width, r() * 12, 1, 1, "rgba(255,255,255," + (0.3 + r() * 0.6) + ")");
+      if (dark >= 2) { R(kx, sky.width * 0.72, 3, 4, 4, "#fff4d6"); R(kx, sky.width * 0.72 + 1, 3, 3, 3, top); R(kx, sky.width * 0.72 + 2, 4, 2, 2, "#fff4d6"); }
+      // distant ridge (generic mountain)
+      kx.fillStyle = dark ? "rgba(40,36,90,.9)" : "rgba(110,130,190,.9)";
+      kx.beginPath(); kx.moveTo(sky.width * 0.12, 24); kx.lineTo(sky.width * 0.2, 13); kx.lineTo(sky.width * 0.28, 24); kx.fill();
+      R(kx, sky.width * 0.2 - 2, 13, 4, 2, dark ? "#c9ccd8" : "#ffffff");
+      // skyline
+      let x = 0; const bc = dark ? "#11143a" : "#3b4a86", lit = dark ? ["#ffb43a", "#ffd27a", "#8fb6ff"] : ["#cfe0ff"];
+      while (x < sky.width) {
+        const w = 6 + Math.floor(r() * 12), hh = 8 + Math.floor(r() * 20);
+        R(kx, x, sky.height - hh, w, hh, bc);
+        for (let yy = sky.height - hh + 2; yy < sky.height - 1; yy += 3) for (let xx = x + 1; xx < x + w - 1; xx += 2) if (r() < (dark ? 0.32 : 0.12)) R(kx, xx, yy, 1, 1, pick(r, lit));
+        x += w + (r() < 0.3 ? 1 : 0);
+      }
+      // a lattice tower
+      const tx = Math.floor(sky.width * 0.58);
+      for (let y = 2; y < sky.height; y++) { const half = Math.floor((y - 2) / 5); R(kx, tx - half, y, half * 2 + 1, 1, y % 3 ? "#e8573f" : "#f4efe6"); }
+      R(kx, tx - 3, 14, 7, 2, "#f4efe6");
+      L.towerX = tx;
+    }
+
+    function drawStatic() {
+      stat.width = L.W * T; stat.height = L.H * T + 8;
+      const s = sx;
+      R(s, 0, 0, stat.width, stat.height, "#070914");
+      // building shell
+      R(s, T / 2 - 2, T / 2 - 2, stat.width - T + 4, L.H * T - T / 2 + 4, "#1c2150");
+      R(s, T / 2, T / 2, stat.width - T, L.H * T - T / 2, "#10142f");
+      // corridors (between rows): floor with a tactile guide strip
+      const rowsY = [...new Set(L.rooms.map(r => r.Y + r.h))].sort((a, b) => a - b);
+      rowsY.slice(0, -1).forEach(y => {
+        for (let x = 1; x < L.W - 1; x++) { R(s, x * T, y * T, T, 2 * T, (x % 2) ? "#171b3f" : "#191e44"); }
+        for (let x = T + 4; x < (L.W - 1) * T - 4; x += 4) { R(s, x, y * T + T - 2, 3, 3, "#d9a63a"); R(s, x + 1, y * T + T - 1, 1, 1, "#ffd27a"); }
+      });
+      L.rooms.forEach(r => drawRoom(s, r));
+      // roof LED line + sign plate
+      for (let x = T / 2; x < stat.width - T / 2; x += 3) R(s, x, T / 2 - 4, 2, 2, (x / 3) % 2 ? "#ffb43a" : "#7a5320");
+      const pw = 4 * T, r0 = L.rooms[0], pl = r0 && r0.plate;
+      L.hqX = L.narrow ? stat.width - T - pw / 2 : stat.width / 2;
+      if (!L.narrow && pl && Math.abs(L.hqX - (pl.x + pl.w / 2)) < (pl.w + pw) / 2 + 4) L.hqX = pl.x + pl.w + 8 + pw / 2;
+      R(s, L.hqX - pw / 2, 0, pw, T - 2, "#0b0e1f"); R(s, L.hqX - pw / 2, T - 3, pw, 1, "#ffb43a");
+      staticAt = now();
+    }
+    function drawRoom(s, r) {
+      const x = r.X * T, y = r.Y * T, w = r.w * T, h = r.h * T, K = r.K;
+      // floor
+      for (let ty = r.Y + 2; ty < r.Y + r.h - 1; ty++) for (let tx = r.X; tx < r.X + r.w; tx++) {
+        R(s, tx * T, ty * T, T, T, ((tx + ty) % 2) ? "#1b2047" : "#1d234c");
+        R(s, tx * T, ty * T, T, 1, "#171b3e");
+      }
+      // rug
+      const rx = (r.floor.fx0 + 1) * T + 4, ry = (r.floor.fy0 + 1) * T + 4, rw = (r.floor.fx1 - r.floor.fx0 - 1) * T - 8, rh = (r.floor.fy1 - r.floor.fy0 - 1) * T - 8;
+      if (rw > 0 && rh > 0) {
+        s.globalAlpha = 0.7; R(s, rx, ry, rw, rh, K.rug); s.globalAlpha = 1;
+        s.globalAlpha = 0.35; s.strokeStyle = K.edge; s.lineWidth = 1; s.strokeRect(rx + 2.5, ry + 2.5, rw - 5, rh - 5); s.globalAlpha = 1;
+        for (let i = rx + 6; i < rx + rw - 6; i += 8) R(s, i, ry + 1, 2, 1, K.edge);
+      }
+      // back wall face
+      R(s, x, y, w, 2 * T, "#262c63");
+      R(s, x, y, w, 4, "#343b7c");
+      R(s, x, y + 4, w, 1, "#4a52a0");
+      R(s, x, y + 2 * T - 3, w, 3, "#161a3d");
+      for (let i = x + 8; i < x + w; i += 16) R(s, i, y + 6, 1, 2 * T - 10, "#232960");
+      // windows on the top row (or shelves/posters elsewhere)
+      const wx0 = r.board ? r.board.x + r.board.w + 8 : x + 8;
+      const wx1 = (r.id === "lobby" ? r.board.x - 8 : (r.coffee ? r.coffee.tx * T - 6 : x + w - 8));
+      if (r.top) {
+        for (let wx = wx0; wx + 22 <= wx1; wx += 30) {
+          R(s, wx - 1, y + 6, 24, 21, "#0d1029");
+          s.drawImage(sky, wx, 0, 22, 2 * T, wx, y + 7, 22, 19);
+          R(s, wx + 10, y + 7, 2, 19, "#0d1029"); R(s, wx - 1, y + 26, 24, 2, "#4a52a0");
+          s.globalAlpha = 0.12; R(s, wx + 2, y + 8, 3, 8, "#ffffff"); s.globalAlpha = 1;
+        }
+      } else {
+        const rr = rng(hash(r.id) + 5);
+        for (let wx = wx0; wx + 26 <= wx1; wx += 34) {
+          if (rr() < 0.55) {                         // bookshelf
+            R(s, wx, y + 8, 26, 20, "#3a2a26"); R(s, wx + 1, y + 9, 24, 18, "#24181a");
+            for (let sh = 0; sh < 2; sh++) { let bxp = wx + 2; while (bxp < wx + 23) { const bw = 1 + Math.floor(rr() * 2), bh = 5 + Math.floor(rr() * 3); R(s, bxp, y + 9 + sh * 9 + (8 - bh), bw, bh, pick(rr, ["#ec8a62", "#8fb6ff", "#ffb43a", "#b9a3ff", "#5fd39a", "#c9ccd8"])); bxp += bw + (rr() < 0.25 ? 1 : 0); } R(s, wx + 1, y + 17 + sh * 9, 24, 1, "#3a2a26"); }
+          } else {                                   // framed poster: generic mountain + sun
+            R(s, wx + 3, y + 8, 20, 17, "#c9ccd8"); R(s, wx + 4, y + 9, 18, 15, "#2b3a7a");
+            R(s, wx + 15, y + 11, 4, 4, "#ec8a62");
+            s.fillStyle = "#e8ecff"; s.beginPath(); s.moveTo(wx + 5, y + 23); s.lineTo(wx + 12, y + 14); s.lineTo(wx + 20, y + 23); s.fill();
+            R(s, wx + 4, y + 21, 18, 3, "#1b2a5a");
+          }
+        }
+      }
+      // whiteboard / departures board
+      const b = r.board;
+      if (b && b.departures) {
+        R(s, b.x - 1, b.y - 1, b.w + 2, b.h + 2, "#4a52a0"); R(s, b.x, b.y, b.w, b.h, "#05060f");
+      } else if (b) {
+        R(s, b.x - 1, b.y - 1, b.w + 2, b.h + 2, "#8c90a8"); R(s, b.x, b.y, b.w, b.h, "#e9ecf6");
+        const rr = rng(hash(r.id) + 9);
+        for (let i = 0; i < 3; i++) R(s, b.x + 3, b.y + 3 + i * 4, 8 + Math.floor(rr() * 14), 1, pick(rr, ["#3a4fb8", "#d8574a", "#2f8f5a"]));
+        let px = b.x + b.w - 15, py = b.y + b.h - 4; s.fillStyle = "#d8574a";
+        for (let i = 0; i < 6; i++) { const ny = b.y + b.h - 5 - Math.floor(rr() * 9); R(s, px, Math.min(py, ny), 1, Math.abs(py - ny) + 1, "#d8574a"); R(s, px, ny, 2, 1, "#d8574a"); px += 2; py = ny; }
+        R(s, b.x + 2, b.y + b.h, b.w - 4, 2, "#5b6080");
+      }
+      // nameplate (text added in hi-res)
+      const reserve = L && L.narrow && r.top ? 4 * T + 8 : 0;
+      const pw = Math.min(w - 16 - reserve, 7 * T), px0 = x + (w - reserve) / 2 - pw / 2;
+      r.plate = { x: px0, y: y - 6, w: pw, h: 11 };
+      R(s, px0 - 1, y - 7, pw + 2, 13, "#4a52a0"); R(s, px0, y - 6, pw, 11, "#0b0e1f");
+      // side + bottom walls (thin caps), door gap at the bottom centre
+      R(s, x, y, 3, h, "#343b7c"); R(s, x + w - 3, y, 3, h, "#343b7c");
+      R(s, x + 3, y + 2 * T, 1, h - 2 * T - 3, "#12153a");
+      const dx0 = x + Math.floor(r.w / 2) * T - T, dx1 = dx0 + 2 * T;
+      R(s, x, y + h - 4, dx0 - x, 4, "#343b7c"); R(s, dx1, y + h - 4, x + w - dx1, 4, "#343b7c");
+      R(s, dx0 - 2, y + h - 6, 2, 6, "#4a52a0"); R(s, dx1, y + h - 6, 2, 6, "#4a52a0");
+      R(s, dx0 + 4, y + h - 3, 2 * T - 8, 3, "#2b2d55");
+      r.door = { x: dx0, y: y + h - 4, w: 2 * T };
+    }
+
+    function drawItem(c, it, t) {
+      const x = it.x, y = it.y;
+      if (it.kind === "desk") {
+        const d = it.desk, occ = C.find(k => k.desk === d && Math.abs(k.x - d.x) < 1 && Math.abs(k.y - d.y) < 1 && (k.act === "type" || k.act === "sleep" || k.act === "sit"));
+        R(c, x + 1, y + 4, 2 * T - 2, 6, "#7a5641"); R(c, x + 1, y + 4, 2 * T - 2, 1, "#9a7154");
+        R(c, x + 1, y + 10, 2 * T - 2, 5, "#553a2d"); R(c, x + 2, y + 15, 2, 1, "#2a1c16"); R(c, x + 2 * T - 4, y + 15, 2, 1, "#2a1c16");
+        // laptop lid (back), off to the right so the face stays visible
+        const on = occ && occ.act === "type";
+        R(c, x + 20, y - 1, 9, 6, "#c9ccd8"); R(c, x + 20, y + 4, 9, 1, "#8c90a8"); R(c, x + 24, y + 1, 1, 1, on ? "#ffb43a" : "#8c90a8");
+        if (on) { c.globalAlpha = 0.28 + 0.1 * Math.sin(t * 9); R(c, x + 16, y + 3, 14, 4, "#8fb6ff"); c.globalAlpha = 1; }
+        R(c, x + 6, y + 5, 4, 3, "#e9ecf6"); R(c, x + 7, y + 6, 2, 1, "#ffb43a");   // mug
+        return;
+      }
+      if (it.kind === "plant") {
+        R(c, x + 4, y + 9, 8, 6, "#8a5a3c"); R(c, x + 4, y + 9, 8, 1, "#a8714d");
+        const g1 = ["#3f9a5a", "#4fb36a", "#2f7a48"][it.v], g2 = ["#5fd39a", "#7fe08a", "#4fb36a"][it.v];
+        const sw = reduce ? 0 : Math.round(Math.sin(t * 1.3 + x) * 0.6);
+        R(c, x + 3 + sw, y + 2, 10, 7, g1); R(c, x + 5 + sw, y - 1, 6, 4, g1); R(c, x + 2 + sw, y + 4, 2, 3, g2); R(c, x + 12 + sw, y + 3, 2, 3, g2); R(c, x + 7 + sw, y, 2, 2, g2);
+        return;
+      }
+      if (it.kind === "coffee") {
+        R(c, x, y + 6, T, 9, "#3b3f6e"); R(c, x, y + 6, T, 1, "#565b98");
+        R(c, x + 3, y - 4, 10, 11, "#c9ccd8"); R(c, x + 4, y - 3, 8, 3, "#3a3f5c"); R(c, x + 5, y + 2, 6, 3, "#2a2d45");
+        R(c, x + 11, y - 2, 1, 1, Math.sin(t * 3) > 0 ? "#ff6b5b" : "#7a2a24"); R(c, x + 7, y + 3, 2, 2, "#e9ecf6");
+        return;
+      }
+      if (it.kind === "counter") {
+        R(c, x, y + 2, it.w, 10, "#3b2d4f"); R(c, x, y + 2, it.w, 2, "#ffb43a"); R(c, x, y + 4, it.w, 1, "#7a5320");
+        for (let i = x + 6; i < x + it.w - 6; i += 10) R(c, i, y + 7, 4, 3, "#2a2040");
+        R(c, x + it.w - 14, y - 3, 6, 5, "#c9ccd8"); R(c, x + it.w - 13, y - 2, 4, 2, "#8fb6ff");   // little terminal
+        R(c, x + 6, y - 1, 4, 3, "#ec8a62");                                                   // bell
+        return;
+      }
+      if (it.kind === "sofa") {
+        R(c, x + 1, y + 2, it.w - 2, 6, "#7a3d5c"); R(c, x + 1, y + 2, it.w - 2, 1, "#9a5277");
+        R(c, x + 1, y + 8, it.w - 2, 6, "#5c2c45"); R(c, x - 1, y + 4, 3, 10, "#6b3550"); R(c, x + it.w - 2, y + 4, 3, 10, "#6b3550");
+      }
+    }
+
+    function drawCreature(c, k, t) {
+      const moving = k.act === "walk";
+      const legs = moving ? (Math.floor(k.step / 4) % 2 ? 1 : 2) : 0;
+      const blink = k.act === "sleep" || k.blinkT > 0;
+      const spr = sprite(k.species, legs, blink);
+      let bob = 0;
+      if (!reduce) {
+        if (moving) bob = legs ? -1 : 0;
+        else if (k.act === "type") bob = Math.sin(t * (k.work.on ? 22 : 12) + k.phase) > 0.3 ? -1 : 0;
+        else if (k.act === "sleep") bob = Math.sin(t * 1.6 + k.phase) > 0 ? 1 : 0;
+        else bob = Math.sin(t * 2.4 + k.phase) > 0.6 ? -1 : 0;
+      }
+      const x = Math.round(k.x), y = Math.round(k.y);
+      c.globalAlpha = 0.35; c.fillStyle = "#000"; c.beginPath(); c.ellipse(x, y + 0.5, 5, 1.8, 0, 0, 6.29); c.fill(); c.globalAlpha = 1;
+      if (k === hover || k === pinned) { c.globalAlpha = 0.5 + 0.2 * Math.sin(t * 6); c.strokeStyle = "#ffb43a"; c.beginPath(); c.ellipse(x, y + 0.5, 7, 2.6, 0, 0, 6.29); c.stroke(); c.globalAlpha = 1; }
+      c.save();
+      c.translate(x, y - 15 + bob);
+      if (k.face < 0) { c.translate(8, 0); c.scale(-1, 1); } else c.translate(-8, 0);
+      c.drawImage(spr, 0, 0);
+      c.restore();
+      if (k.act === "coffee") { R(c, x + k.face * 6 - 1, y - 7 + bob, 3, 3, "#e9ecf6"); R(c, x + k.face * 6, y - 6 + bob, 1, 1, "#7a5641"); }
+    }
+
+    function frame(t) {
+      t = t / 1000;
+      const W = L.W * T, Hh = L.H * T + 8;
+      if (buf.width !== W || buf.height !== Hh) { buf.width = W; buf.height = Hh; }
+      const key = L.W + ":" + madridHour() + ":" + M.rooms.map(r => r.id + r.members.length).join();
+      if (key !== staticKey || now() - staticAt > 6e4) { drawSky(); drawStatic(); staticKey = key; }
+      bx.drawImage(stat, 0, 0);
+      const h = madridHour(), dark = skyColors(h)[2];
+      // tower light blink on windows (top row)
+      // departure board dots
+      L.rooms.forEach(r => {
+        if (r.board && r.board.departures) {
+          const b = r.board; for (let i = 0; i < b.w - 4; i += 2) if ((Math.floor(t * 8) + i) % 9 < 6) R(bx, b.x + 2 + i, b.y + b.h - 4, 1, 1, "#7a5320");
+        }
+        if (r.live) { const on = Math.sin(t * 5) > 0; R(bx, r.plate.x + 3, r.plate.y + 4, 3, 3, on ? "#5fd39a" : "#1f5a3d"); }
+      });
+      // y-sorted items + creatures
+      const list = [];
+      L.rooms.forEach(r => r.items.forEach(it => list.push({ k: it.key, it })));
+      C.forEach(k => list.push({ k: k.y + 0.1, cr: k }));
+      list.sort((a, b) => a.k - b.k);
+      list.forEach(e => e.it ? drawItem(bx, e.it, t) : drawCreature(bx, e.cr, t));
+      P.forEach(p => { bx.globalAlpha = Math.max(0, Math.min(1, p.life * 2)); R(bx, p.x, p.y, 1, 1, p.c); });
+      bx.globalAlpha = 1;
+      // empty offices: dim + "coming soon"
+      L.rooms.forEach(r => { if (!r.members.length && r.id !== "lobby") { bx.globalAlpha = 0.55; R(bx, r.X * T + 3, r.Y * T + 6, r.w * T - 6, r.h * T - 10, "#070914"); bx.globalAlpha = 1; } });
+      // night tint
+      if (dark === 3) { bx.globalAlpha = 0.18; R(bx, 0, 0, W, Hh, "#0a0b30"); bx.globalAlpha = 1; }
+      // blit
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      ctx.drawImage(buf, 0, 0, W, Hh, 0, 0, W * scale, Hh * scale);
+      hires(t);
+    }
+
+    /* hi-res overlay: plates, labels, bubbles */
+    function font(px, w) { return `${w || 400} ${Math.round(px * dpr)}px "DotGothic16", "Space Grotesk", ui-monospace, monospace`; }
+    function pill(x, y, w, h, fill, stroke) {
+      ctx.beginPath(); const r = h / 2; ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+      ctx.fillStyle = fill; ctx.fill(); if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = Math.max(1, dpr); ctx.stroke(); }
+    }
+    function hires(t) {
+      const s = scale, fs = Math.max(9, Math.min(12, 4.6 * cssScale));
+      ctx.textBaseline = "middle"; ctx.textAlign = "center";
+      // HQ sign
+      ctx.font = font(Math.min(12, 5 * cssScale)); ctx.fillStyle = "#ffb43a";
+      ctx.fillText("本部 · HQ", L.hqX * s, (T - 2) / 2 * s);
+      L.rooms.forEach(r => {
+        const p = r.plate; const cx = (p.x + p.w / 2) * s, cy = (p.y + p.h / 2 + 0.5) * s;
+        const label = (r.jp ? r.jp + "  " : "") + String(r.name || "").toUpperCase();
+        let fpx = Math.max(9, Math.min(12, 4.4 * cssScale)); ctx.font = font(fpx);
+        while (fpx > 6 && ctx.measureText(label).width > (p.w - (r.live ? 10 : 4)) * s) { fpx -= 0.5; ctx.font = font(fpx); }
+        ctx.fillStyle = r.members.length || r.id === "lobby" ? "#ffb43a" : "#7a6a52";
+        ctx.save(); ctx.beginPath(); ctx.rect(p.x * s, p.y * s, p.w * s, p.h * s); ctx.clip();
+        ctx.fillText(label, cx + (r.live ? 4 * s : 0), cy); ctx.restore();
+        if (!r.members.length && r.id !== "lobby") {
+          const mx = (r.X + r.w / 2) * T * s, my = (r.Y + r.h / 2 + 1) * T * s;
+          ctx.font = font(fs + 1); const tx = "coming soon · 準備中", tw = ctx.measureText(tx).width + 18 * dpr;
+          pill(mx - tw / 2, my - 11 * dpr, tw, 22 * dpr, "rgba(11,14,31,.85)", "rgba(255,180,58,.35)");
+          ctx.fillStyle = "#c9ccd8"; ctx.fillText(tx, mx, my);
+        }
+        if (r.board && r.board.departures) {
+          const b = r.board; ctx.font = font(Math.max(8, Math.min(11, 3.6 * cssScale))); ctx.fillStyle = "#ffb43a"; ctx.textAlign = "left";
+          ctx.save(); ctx.beginPath(); ctx.rect(b.x * s, b.y * s, b.w * s, b.h * s); ctx.clip();
+          const txt = L.nextTxt || "NEXT —"; const tw = ctx.measureText(txt).width, span = b.w * s + tw;
+          const off = reduce ? 0 : (t * 26 * dpr) % span;
+          ctx.fillText(txt, b.x * s + b.w * s - off + (reduce ? -b.w * s + 4 * dpr : 0), (b.y + 6) * s); ctx.restore(); ctx.textAlign = "center";
+        }
+      });
+      // name tags + bubbles
+      ctx.font = font(fs);
+      const placed = [];
+      C.slice().sort((a, b) => b.y - a.y).forEach(k => {
+        const x = k.x * s, th = (fs + 5) * dpr, tw = ctx.measureText(k.name).width + 10 * dpr;
+        let y = (k.y - 17) * s;
+        for (let n = 0; n < 4; n++) {
+          const hit = placed.find(q => Math.abs(q.x - x) < (q.w + tw) / 2 + 2 * dpr && Math.abs(q.y - y) < th + 1 * dpr);
+          if (!hit) break; y = hit.y - th - 2 * dpr;
+        }
+        placed.push({ x, y, w: tw });
+        pill(x - tw / 2, y - th, tw, th, k.lead ? "rgba(11,14,31,.88)" : "rgba(11,14,31,.72)", k.work.on ? "rgba(95,211,154,.7)" : k.lead ? "rgba(255,180,58,.55)" : null);
+        ctx.fillStyle = k.lead ? "#ffe2ad" : "#d9dcef"; ctx.fillText(k.name, x, y - th / 2 + 0.5 * dpr);
+        const by = y - th - 4 * dpr;
+        if (k.act === "sleep") {
+          ctx.fillStyle = "#b9c3ff"; ctx.font = font(fs + 1);
+          for (let i = 0; i < 3; i++) { const ph = ((reduce ? 0.3 : t * 0.6) + i / 3) % 1; ctx.globalAlpha = reduce ? 0.8 : 1 - ph; ctx.fillText("z", x + (6 + ph * 10) * dpr + i * 3 * dpr, by - ph * 18 * dpr); }
+          ctx.globalAlpha = 1; ctx.font = font(fs);
+        } else if (k.act === "chat" && k.partner) {
+          const bw = 26 * dpr, bh = 15 * dpr; pill(x - bw / 2, by - bh, bw, bh, "#f4efe6");
+          ctx.fillStyle = "#0b0e1f"; ctx.fillText(".".repeat(1 + Math.floor((reduce ? 2 : t * 3 + k.phase) % 3)), x, by - bh / 2 - 2 * dpr);
+        } else if (k.act === "board" && k.work.on) {
+          ctx.fillStyle = "#ffb43a"; ctx.font = font(fs + 4, 700); ctx.fillText("!", x + 7 * dpr, by - 6 * dpr + (reduce ? 0 : Math.sin(t * 14) * 2 * dpr)); ctx.font = font(fs);
+        }
+        if (k.lead && k.work.on) {
+          const pct = Math.max(4, Math.min(96, (now() - k.work.since) / WORK_MS * 100));
+          const bw = 58 * dpr, bh = 15 * dpr, bx0 = x - bw / 2, by0 = by - bh - (k.act === "chat" ? 18 : 2) * dpr - (k.act === "board" ? 12 * dpr : 0);
+          pill(bx0, by0, bw, bh, "rgba(11,14,31,.92)", "rgba(95,211,154,.8)");
+          ctx.fillStyle = "#1f5a3d"; ctx.fillRect(bx0 + 6 * dpr, by0 + bh / 2 - 2 * dpr, bw - 30 * dpr, 4 * dpr);
+          ctx.fillStyle = "#5fd39a"; ctx.fillRect(bx0 + 6 * dpr, by0 + bh / 2 - 2 * dpr, (bw - 30 * dpr) * pct / 100, 4 * dpr);
+          ctx.font = font(fs - 1); ctx.fillStyle = "#d4f5e3"; ctx.textAlign = "right"; ctx.fillText(Math.round(pct) + "%", bx0 + bw - 5 * dpr, by0 + bh / 2 + 0.5 * dpr); ctx.textAlign = "center"; ctx.font = font(fs);
+        }
+      });
+    }
+
+    /* =========================================================== sizing */
+    function size() {
+      const full = wrap.clientWidth; if (!full) return false;
+      const narrow = full < 640;
+      if (!L || L.narrow !== narrow) { L = layout(narrow); syncCreatures(); staticKey = ""; }
+      dpr = Math.min(3, window.devicePixelRatio || 1);
+      const W = L.W * T, Hh = L.H * T + 8;
+      const cw = narrow ? full : Math.min(full, Math.max(560, (innerHeight - 250) * W / Hh));
+      cssScale = cw / W;
+      const ch = Math.round(Hh * cssScale);
+      cv.style.width = cw + "px"; cv.style.height = ch + "px";
+      const bw = Math.round(cw * dpr), bh = Math.round(ch * dpr);
+      if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
+      scale = bw / W;
+      return true;
+    }
+
+    /* ============================================================ status */
+    function refreshStatus() {
+      if (!M) return;
+      const work = new Map();
+      M.agents.forEach(a => { const m = M.members.find(x => x.agent === a); const room = L && L.rooms.find(r => r.id === (m && m.office)); work.set(a.id, workInfo(a, room)); });
+      C.forEach(k => { k.workCache = work.get(k.agent.id) || { on: false }; k.work = k.workCache; });
+      if (L) L.rooms.forEach(r => { r.live = r.members.some(m => (work.get(m.agent.id) || {}).on); });
+      // legend + next departure
+      let next = null, nextA = null;
+      M.agents.forEach(a => { const t = safeNext(a); if (t && (!next || t < next)) { next = t; nextA = a; } });
+      const working = M.agents.filter(a => (work.get(a.id) || {}).on).length;
+      if (L) L.nextTxt = next ? `NEXT ${fmt(new Date(next), { hour: "2-digit", minute: "2-digit" })}  ${String(nextA.name || "").toUpperCase()}` : "NO DEPARTURES SCHEDULED";
+      setHTML($("#bldLegend"), `<span class="bld__stat"><b>${M.agents.length}</b> agent${M.agents.length === 1 ? "" : "s"}</span><span class="sep">·</span>
+        <span class="bld__stat"><b>${M.members.length}</b> creatures</span><span class="sep">·</span>
+        <span class="bld__stat"><i class="dot ${working ? "live" : "idle"}"></i><b>${working}</b> working now</span><span class="sep">·</span>
+        <span class="bld__stat">next shift ${next ? `in <b data-cd="${next}">${esc(dur(next - now()))}</b> <span class="dim">· ${esc(nextA.name)}</span>` : "<span class=\"dim\">none scheduled</span>"}</span>`);
+      setHTML($("#bldRooms"), M.rooms.map(r => {
+        const live = M.members.some(m => m.office === r.id && (work.get(m.agent.id) || {}).on);
+        return `<button type="button" class="bld__chip${r.members.length || r.id === "lobby" ? "" : " is-empty"}" data-room="${esc(r.id)}"><i class="dot ${live ? "live" : r.members.length ? "idle" : "off"}"></i><span class="bld__jp">${esc(r.jp || "")}</span> ${esc(r.name || r.id)} <small>${r.members.length || "—"}</small></button>`;
+      }).join(""));
+      if (panelRoom) openRoom(panelRoom, true);
+      if (pinned) showCard(pinned, true);
+    }
+
+    const lastHTML = new WeakMap();
+    function setHTML(el, html) { if (lastHTML.get(el) === html) return false; lastHTML.set(el, html); el.innerHTML = html; return true; }
+    /* ======================================================= interaction */
+    const card = $("#bldCard"), panel = $("#bldPanel");
+    let hover = null, pinned = null, panelRoom = null;
+    function toWorld(e) { const b = cv.getBoundingClientRect(); return { x: (e.clientX - b.left) / cssScale, y: (e.clientY - b.top) / cssScale }; }
+    function hitCreature(p) { let best = null; C.forEach(k => { if (p.x >= k.x - 8 && p.x <= k.x + 8 && p.y >= k.y - 17 && p.y <= k.y + 2 && (!best || k.y > best.y)) best = k; }); return best; }
+    function hitRoom(p) { return L.rooms.find(r => p.x >= r.X * T && p.x < (r.X + r.w) * T && p.y >= r.Y * T - 8 && p.y < (r.Y + r.h) * T) || null; }
+    function statusOf(k) {
+      const a = k.agent, l = lastOf(a);
+      if (k.work.on) return ["live", "working now"];
+      if (l && l.status === "error") return ["bad", "last run failed"];
+      if (k.act === "sleep") return ["idle", "asleep · off shift"];
+      return ["idle", l && l.status === "ok" ? "idle · last run ok" : "idle"];
+    }
+    function mini(sp) { return `<canvas class="bld__sp" width="16" height="16" data-sp="${esc(sp)}" aria-hidden="true"></canvas>`; }
+    function paintMinis(root) { root.querySelectorAll("canvas[data-sp]").forEach(c => { const x = c.getContext("2d"); x.clearRect(0, 0, 16, 16); x.drawImage(sprite(SPECIES.includes(c.dataset.sp) ? c.dataset.sp : "shiba", 0, false), 0, 0); }); }
+    function lastLine(a) {
+      const l = lastOf(a); if (!l) return `<span class="dim">no runs reported yet</span>`;
+      const t = Date.parse(l.at);
+      return `${isNaN(t) ? "" : esc(ago(t)) + " · "}${esc(l.summary || l.status || "")}${l.found != null && l.found !== "" ? ` <span class="bld__found">found ${esc(l.found)}</span>` : ""}`;
+    }
+    function showCard(k, keep) {
+      const a = k.agent, nx = safeNext(a), [dot, st] = statusOf(k);
+      const changed = setHTML(card, `<div class="bld__cardtop">${mini(k.species)}<div><b>${esc(k.name)}</b><small>${esc(k.lead ? (k.role || "agent lead") : (k.role || "crew"))}</small></div>${pinned === k ? `<button type="button" class="bld__x" data-close="card" aria-label="Close">×</button>` : ""}</div>
+        ${k.lead ? "" : `<div class="bld__crewof">crew of <b>${esc(a.name || a.id)}</b></div>`}
+        ${a.what ? `<p>${esc(a.what)}</p>` : ""}
+        <dl><dt>status</dt><dd><i class="dot ${dot}"></i>${esc(st)}</dd>
+        <dt>last run</dt><dd>${lastLine(a)}</dd>
+        <dt>next run</dt><dd>${nx ? `in <b data-cd="${nx}">${esc(dur(nx - now()))}</b> <span class="dim">· ${esc(fmt(new Date(nx), { weekday: "short", hour: "2-digit", minute: "2-digit" }))}</span>` : `<span class="dim">none scheduled</span>`}</dd></dl>`);
+      if (changed) paintMinis(card);
+      card.hidden = false;
+      placeCard(k);
+      if (!keep) card.classList.toggle("is-pinned", pinned === k);
+    }
+    function placeCard(k) {
+      if (card.hidden) return;
+      const cw = wrap.clientWidth, w = card.offsetWidth, h = card.offsetHeight;
+      let x = cv.offsetLeft + k.x * cssScale - w / 2, y = (k.y - 22) * cssScale - h - 8;
+      if (y < 4) y = k.y * cssScale + 10;
+      x = Math.max(6, Math.min(cw - w - 6, x));
+      card.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    }
+    function hideCard() { card.hidden = true; pinned = null; card.classList.remove("is-pinned"); }
+    function openRoom(id, keep) {
+      const r = M.rooms.find(x => x.id === id); if (!r) return closeRoom();
+      panelRoom = id;
+      const on = a => { const k = C.find(c => c.id === a.id); return k && k.work && k.work.on ? 1 : 0; };
+      const agents = M.agents.filter(a => M.members.some(m => m.agent === a && m.office === id)).sort((a, b) => on(b) - on(a));
+      const aids = new Set(agents.map(a => a.id));
+      const log = (Array.isArray(D().agentLog) ? D().agentLog : []).filter(e => e && (id === "lobby" || e.office === id || aids.has(e.agent)))
+        .map(e => Object.assign({ t: Date.parse(e.at) }, e)).sort((a, b) => (b.t || 0) - (a.t || 0)).slice(0, 30);
+      const byId = new Map(M.agents.map(a => [a.id, a]));
+      const changed = setHTML(panel, `<button type="button" class="bld__x" data-close="panel" aria-label="Close">×</button>
+        <div class="bld__ph"><small>${esc(r.jp || "")}</small><h3>${esc(r.name || r.id)}</h3>
+        <span class="dim">${r.members.length ? `${r.members.length} creature${r.members.length === 1 ? "" : "s"} · ${agents.length} agent${agents.length === 1 ? "" : "s"}` : "empty for now: coming soon"}</span></div>
+        ${agents.map(a => {
+          const lead = C.find(k => k.id === a.id) || { agent: a, work: { on: false }, act: "" }, [dot, st] = statusOf(lead), nx = safeNext(a);
+          const crew = M.members.filter(m => m.agent === a);
+          return `<section class="bld__agent"><div class="bld__ah"><i class="dot ${dot}"></i><b>${esc(a.name || a.id)}</b><span class="dim">${esc(st)}</span></div>
+            ${a.what ? `<p>${esc(a.what)}</p>` : ""}
+            <div class="bld__meta"><span>last: ${lastLine(a)}</span><span>next: ${nx ? `<b data-cd="${nx}">${esc(dur(nx - now()))}</b>` : "<span class=\"dim\">—</span>"}</span></div>
+            <ul class="bld__crew">${crew.map(m => `<li data-cr="${esc(m.id)}" tabindex="0">${mini(m.species)}<span><b>${esc(m.name)}</b><small>${esc(m.role || (m.lead ? "lead" : "crew"))}</small></span></li>`).join("")}</ul></section>`;
+        }).join("") || `<div class="empty">No agents work here yet. Add one with <code>office: "${esc(r.id)}"</code> in hq.json.</div>`}
+        <h4>Activity <span class="bld__jp">業務日誌</span></h4>
+        <ol class="bld__log">${log.map(e => `<li><time>${isNaN(e.t) ? "" : esc(fmt(new Date(e.t), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))}</time><span>${byId.get(e.agent) ? `<b>${esc(byId.get(e.agent).name)}</b> · ` : ""}${esc(e.text || "")}</span></li>`).join("") || `<li class="dim">Nothing logged yet.</li>`}</ol>`);
+      if (changed) paintMinis(panel);
+      panel.hidden = false;
+      requestAnimationFrame(() => panel.classList.add("on"));
+      wrap.classList.add("has-panel");
+      if (!keep) panel.scrollTop = 0;
+      document.querySelectorAll("#bldRooms [data-room]").forEach(b => b.setAttribute("aria-pressed", b.dataset.room === id ? "true" : "false"));
+    }
+    function closeRoom() {
+      panelRoom = null; panel.classList.remove("on"); wrap.classList.remove("has-panel");
+      setTimeout(() => { if (!panelRoom) panel.hidden = true; }, 220);
+      document.querySelectorAll("#bldRooms [data-room]").forEach(b => b.setAttribute("aria-pressed", "false"));
+    }
+    cv.addEventListener("pointermove", e => {
+      if (e.pointerType !== "mouse" || !L) return;
+      const p = toWorld(e), k = hitCreature(p);
+      cv.style.cursor = k || hitRoom(p) ? "pointer" : "default";
+      if (k !== hover) { hover = k; if (!pinned) { if (k) showCard(k); else card.hidden = true; } }
+      if (reduce && active) frame(performance.now());
+    });
+    cv.addEventListener("pointerleave", () => { hover = null; if (!pinned) card.hidden = true; });
+    cv.addEventListener("click", e => {
+      if (!L) return;
+      const p = toWorld(e), k = hitCreature(p);
+      if (k) { pinned = k; showCard(k); card.classList.add("is-pinned"); return; }
+      hideCard();
+      const r = hitRoom(p); if (r) openRoom(r.id); else closeRoom();
+    });
+    wrap.addEventListener("click", e => {
+      const x = e.target.closest("[data-close]"); if (x) { if (x.dataset.close === "card") hideCard(); else closeRoom(); return; }
+      const li = e.target.closest("[data-cr]"); if (li) { const k = C.find(c => c.id === li.dataset.cr); if (k) { pinned = k; showCard(k); card.classList.add("is-pinned"); } }
+    });
+    panel.addEventListener("keydown", e => { if (e.key === "Enter") { const li = e.target.closest("[data-cr]"); if (li) li.click(); } });
+    $("#bldRooms").addEventListener("click", e => { const b = e.target.closest("[data-room]"); if (b) { hideCard(); panelRoom === b.dataset.room ? closeRoom() : openRoom(b.dataset.room); } });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && active) { hideCard(); closeRoom(); } });
+
+    /* ============================================================== loop */
+    let active = false, raf = 0, lastT = 0, statusT = 0, slow = 0;
+    function loop(ts) {
+      raf = 0;
+      if (!active || document.hidden || !wrap.clientWidth) return;
+      if (!lastT) lastT = ts;
+      const dt = Math.min(0.05, (ts - lastT) / 1000); lastT = ts;
+      if (ts - statusT > 1000) { statusT = ts; refreshStatus(); }
+      update(dt, ts / 1000);
+      frame(ts);
+      if (pinned || hover) placeCard(pinned || hover);
+      raf = requestAnimationFrame(loop);
+    }
+    function start() {
+      if (!active || document.hidden || !M) return;
+      if (!size()) return;
+      refreshStatus();
+      if (reduce) {                                  // still life: redraw once, then every few seconds
+        C.forEach(k => { k.x = k.desk.x; k.y = k.desk.y; k.act = k.room.id === "lobby" ? "sit" : (isNight() && !k.work.on ? "sleep" : "type"); k.face = 1; });
+        frame(performance.now());
+        clearInterval(slow); slow = setInterval(() => { if (active && !document.hidden) { refreshStatus(); frame(performance.now()); } }, 5000);
+        return;
+      }
+      if (!raf) { lastT = 0; raf = requestAnimationFrame(loop); }
+    }
+    function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; clearInterval(slow); }
+    document.addEventListener("visibilitychange", () => document.hidden ? stop() : start());
+    if ("ResizeObserver" in window) new ResizeObserver(() => { if (active && size()) { if (reduce) frame(performance.now()); } }).observe(wrap);
+
+    return {
+      setActive(on) { active = on; if (on) start(); else { stop(); hideCard(); } },
+      refresh() {
+        if (!D() || !Object.keys(D()).length) return;
+        const prevShape = M ? M.rooms.map(r => r.id + ":" + r.members.map(m => m.id).join("|")).join() : "";
+        M = model();
+        const shape = M.rooms.map(r => r.id + ":" + r.members.map(m => m.id).join("|")).join();
+        if (shape !== prevShape || !L) { const narrow = L ? L.narrow : wrap.clientWidth < 640; L = layout(narrow); syncCreatures(); staticKey = ""; }
+        else C.forEach(k => { const m = M.members.find(x => x.id === k.id); if (m) Object.assign(k, { name: m.name, role: m.role, agent: m.agent, species: m.species }); });
+        if (active) start();
+      },
+    };
+  };
+})();

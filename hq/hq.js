@@ -51,7 +51,7 @@
 
   /* --------------------------------------------------------------- crypto */
   const enc = new TextEncoder(), dec = new TextDecoder();
-  const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+  const b64 = buf => { const u = new Uint8Array(buf); let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
   const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   const utf8b64 = str => { const b = enc.encode(str); let s = ""; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
   const b64utf8 = s => dec.decode(unb64(s.replace(/\s/g, "")));
@@ -88,7 +88,7 @@
     const j = await r.json();
     return { sha: j.sha, data: JSON.parse(b64utf8(j.content)) };
   }
-  const LISTS = ["deadlines", "todos", "pipeline", "saved", "focus", "classes"];
+  const LISTS = ["deadlines", "todos", "pipeline", "saved", "focus", "classes", "agentLog"];
   function merge(local, remote) {
     if (!local) return remote;
     const out = Object.assign({}, remote);
@@ -262,6 +262,7 @@
     if (!S.data) return;
     renderHello(); renderKPIs(); renderDepartures(); renderNeeds(); renderTodayClasses(); renderAgenda7(); renderTodos();
     renderPipeline(); renderStudy(); renderSchool(); renderCalendar(); renderAgents(); renderSaved(); renderKaze();
+    if (HQB) HQB.refresh();
     syncPill(S.dirty ? "pending" : S.saving ? "saving" : "ok");
   }
   function renderHello() {
@@ -709,8 +710,11 @@
     $$("#assignList [data-ev]").forEach(el => { el.addEventListener("click", () => editDeadline(el.dataset.ev)); el.addEventListener("keydown", e => { if (e.key === "Enter") editDeadline(el.dataset.ev); }); });
   }
 
+  /* ====================================================== building (本部) */
+  const HQB = window.HQBuilding ? window.HQBuilding({ $, esc, now, dur, ago, fmt, nextRun, zoned, ymd, reduce, D, S }) : null;
+
   /* ============================================================ routing */
-  const ROUTES = { today: ["Today", "発車案内 · TODAY"], calendar: ["Calendar", "時刻表 · CALENDAR"], school: ["School", "学業 · SCHOOL"], internships: ["Internships", "就活 · INTERNSHIPS"], agents: ["Agents", "運行管理 · AGENTS"] };
+  const ROUTES = { today: ["Today", "発車案内 · TODAY"], calendar: ["Calendar", "時刻表 · CALENDAR"], school: ["School", "学業 · SCHOOL"], internships: ["Internships", "就活 · INTERNSHIPS"], agents: ["Agents", "運行管理 · AGENTS"], building: ["Building", "本部 · BUILDING"] };
   function route() {
     const r = (location.hash.match(/^#\/(\w+)/) || [])[1];
     const v = ROUTES[r] ? r : "today";
@@ -719,6 +723,7 @@
     $("#vTitle").textContent = ROUTES[v][0]; $("#vKicker").textContent = ROUTES[v][1];
     document.title = `${ROUTES[v][0]} · 駅長室`;
     if (S.data) { if (v === "calendar") renderCalendar(); if (v === "school") renderSchool(); }
+    if (HQB) HQB.setActive(v === "building");
     window.scrollTo({ top: 0 });
   }
 
@@ -830,7 +835,7 @@
       ["Go to Calendar", "jump", () => { palClose(); location.hash = "#/calendar"; }],
       ["Go to School", "jump", () => { palClose(); location.hash = "#/school"; }],
       ["Go to Internships", "jump", () => { palClose(); location.hash = "#/internships"; }],
-      ["Go to Agents", "jump", () => { palClose(); location.hash = "#/agents"; }],
+      ["Go to Agents", "jump", () => { palClose(); location.hash = "#/agents"; }], ["Go to Building", "jump", () => { palClose(); location.hash = "#/building"; }],
       ["Add an assignment", "command", () => { palClose(); editDeadline(null, { kind: "assignment" }); }],
       ["Sync now", "command", () => { palClose(); poll(); loadGitHub(); }],
       ["Lock the office", "command", lock],
@@ -889,7 +894,7 @@
       if (e.key === "/") { e.preventDefault(); location.hash = "#/internships"; setTimeout(() => $("#pq").focus(), 30); }
       if (e.key === "L" && e.shiftKey) lock();
       if (e.key.toLowerCase() === "t") { e.preventDefault(); location.hash = "#/today"; setTimeout(() => $("#tin").focus(), 30); }
-      const R = ["today", "calendar", "school", "internships", "agents"][+e.key - 1]; if (R) location.hash = "#/" + R;
+      const R = ["today", "calendar", "school", "internships", "agents", "building"][+e.key - 1]; if (R) location.hash = "#/" + R;
     });
     addEventListener("beforeunload", e => { if (S.dirty) { e.preventDefault(); e.returnValue = ""; } });
     document.addEventListener("visibilitychange", () => { if (!document.hidden && S.token) { poll(); loadGitHub(); } });

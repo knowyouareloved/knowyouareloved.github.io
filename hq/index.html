@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="/assets/site.css">
 <link rel="stylesheet" href="/hq/hq.css">
 <script src="/assets/line.js" defer></script>
+<script src="/hq/building.js" defer></script>
 <script src="/hq/hq.js" defer></script>
 </head>
 <body class="hq" data-station="hq">
@@ -86,6 +87,7 @@
       <a href="#/school" data-route="school"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9L12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v4.5c0 1.6 2.5 3 5.5 3s5.5-1.4 5.5-3V11"/></svg><span>School</span></a>
       <a href="#/internships" data-route="internships"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5V5.5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5.5v2M3.5 12.5h17"/></svg><span>Internships</span></a>
       <a href="#/agents" data-route="agents"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg><span>Agents</span></a>
+      <a href="#/building" data-route="building"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V6.5L12 3l7 3.5V21"/><path d="M3 21h18M9 9h1.5M13.5 9H15M9 12.5h1.5M13.5 12.5H15M10.5 21v-4h3v4"/></svg><span>Building</span></a>
     </div>
     <div class="side__foot">
       <span class="pill" id="sync" title="Sync with your private repo"><i class="dot idle"></i><span>connecting…</span></span>
@@ -236,6 +238,20 @@
       </div>
     </section>
 
+    <!-- ===================== BUILDING -->
+    <section class="view" data-view="building" aria-label="Building" hidden>
+      <div class="bld">
+        <div class="bld__legend" id="bldLegend" aria-live="polite"></div>
+        <div class="bld__map" id="bldMap">
+          <canvas id="bldCv" role="img" aria-label="Pixel map of the headquarters: each agent and its crew is a small animal in its office. Use the office buttons below for details."></canvas>
+          <div class="bld__card" id="bldCard" role="dialog" aria-label="Creature" hidden></div>
+          <aside class="bld__panel" id="bldPanel" aria-label="Office" hidden></aside>
+        </div>
+        <div class="bld__rooms" id="bldRooms" aria-label="Offices"></div>
+        <p class="bld__hint dim">Hover or tap an animal to see what it does. Tap an office for its crew and activity log.</p>
+      </div>
+    </section>
+
     <footer class="foot"><span id="footSync">—</span><span>auto-locks after 20 min idle · <kbd>⇧L</kbd> to lock</span></footer>
   </main>
 
@@ -245,6 +261,7 @@
     <a href="#/school" data-route="school"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9L12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v4.5c0 1.6 2.5 3 5.5 3s5.5-1.4 5.5-3V11"/></svg><span>School</span></a>
     <a href="#/internships" data-route="internships"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5V5.5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5.5v2M3.5 12.5h17"/></svg><span>Jobs</span></a>
     <a href="#/agents" data-route="agents"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg><span>Agents</span></a>
+    <a href="#/building" data-route="building"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V6.5L12 3l7 3.5V21"/><path d="M3 21h18M9 9h1.5M13.5 9H15M9 12.5h1.5M13.5 12.5H15M10.5 21v-4h3v4"/></svg><span>HQ</span></a>
   </nav>
 </div>
 

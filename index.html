@@ -94,7 +94,7 @@
   }
   .overlay {
     position: absolute; z-index: 4; left: 0; top: 0; bottom: 0; width: min(720px, 72%);
-    padding: clamp(22px, min(5vw, 6vh), 64px); display: flex; flex-direction: column; justify-content: safe flex-end; overflow-y: auto; scrollbar-width: none;
+    padding: clamp(22px, min(5vw, 6vh), 64px); display: flex; flex-direction: column; justify-content: safe flex-end; overflow: hidden;
     background: linear-gradient(90deg, rgba(6,8,20,.9) 0%, rgba(6,8,20,.78) 42%, rgba(6,8,20,.3) 76%, transparent 100%);
   }
   .overlay .kana-name { font: 700 clamp(14px, 1.5vw, 17px)/1 var(--jp); letter-spacing: .3em; color: var(--led); margin-bottom: 10px; }

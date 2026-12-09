@@ -332,7 +332,7 @@
   }
   function renderDepartures() {
     const rows = upcoming().slice(0, 8);
-    const tb = $("#depBody");
+    const tb = $("#depBody"); if (!tb) return;
     tb.innerHTML = rows.length ? rows.map(d => `<tr class="row" data-dep="${esc(d.id)}" tabindex="0" title="${esc(d.note || "")}">
       <td>${flaps(whenLabel(d), "", PHONE() ? 8 : 12)}</td><td>${flaps(d.title, "dest", PHONE() ? 9 : innerWidth < 1280 ? 11 : innerWidth < 1640 ? 14 : 20)}</td><td><span class="kind ${esc(d.kind)}">${esc(d.kind)}</span></td>
       <td class="mono" style="color:#f2d48c;white-space:nowrap" data-cd="${d.t}">${dur(d.t - now(), true)}</td><td>${status(d.t)}</td></tr>`).join("")
@@ -563,6 +563,7 @@
       <div class="tm">${esc(c.start)}<small>${esc(c.end)}</small></div><i></i><div><b>${esc(c.course)}</b><small>${esc(c.room || "")}</small></div></div>`).join("");
   }
   function renderAgenda7() {
+    if (!$("#agenda7")) return;
     const k0 = todayK(), E = events().filter(e => !e.done);
     $("#agenda7").innerHTML = [...Array(7)].map((_, i) => {
       const k = addDays(k0, i), ev = E.filter(e => e.day === k).sort((a, b) => a.t - b.t), cl = classesOn(k).length;
@@ -862,7 +863,7 @@
     $("#openPal").addEventListener("click", palOpen);
     $("#scrim").addEventListener("click", () => { closeDrawer(); palClose(); });
     $("#drClose").addEventListener("click", closeDrawer);
-    $("#addDep").addEventListener("click", () => editDeadline(null));
+    $("#addDep")?.addEventListener("click", () => editDeadline(null));
     $("#addExam").addEventListener("click", () => editDeadline(null, { kind: "exam" }));
     $("#addFirm").addEventListener("click", () => editFirm(null));
     $("#addAssign").addEventListener("click", () => editDeadline(null, { kind: "assignment" }));
@@ -871,8 +872,8 @@
     $("#calToday").addEventListener("click", () => { CAL.sel = todayK(); CAL.cursor = todayK().slice(0, 8) + "01"; renderCalendar(); });
     $$(".seg [data-cv]").forEach(b => b.addEventListener("click", () => { CAL.view = b.dataset.cv; renderCalendar(); }));
     addEventListener("hashchange", route); route();
-    $("#depBody").addEventListener("click", e => { const r = e.target.closest("[data-dep]"); if (r) editDeadline(r.dataset.dep); });
-    $("#depBody").addEventListener("keydown", e => { const r = e.target.closest("[data-dep]"); if (r && e.key === "Enter") editDeadline(r.dataset.dep); });
+    $("#depBody")?.addEventListener("click", e => { const r = e.target.closest("[data-dep]"); if (r) editDeadline(r.dataset.dep); });
+    $("#depBody")?.addEventListener("keydown", e => { const r = e.target.closest("[data-dep]"); if (r && e.key === "Enter") editDeadline(r.dataset.dep); });
     $("#tform").addEventListener("submit", e => { e.preventDefault(); const v = $("#tin").value; if (v.trim()) { addTodo(v); $("#tin").value = ""; } });
     $("#pq").addEventListener("input", e => { pQuery = e.target.value; renderPipeline(); });
     $("#pcity").addEventListener("change", e => { pCity = e.target.value; renderPipeline(); });

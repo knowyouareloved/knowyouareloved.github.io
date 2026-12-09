@@ -597,3 +597,125 @@ kbd { font: 600 11px/1 var(--ui); padding: 3px 6px; border-radius: 5px; border: 
   .bld .bld__rooms { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .bld .bld__chip { font-size: 12.5px; padding: 8px 10px; justify-content: flex-start; min-width: 0; }
 }
+
+/* =====================================================================
+   calm layer: minimal spec (Dec 2026). Flat ground, no boxes, hairlines,
+   one accent (--line), sentence case, Japanese only on the brand + map.
+   ===================================================================== */
+:root { --hair: rgba(255, 255, 255, .07); }
+body.hq::before { background: none; }
+.topbar { background: var(--hq-bg); }
+#vKicker, .topbar__title small { display: none; }
+.topbar__title h1 { margin: 0; font-weight: 600; letter-spacing: -.03em; }
+.clk { background: none; box-shadow: none; padding: 0 6px; min-width: 0; font-family: var(--ui); }
+.clk small { font: 500 11px/1 var(--ui); color: var(--hq-dim); letter-spacing: .04em; text-transform: none; }
+.clk b { font: 500 15px/1.3 var(--ui); color: var(--text-2); text-shadow: none; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.iconbtn.k-hint { background: none; border-color: var(--hair); color: var(--text-2); }
+
+/* panels become quiet groups */
+.grid { column-gap: 48px; row-gap: 56px; }
+.panel { background: transparent; border: 0; border-radius: 0; padding: 0; box-shadow: none; backdrop-filter: none; }
+.panel::before { display: none; }
+.ph { margin-bottom: 12px; }
+.ph h3 { font: 600 13px/1 var(--ui); color: var(--hq-dim); letter-spacing: .01em; }
+.ph .jp { display: none; }
+.link-sm { color: var(--hq-dim); }
+.link-sm:hover { color: var(--line); }
+
+/* Today = title page */
+.hello { margin: 24px 0 40px; }
+.hello h2 { font-weight: 600; font-size: clamp(30px, 3.4vw, 44px); letter-spacing: -.035em; }
+.hello h2 em { background: none; color: var(--line); -webkit-background-clip: initial; background-clip: initial; }
+.hello p { font-size: 17px; line-height: 1.55; color: var(--text-2); max-width: 62ch; }
+.motto { display: none; }
+.qstats { grid-column: span 12; margin: -16px 0 0; display: flex; flex-wrap: wrap; gap: 6px 28px; font-size: 14px; color: var(--hq-dim); }
+.qstats a { color: inherit; text-decoration: none; }
+.qstats a:hover { color: var(--text); }
+.qstats b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.needs { gap: 0; }
+.need { grid-template-columns: 1fr auto; padding: 14px 0; border: 0; border-bottom: 1px solid var(--hair); border-radius: 0; background: none; }
+.need:first-child { border-top: 1px solid var(--hair); }
+.need:hover { transform: none; border-color: var(--hair); }
+.need:hover b { color: var(--line); }
+.need__ic { display: none; }
+.need b { font-weight: 500; font-size: 15px; }
+.foot { margin-top: 72px; border-top: 1px solid var(--hair); padding-top: 16px; }
+
+/* buttons + inputs: quieter */
+.btn-hq:not(.btn-hq--full):not(.btn-hq--ghost) { background: var(--text); color: var(--hq-bg); }
+.addline input { background: transparent; border-color: var(--hair); }
+
+/* to-dos: hairline rows, dot + word tags, plain dates */
+.tabs button { border: 0; padding: 6px 8px; border-radius: 8px; color: var(--hq-dim); }
+.tabs button[aria-pressed="true"] { background: rgba(255,255,255,.08); color: var(--text); }
+.todos { gap: 0; }
+.todo { border-radius: 0; border-bottom: 1px solid var(--hair); padding: 12px 4px; }
+.todo:hover { background: rgba(255,255,255,.02); }
+.todo input[type=checkbox] { border-width: 1.5px; border-radius: 50%; border-color: #4b5170; }
+.todo input[type=checkbox]:checked { background: var(--line); }
+.todo .txt { font-size: 15px; }
+.todo .due { background: none; padding: 0; color: var(--hq-dim); font-variant-numeric: tabular-nums; }
+.todo .due.over { background: none; color: #ff9d8f; }
+.todo .due.today { background: none; color: var(--line); }
+.tag, .tag.internships, .tag.school, .tag.kaze, .tag.life { background: none; padding: 0; font-weight: 500; font-size: 12px; letter-spacing: 0; color: var(--hq-dim); margin-right: 10px; }
+.tag::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; background: currentColor; }
+.tag.internships::before { background: #7be3ad; } .tag.school::before { background: #ff9d8f; } .tag.kaze::before { background: #c4a4e4; } .tag.life::before { background: #8fb6ff; }
+
+/* today's classes: no LED font */
+.tclass { padding: 12px 0; }
+.tclass + .tclass { border-top-color: var(--hair); }
+.tclass .tm { font: 500 15px/1.2 var(--ui); color: var(--text); font-variant-numeric: tabular-nums; }
+.tclass.now .tm { color: var(--line); }
+
+/* sidebar: dimmer chrome, content leads */
+.side { border-right-color: var(--hair); }
+.side__nav a, .side__lock { color: var(--hq-dim); }
+.side__nav a[aria-current="page"] { background: rgba(255,255,255,.05); }
+.side__nav a[aria-current="page"]::before { display: none; }
+.pill { background: none; border-color: transparent; padding-left: 0; color: var(--hq-dim); }
+
+/* Today is the title page: the greeting is the title */
+body[data-view="today"] .topbar__title { visibility: hidden; }
+.tag { border: 0 !important; box-shadow: none !important; }
+
+/* ---- other views: same quiet rules ---------------------------------- */
+/* numbers in the UI font, one accent; LED type stays only on the lock
+   screen, the brand and the building map */
+.hq .mono, .agent .nextrun, .exam .cd, .course .cd, .agrow .tm, .arow .when, .arow .cdn, .ring .t b, .flaps, .st {
+  font-family: var(--ui); font-weight: 500; letter-spacing: 0; text-shadow: none; font-variant-numeric: tabular-nums; }
+.agent .nextrun { font-size: 20px; color: var(--text); }
+.arow .cdn, .ring .t b { color: var(--text); }
+.exam .cd, .course .cd { font-size: 17px; }
+.bar { background: rgba(255,255,255,.06); height: 3px; }
+.bar i { background: var(--line); }
+.week i, .days i.done { background: var(--line); }
+.days i.today { box-shadow: 0 0 0 1.5px var(--line); }
+.saved__big { color: var(--text); background: none; -webkit-background-clip: initial; background-clip: initial; font-weight: 600; }
+.funnel .f-offer b { color: var(--text); background: none; -webkit-background-clip: initial; background-clip: initial; }
+.mcell.today .n b { background: var(--line); }
+.wk .hd.today b, .agday.today h4 b, .tt .hd.today { color: var(--line); }
+.tclass.now .tm::after { background: none; color: var(--line); padding: 0; content: "now"; }
+
+/* boxes -> hairlines */
+.agent { background: none; border: 0; border-top: 1px solid var(--hair); border-radius: 0; padding: 16px 0; }
+.agents { column-gap: 32px; row-gap: 0; }
+.funnel { gap: 0; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); }
+.funnel button { background: none; border: 0; border-radius: 0; padding: 14px 12px 14px 0; }
+.funnel button[aria-pressed="true"] { background: none; }
+.funnel button[aria-pressed="true"] b { color: var(--line); }
+.funnel small { font-weight: 500; letter-spacing: 0; }
+.col { background: none; border: 0; border-radius: 0; padding: 0 4px; }
+.col.drop { background: rgba(236,138,98,.05); }
+.col h3 { margin: 0 0 4px; padding: 10px 0; background: var(--hq-bg); border-radius: 0; border-bottom: 1px solid var(--hair); letter-spacing: .02em; text-transform: none; font-weight: 600; color: var(--hq-dim); top: 0; }
+.card-p { background: none; border: 0; border-bottom: 1px solid var(--hair); border-radius: 0; margin: 0; padding: 12px 0; }
+.card-p:hover { transform: none; }
+.card-p:hover b { color: var(--line); }
+.card-p.hot { box-shadow: none; border-color: var(--hair); }
+.card-p.hot b::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #7be3ad; margin-right: 8px; vertical-align: 2px; }
+.chip { background: none; padding: 0; color: var(--hq-dim); }
+.exam { background: none; border: 0; border-bottom: 1px solid var(--hair); border-radius: 0; padding: 12px 0; }
+.filters { gap: 2px 4px; }
+.filters button { border: 0; padding: 6px 8px; font-weight: 500; }
+.filters .sep { background: var(--hair); }
+.seg { background: none; border-color: var(--hair); }
+.seg button[aria-pressed="true"] { background: rgba(255,255,255,.08); color: var(--text); }

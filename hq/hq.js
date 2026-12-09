@@ -279,7 +279,7 @@
   }
   function renderKPIs() {
     const h = savedMin() / 60;
-    $("#kSaved").innerHTML = `${Math.round(h).toLocaleString("en")}<small>h</small>`;
+    $("#kSaved").textContent = `${Math.round(h).toLocaleString("en")} h`;
     const P = D().pipeline || [];
     const iv = P.filter(p => p.stage === "interview").length, pr = P.filter(p => p.stage === "progress").length;
     $("#kLive").textContent = iv + pr;
@@ -289,7 +289,7 @@
     $("#kWeek").textContent = wk.length;
     $("#kWeekSub").textContent = wk.length ? `${nAss} assignment${nAss === 1 ? "" : "s"} · ${nEx} exam${nEx === 1 ? "" : "s"} · ${wk.length - nAss - nEx} other` : "a quiet week";
     const kd = S.kaze ? S.kaze.max : 0;
-    $("#kKaze").innerHTML = `day ${kd}<small>/60</small>`;
+    $("#kKaze").textContent = `day ${kd}/60`;
     $("#kKazeSub").textContent = S.prs ? (S.prs.length ? `${S.prs.length} PR${S.prs.length > 1 ? "s" : ""} waiting for you` : "nothing waiting for review") : "loading…";
     $("#kKazeBar").style.width = (kd / 60 * 100) + "%";
   }
@@ -349,7 +349,7 @@
     (D().pipeline || []).filter(p => (p.stage === "progress" || p.stage === "interview") && /draft|send|book|follow up|write|submit/i.test(p.next || "")).slice(0, 4)
       .forEach(p => out.push({ ic: "就", t: p.firm, s: p.next, act: () => editFirm(p.id) }));
     const box = $("#needs");
-    box.innerHTML = out.length ? out.slice(0, 7).map((n, i) => n.href
+    box.innerHTML = out.length ? out.slice(0, 5).map((n, i) => n.href
       ? `<a class="need" href="${esc(n.href)}" target="_blank" rel="noopener noreferrer"><span class="need__ic">${n.ic}</span><span><b>${esc(n.t)}</b><small>${esc(n.s)}</small></span><span class="go">↗</span></a>`
       : `<button class="need" type="button" data-need="${i}"><span class="need__ic">${n.ic}</span><span style="text-align:left"><b>${esc(n.t)}</b><small>${esc(n.s)}</small></span><span class="go">›</span></button>`).join("")
       : `<div class="empty">All clear. Nothing needs you right now.</div>`;
@@ -720,6 +720,7 @@
     const r = (location.hash.match(/^#\/(\w+)/) || [])[1];
     const v = ROUTES[r] ? r : "today";
     $$(".view").forEach(s => { s.hidden = s.dataset.view !== v; });
+    document.body.dataset.view = v;
     $$("[data-route]").forEach(a => { if (a.dataset.route === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     $("#vTitle").textContent = ROUTES[v][0]; $("#vKicker").textContent = ROUTES[v][1];
     document.title = `${ROUTES[v][0]} · 駅長室`;

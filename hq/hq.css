@@ -531,6 +531,15 @@ kbd { font: 600 11px/1 var(--ui); padding: 3px 6px; border-radius: 5px; border: 
 .bld__map { position: relative; border-radius: 18px; overflow: hidden; background: #070914; border: 1px solid var(--hq-line-2);
   box-shadow: 0 30px 80px rgba(0,0,0,.45), 0 0 0 1px rgba(255,180,58,.05); }
 .bld__map > canvas { display: block; margin: 0 auto; image-rendering: pixelated; image-rendering: crisp-edges; touch-action: manipulation; }
+.bld__map > canvas:focus-visible { outline: 2px solid rgba(255,180,58,.6); outline-offset: -2px; }
+.bld__map.can-pan > canvas { cursor: grab; }
+.bld__map.is-dragging > canvas { cursor: grabbing; }
+.bld__map::before, .bld__map::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2; border-radius: inherit; transition: opacity .2s; }
+.bld__map::before { background: linear-gradient(90deg, rgba(7,9,20,calc(var(--fl, 0) * .85)), rgba(7,9,20,0) 36px), linear-gradient(270deg, rgba(7,9,20,calc(var(--fr, 0) * .85)), rgba(7,9,20,0) 36px); }
+.bld__map::after { background: linear-gradient(180deg, rgba(7,9,20,calc(var(--ft, 0) * .85)), rgba(7,9,20,0) 30px), linear-gradient(0deg, rgba(7,9,20,calc(var(--fb, 0) * .85)), rgba(7,9,20,0) 30px); }
+.bld__drag { position: absolute; left: 50%; bottom: 12px; z-index: 3; transform: translate(-50%, 6px); opacity: 0; pointer-events: none;
+  padding: 6px 12px; border-radius: 999px; background: rgba(11,14,31,.82); border: 1px solid rgba(255,180,58,.3); color: #e9dcc0; font-size: 12px; letter-spacing: .02em; transition: opacity .3s, transform .3s; }
+.bld__drag.on { opacity: 1; transform: translate(-50%, 0); }
 .bld__card { position: absolute; left: 0; top: 0; z-index: 3; width: 272px; max-width: calc(100% - 12px); box-sizing: border-box; padding: 12px 14px 12px;
   border-radius: 14px; background: rgba(13,16,38,.96); border: 1px solid rgba(255,180,58,.35); box-shadow: 0 18px 50px rgba(0,0,0,.55);
   color: var(--text); font-size: 13px; line-height: 1.45; pointer-events: none; will-change: transform; }
@@ -725,3 +734,31 @@ body[data-view="today"] .topbar__title { visibility: hidden; }
 /* fix: nowrap countdowns/figures were squeezed by flex and spilled past the screen edge on phones */
 .exam > span:first-child, .sv .l span:first-child { min-width: 0; }
 .exam .cd, .sv .l span:last-child { flex: none; }
+
+/* ---- needs you: collapsible, tick to finish (Dec 2026) ---- */
+.needs__h { margin: 0; }
+.needs__toggle { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font: 600 13px/1 var(--ui); color: var(--hq-dim); padding: 4px 0; border-radius: 6px; }
+.needs__toggle:hover { color: var(--text); }
+.needs__toggle:focus-visible { outline: 2px solid var(--line); outline-offset: 3px; }
+.needs__toggle .needs__n { color: var(--text); font-weight: 600; }
+.needs__toggle .chev { display: inline-block; margin-left: 2px; transition: transform .2s; font-size: 15px; line-height: 1; }
+.needs__toggle[aria-expanded="true"] .chev { transform: rotate(90deg); }
+.needs__toggle.is-calm, .needs__toggle:disabled { cursor: default; font-weight: 500; color: var(--hq-dim); }
+.needs[hidden] { display: none; }
+.need { grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; }
+.need--more { grid-template-columns: 1fr; padding-left: 32px; }
+.need__open { all: unset; cursor: pointer; display: block; min-width: 0; }
+.need__open:focus-visible { outline: 2px solid var(--line); outline-offset: 2px; border-radius: 4px; }
+.need__open b { display: block; overflow: hidden; text-overflow: ellipsis; }
+.need__open:hover b { color: var(--line); }
+.need:hover b { color: inherit; }
+.need__tick { appearance: none; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #4b5170; background: transparent; cursor: pointer; padding: 0; flex: none; transition: background .15s, border-color .15s; }
+.need__tick:hover { border-color: var(--line); }
+.need__tick.on { background: var(--line); border-color: var(--line); }
+.need__tick:focus-visible { outline: 2px solid var(--line); outline-offset: 2px; }
+.need__tick--none { border-color: transparent; cursor: default; }
+.need__tick--none::after { content: ""; display: block; width: 5px; height: 5px; margin: 5px auto 0; border-radius: 50%; background: #4b5170; }
+
+/* ---- school: term switch ---- */
+.termbar { grid-column: span 12; display: flex; align-items: center; gap: 14px; margin-bottom: -24px; }
+.termbar .dim { font-size: 13px; }

@@ -245,7 +245,10 @@
 
   /* -------------------------------------------------------------- derived */
   const D = () => S.data || {};
-  const upcoming = () => (D().deadlines || []).filter(d => !d.done).map(d => Object.assign({ t: Date.parse(d.at) }, d)).filter(d => d.t > now() - 12 * 36e5).sort((a, b) => a.t - b.t);
+  // review / mock / practice quizzes and class participation never "need" Hiro
+  const UNGRADED = /\b(mock|review quiz|practice|sample|simulacro|participation|attendance)\b/i;
+  const counts = d => d.kind !== "ungraded" && d.kind !== "info" && !((!d.kind || d.kind === "assignment") && UNGRADED.test(d.title || ""));
+  const upcoming = () => (D().deadlines || []).filter(d => !d.done && counts(d)).map(d => Object.assign({ t: Date.parse(d.at) }, d)).filter(d => d.t > now() - 12 * 36e5).sort((a, b) => a.t - b.t);
   function nextRun(a) {
     if (a.kind === "once") { const t = Date.parse(a.at); return t > now() ? t : null; }
     const c = a.cron; const base = new Date();
@@ -291,7 +294,7 @@
     const iv = P.filter(p => p.stage === "interview").length, pr = P.filter(p => p.stage === "progress").length;
     $("#kLive").textContent = iv + pr;
     $("#kLiveSub").textContent = `${iv} at interview · ${pr} in progress · ${P.length} contacted`;
-    const wk = events().filter(e => !e.done && e.t > now() && e.t - now() < 7 * 864e5);
+    const wk = events().filter(e => !e.done && counts(e) && e.t > now() && e.t - now() < 7 * 864e5);
     const nAss = wk.filter(e => e.kind === "assignment").length, nEx = wk.filter(e => e.kind === "exam").length;
     $("#kWeek").textContent = wk.length;
     $("#kWeekSub").textContent = wk.length ? `${nAss} assignment${nAss === 1 ? "" : "s"} · ${nEx} exam${nEx === 1 ? "" : "s"} · ${wk.length - nAss - nEx} other` : "a quiet week";
@@ -347,20 +350,39 @@
     animateFlaps(tb);
   }
 
-  /* needs you */
+  /* needs you: only necessities, collapsible */
+  const NKEY = "hq.needs.open";
+  function needsItems() {
+    const out = [], today = ymd(new Date()), n = now(), D7 = 7 * 864e5, D14 = 14 * 864e5;
+    (D().deadlines || []).filter(d => !d.done && counts(d)).map(d => Object.assign({ t: Date.parse(d.at) }, d)).filter(d => !isNaN(d.t)).forEach(d => {
+      const exam = d.kind === "exam", left = d.t - n;
+      const show = exam ? (left > -3 * 36e5 && left < D14) : (left < D7 && left > -D7);
+      if (!show) return;
+      const when = left < 0 ? `overdue · was due ${fmt(new Date(d.t), { weekday: "short", day: "numeric", month: "short" })}` : `${d.kind} · in ${dur(left)}`;
+      out.push({ t: d.t, title: d.title, sub: [when, d.course].filter(Boolean).join(" · "), act: () => editDeadline(d.id), tick: () => { const x = (D().deadlines || []).find(z => z.id === d.id); if (!x) return; Object.assign(x, { done: true, doneAt: iso(), doneBy: "hiro", updated: iso() }); toast("Ticked off. お疲れさま。"); save(); } });
+    });
+    (D().todos || []).filter(t => !t.done && t.due && t.due <= today).forEach(t => out.push({ t: Date.parse(t.due + "T09:00:00"), title: t.text || t.title, sub: t.due < today ? "to-do · overdue since " + t.due : "to-do · due today", act: () => editTodo(t.id), tick: () => { t.done = true; t.updated = iso(); toast("Done. お疲れさま。"); save(); } }));
+    (S.prs || []).forEach(p => out.push({ t: n, title: `Review kaze PR #${p.n}`, sub: p.title, href: p.url }));
+    (D().pipeline || []).filter(p => (p.stage === "progress" || p.stage === "interview") && /draft|send|book|follow up|write|submit/i.test(p.next || "") && !out.some(o => norm(o.title).includes(norm(p.firm)))).slice(0, 3)
+      .forEach(p => out.push({ t: n, title: p.firm, sub: p.next, act: () => editFirm(p.id) }));
+    return out.sort((a, b) => a.t - b.t);
+  }
+  function needsOpen(nItems) { let v = null; try { v = localStorage.getItem(NKEY); } catch (e) { } return nItems ? v !== "0" : false; }
   function renderNeeds() {
-    const out = [], today = ymd(new Date());
-    upcoming().filter(d => d.t > now() && d.t - now() < 48 * 36e5).forEach(d => out.push({ ic: "発", t: d.title, s: `${d.kind} in ${dur(d.t - now())}${d.note ? " · " + d.note : ""}`, act: () => editDeadline(d.id) }));
-    (D().todos || []).filter(t => !t.done && t.due && t.due <= today).forEach(t => out.push({ ic: "!", t: t.text, s: t.due < today ? "overdue since " + t.due : "due today", act: () => editTodo(t.id) }));
-    (S.prs || []).forEach(p => out.push({ ic: "風", t: `Review kaze PR #${p.n}`, s: p.title, href: p.url }));
-    (D().pipeline || []).filter(p => (p.stage === "progress" || p.stage === "interview") && /draft|send|book|follow up|write|submit/i.test(p.next || "")).slice(0, 4)
-      .forEach(p => out.push({ ic: "就", t: p.firm, s: p.next, act: () => editFirm(p.id) }));
-    const box = $("#needs");
-    box.innerHTML = out.length ? out.slice(0, 5).map((n, i) => n.href
-      ? `<a class="need" href="${esc(n.href)}" target="_blank" rel="noopener noreferrer"><span class="need__ic">${n.ic}</span><span><b>${esc(n.t)}</b><small>${esc(n.s)}</small></span><span class="go">↗</span></a>`
-      : `<button class="need" type="button" data-need="${i}"><span class="need__ic">${n.ic}</span><span style="text-align:left"><b>${esc(n.t)}</b><small>${esc(n.s)}</small></span><span class="go">›</span></button>`).join("")
-      : `<div class="empty">All clear. Nothing needs you right now.</div>`;
-    $$("[data-need]", box).forEach(b => b.addEventListener("click", () => out[+b.dataset.need].act()));
+    const out = needsItems(), box = $("#needs"), btn = $("#needsToggle");
+    if (!box) return;
+    const open = needsOpen(out.length);
+    if (btn) {
+      btn.innerHTML = out.length ? `Needs you <span class="needs__n">· ${out.length}</span><span class="chev" aria-hidden="true">›</span>` : `Nothing needs you right now.`;
+      btn.setAttribute("aria-expanded", String(open)); btn.disabled = !out.length; btn.classList.toggle("is-calm", !out.length);
+    }
+    box.hidden = !open;
+    box.innerHTML = out.slice(0, 8).map((n, i) => n.href
+      ? `<a class="need" href="${esc(n.href)}" target="_blank" rel="noopener noreferrer"><span class="need__tick need__tick--none" aria-hidden="true"></span><span><b>${esc(n.title)}</b><small>${esc(n.sub)}</small></span><span class="go">↗</span></a>`
+      : `<div class="need" data-need="${i}">${n.tick ? `<button class="need__tick" type="button" data-tick="${i}" aria-label="Tick off ${esc(n.title)}"></button>` : `<span class="need__tick need__tick--none" aria-hidden="true"></span>`}<button class="need__open" type="button" data-open="${i}"><b>${esc(n.title)}</b><small>${esc(n.sub)}</small></button><span class="go" aria-hidden="true">›</span></div>`).join("")
+      + (out.length > 8 ? `<a class="need need--more" href="#/calendar"><span><small>+${out.length - 8} more in the calendar</small></span></a>` : "");
+    $$("[data-open]", box).forEach(b => b.addEventListener("click", () => out[+b.dataset.open].act()));
+    $$("[data-tick]", box).forEach(b => b.addEventListener("click", e => { e.stopPropagation(); b.classList.add("on"); setTimeout(() => out[+b.dataset.tick].tick(), 180); }));
   }
 
   /* pipeline */
@@ -447,32 +469,14 @@
     });
   }
 
-  /* exams + focus */
+  /* exams */
   function courses() { return [...new Set([...courseList().map(c => c.name), ...(D().deadlines || []).filter(d => d.kind === "exam" && !d.course).map(d => d.title.replace(/ (final|midterm|exam).*$/i, ""))])]; }
   function renderStudy() {
-    const ex = (D().deadlines || []).filter(d => d.kind === "exam" && !d.done).map(d => Object.assign({ t: Date.parse(d.at) }, d)).filter(d => d.t > now() - 864e5).sort((a, b) => a.t - b.t);
-    $("#exams").innerHTML = ex.slice(0, 6).map(d => `<div class="exam" data-dep="${esc(d.id)}" tabindex="0"><span><b>${esc(d.title)}</b><br><small class="dim">${esc(fmt(new Date(d.t), { weekday: "long", day: "numeric", month: "long" }))}${d.allDay ? " · time not set" : " · " + fmt(new Date(d.t), { hour: "2-digit", minute: "2-digit" })}</small></span><span class="cd" data-cd="${d.t}">${dur(d.t - now())}</span></div>`).join("") || `<div class="empty">No exams on the board. Add one with “+ exam”.</div>`;
+    const T = termsInfo(), cur = currentTerm(T);
+    const ex = (D().deadlines || []).filter(d => d.kind === "exam" && !d.done).map(d => Object.assign({ t: Date.parse(d.at) }, d)).filter(d => d.t > now() - 864e5 && (!cur || deadlineTerm(d, T) === cur.key)).sort((a, b) => a.t - b.t);
+    $("#exams").innerHTML = ex.slice(0, 6).map(d => `<div class="exam" data-dep="${esc(d.id)}" tabindex="0"><span><b>${esc(d.title)}</b><br><small class="dim">${esc(fmt(new Date(d.t), { weekday: "long", day: "numeric", month: "long" }))}${d.allDay ? " · time not set" : " · " + fmt(new Date(d.t), { hour: "2-digit", minute: "2-digit" })}</small></span><span class="cd" data-cd="${d.t}">${dur(d.t - now())}</span></div>`).join("") || `<div class="empty">No exams left this term.</div>`;
     $$("#exams [data-dep]").forEach(el => el.addEventListener("click", () => editDeadline(el.dataset.dep)));
-    const sel = $("#fCourse"), cur = sel.value;
-    sel.innerHTML = [...courses(), "kaze", "Internship prep", "Other"].map(c => `<option>${esc(c)}</option>`).join("");
-    if (cur) sel.value = cur;
-    // this week (Mon..Sun, Madrid)
-    const F = D().focus || [], d0 = new Date(), dow = (d0.getDay() + 6) % 7;
-    const days = [...Array(7)].map((_, i) => ymd(new Date(+d0 - (dow - i) * 864e5)));
-    const mins = days.map(k => F.filter(f => f.date === k).reduce((a, f) => a + f.minutes, 0));
-    const mx = Math.max(60, ...mins);
-    $("#week").innerHTML = days.map((k, i) => `<div title="${mins[i]} min"><i style="height:${Math.max(2, mins[i] / mx * 70)}px"></i><small>${"MTWTFSS"[i]}</small></div>`).join("");
   }
-  const FOC = { end: 0, len: 0, start: 0 };
-  function focusStart(m) { FOC.len = m * 6e4; FOC.start = now(); FOC.end = now() + FOC.len; $("#fLabel").textContent = $("#fCourse").value; toast(`Focus: ${m} min of ${$("#fCourse").value}. Phone face down.`); }
-  function focusStop(completed) {
-    if (!FOC.end) return;
-    const m = Math.round((Math.min(now(), FOC.end) - FOC.start) / 6e4); FOC.end = 0;
-    if (m >= 5) { (D().focus = D().focus || []).push({ id: uid("f"), date: ymd(new Date()), course: $("#fCourse").value, minutes: m, updated: iso() }); save(); }
-    if (completed) { chime(); toast(`Session done: ${m} min logged. Take 5.`); }
-    $("#fTime").textContent = "25:00"; $("#fLabel").textContent = "ready"; $("#ringArc").style.strokeDashoffset = 276.46;
-  }
-  function chime() { try { const a = new AudioContext(); [660, 880, 990].forEach((f, i) => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = f; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.0001, a.currentTime + i * .18); g.gain.exponentialRampToValueAtTime(.12, a.currentTime + i * .18 + .02); g.gain.exponentialRampToValueAtTime(.0001, a.currentTime + i * .18 + .5); o.start(a.currentTime + i * .18); o.stop(a.currentTime + i * .18 + .55); }); } catch (e) { } }
 
   /* agents */
   function renderAgents() {
@@ -588,10 +592,26 @@
     if (CAL.courses && !(e.course ? [...CAL.courses].some(c => sameCourse(c, e.course)) : CAL.courses.has("__none"))) return false;
     return true;
   }
+  function calRange() {
+    if (CAL.view === "month") { const [y, m] = parseYmd(CAL.cursor), n = new Date(Date.UTC(y, m, 0)).getUTCDate(); return [...Array(n)].map((_, i) => addDays(CAL.cursor, i)); }
+    if (CAL.view === "week") { const ws = mondayOf(CAL.sel || CAL.cursor); return [...Array(7)].map((_, i) => addDays(ws, i)); }
+    const k0 = CAL.sel || todayK(); return [...Array(60)].map((_, i) => addDays(k0, i));
+  }
+  function calCourses() {
+    const days = calRange(), set = new Set(days), names = [];
+    days.forEach(k => classesOn(k).forEach(c => names.push(c.course)));
+    events().forEach(e => { if (e.course && set.has(e.day)) names.push(e.course); });
+    const cl = courseList().filter(c => names.some(n => sameCourse(n, c.name)));
+    if (CAL.courses) {
+      const keep = new Set([...CAL.courses].filter(n => n === "__none" || cl.some(c => c.name === n)));
+      CAL.courses = !cl.some(c => keep.has(c.name)) || cl.every(c => keep.has(c.name)) ? null : keep;
+    }
+    return cl;
+  }
   function renderCalendar() {
     if (!CAL.cursor) { CAL.cursor = todayK().slice(0, 8) + "01"; CAL.sel = todayK(); }
-    // filters
-    const cl = courseList();
+    // filters: only courses that have classes or deadlines in the range on screen
+    const cl = calCourses();
     $("#calFilters").innerHTML = Object.keys(KCOL).map(k => `<button type="button" data-kf="${k}" aria-pressed="${CAL.kinds.has(k)}"><span class="kdot" style="--c:${KCOL[k]}"></span>${KLABEL[k]}</button>`).join("")
       + (cl.length ? `<span class="sep"></span>` + cl.map(c => `<button type="button" data-cf="${esc(c.name)}" aria-pressed="${!CAL.courses || CAL.courses.has(c.name)}"><span class="kdot" style="--c:${esc(c.color || KCOL.class)}"></span>${esc(c.code || c.name)}</button>`).join("") : "");
     $$("#calFilters [data-kf]").forEach(b => b.addEventListener("click", () => { const k = b.dataset.kf; CAL.kinds.has(k) ? CAL.kinds.delete(k) : CAL.kinds.add(k); renderCalendar(); }));
@@ -672,10 +692,41 @@
   }
 
   /* ============================================================ school */
+  const TKEY = "hq.term";
+  const termKey = t => String(t || "").split(" · ")[0].trim() || "Other";
+  function termsInfo() {
+    const M = D().courseMeta || [], byKey = new Map();
+    M.forEach(c => { const k = termKey(c.term); if (!byKey.has(k)) byKey.set(k, { key: k, full: c.term || "", names: [] }); byKey.get(k).names.push(c.name); });
+    if (courseList().some(c => !meta(c.name)) && !byKey.has("Other")) byKey.set("Other", { key: "Other", full: "", names: [] });
+    const T = [...byKey.values()];
+    T.forEach(t => {
+      const mine = c => { const m = meta(c); return m ? termKey(m.term) === t.key : t.key === "Other"; };
+      const ds = [...(D().classes || []).filter(c => mine(c.course)).flatMap(c => [c.from, c.to]), ...(D().deadlines || []).filter(d => d.kind === "exam" && d.course && mine(d.course)).map(d => ymd(new Date(Date.parse(d.at))))].filter(Boolean).sort();
+      t.start = ds[0] || null; t.end = ds[ds.length - 1] || null; t.mine = mine;
+    });
+    return T.sort((a, b) => (a.start ? 0 : 1) - (b.start ? 0 : 1) || String(a.start).localeCompare(String(b.start)) || a.key.localeCompare(b.key));
+  }
+  function currentTerm(T) {
+    let v = null; try { v = localStorage.getItem(TKEY); } catch (e) { }
+    if (v && T.some(t => t.key === v)) return T.find(t => t.key === v);
+    const tk = todayK(), dated = T.filter(t => t.start);
+    return dated.find(t => t.end >= tk) || dated[dated.length - 1] || T[0] || null;
+  }
+  function deadlineTerm(e, T) {
+    const m = e.course && meta(e.course); if (m) return termKey(m.term);
+    const k = e.day || ymd(new Date(Date.parse(e.at))), dated = T.filter(t => t.start);
+    const hit = dated.find(t => t.start <= k && t.end >= k) || dated.find(t => t.start > k) || dated[dated.length - 1];
+    return hit ? hit.key : null;
+  }
   function renderSchool() {
-    const E = events().filter(e => !e.done && e.t > now()), cl = courseList();
-    const terms = [...new Set((D().courseMeta || []).map(c => c.term).filter(Boolean))];
-    $("#termLabel").textContent = terms.join(" · ");
+    const T = termsInfo(), cur = currentTerm(T), key = cur ? cur.key : null;
+    $("#termSeg").innerHTML = T.length > 1 ? T.map(t => `<button type="button" data-term="${esc(t.key)}" aria-pressed="${t.key === key}">${esc(t.key)}</button>`).join("") : "";
+    $$("#termSeg [data-term]").forEach(b => b.addEventListener("click", () => { try { localStorage.setItem(TKEY, b.dataset.term); } catch (e) { } renderSchool(); renderStudy(); }));
+    const tkS = todayK();
+    $("#termSpan").textContent = !cur || !cur.start ? "" : cur.end < tkS ? `ended ${dayLabel(cur.end, { day: "numeric", month: "short" })}` : cur.start <= tkS ? `ends ${dayLabel(cur.end, { day: "numeric", month: "short" })}` : `${dayLabel(cur.start, { day: "numeric", month: "short" })} – ${dayLabel(cur.end, { day: "numeric", month: "short" })}`;
+    const inCourse = n => !cur || cur.mine(n);
+    const E = events().filter(e => !e.done && e.t > now() && (!cur || deadlineTerm(e, T) === key)), cl = courseList().filter(c => inCourse(c.name));
+    $("#termLabel").textContent = cur ? cur.full : "";
     $("#courses").innerHTML = cl.map(c => {
       const mine = E.filter(e => sameCourse(e.course, c.name)).sort((a, b) => a.t - b.t);
       const na = mine.find(e => e.kind === "assignment"), nx = mine.find(e => e.kind === "exam");
@@ -692,16 +743,20 @@
       CAL.courses = new Set([el.dataset.course]); CAL.view = "agenda"; CAL.sel = todayK(); location.hash = "#/calendar";
     }));
     // timetable
-    const C = D().classes || [], tk = todayK();
+    const C = (D().classes || []).filter(c => inCourse(c.course)), tk = todayK();
     let ref = tk, label = "This week";
-    if (!C.some(c => (!c.from || c.from <= tk) && (!c.to || c.to >= tk))) {
+    const wkA = mondayOf(tk), wkB = addDays(wkA, 6);
+    if (!C.some(c => (!c.from || c.from <= wkB) && (!c.to || c.to >= wkA))) {
       const fut = C.filter(c => c.from && c.from > tk).map(c => c.from).sort()[0];
-      if (fut) { ref = fut; label = `From ${dayLabel(fut, { day: "numeric", month: "short" })} (next term)`; } else label = C.length ? "No classes this week" : "";
+      const past = C.filter(c => c.to && c.to < tk).map(c => c.to).sort().pop();
+      if (fut) { ref = fut; label = `Week of ${dayLabel(mondayOf(fut), { day: "numeric", month: "short" })} (term starts)`; }
+      else if (past) { ref = past; label = `Last week of term (${dayLabel(mondayOf(past), { day: "numeric", month: "short" })})`; }
+      else label = C.length ? "No classes this week" : "";
     }
     $("#ttLabel").textContent = label;
     const ws = mondayOf(ref), days = [0, 1, 2, 3, 4, 5].map(i => addDays(ws, i));
     const hasSat = C.some(c => +c.day === 6); const dd = hasSat ? days : days.slice(0, 5);
-    const occ = dd.map(k => classesOn(k));
+    const occ = dd.map(k => classesOn(k).filter(c => inCourse(c.course)));
     if (!occ.flat().length) { $("#timetable").innerHTML = `<div class="empty">Your weekly timetable appears here once classes are added from Blackboard.</div>`; }
     else {
       const H0 = Math.min(...occ.flat().map(c => Math.floor(hm(c.start) / 60))), H1 = Math.max(...occ.flat().map(c => Math.ceil(hm(c.end) / 60))), PX = 38;
@@ -710,7 +765,7 @@
         ${occ.map(L => `<div class="col7" style="height:${(H1 - H0) * PX}px">${L.map(c => `<div class="blk" style="--c:${esc(c.c)};top:${(hm(c.start) - H0 * 60) / 60 * PX}px;height:${Math.max(20, (hm(c.end) - hm(c.start)) / 60 * PX - 2)}px" title="${esc(c.course + " " + c.start + "–" + c.end)}"><b>${esc((meta(c.course) || {}).code || c.course)}</b><small>${esc(c.start)}${c.room ? " · " + esc(c.room) : ""}</small></div>`).join("")}</div>`).join("")}</div>`;
     }
     // coming up: assignments + exams
-    const up = E.filter(e => e.kind === "assignment" || e.kind === "exam").sort((a, b) => a.t - b.t).slice(0, 40);
+    const up = E.filter(e => (e.kind === "assignment" || e.kind === "exam") && counts(e)).sort((a, b) => a.t - b.t).slice(0, 40);
     $("#assignList").innerHTML = up.map(e => `<div class="arow ${e.t - now() < 3 * 864e5 ? "soon" : ""}" data-ev="${esc(e.id)}" style="--c:${esc(e.c)}" tabindex="0">
       <span class="when">${esc(dayLabel(e.day, { weekday: "short", day: "numeric", month: "short" }))}<br><small class="dim">${esc(timeOf(e))}</small></span><i></i>
       <span><b>${esc(e.title)}</b><small>${esc([e.course, e.weight].filter(Boolean).join(" · "))}</small></span>
@@ -745,13 +800,6 @@
       const small = el.querySelector("small");
       if (small) el.firstChild.nodeValue = txt; else el.textContent = txt;
     });
-    if (FOC.end) {
-      const left = FOC.end - now();
-      if (left <= 0) return focusStop(true);
-      const m = Math.floor(left / 6e4), s = Math.floor(left % 6e4 / 1000);
-      $("#fTime").textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-      $("#ringArc").style.strokeDashoffset = 276.46 * (left / FOC.len);
-    }
     if (now() - lastAct > IDLE) lock();
   }
 
@@ -839,7 +887,6 @@
       ["Add a to-do", "command", () => { palClose(); $("#tin").focus(); }],
       ["Add an exam", "command", () => { palClose(); editDeadline(null, { kind: "exam" }); }],
       ["Add an interview / deadline", "command", () => { palClose(); editDeadline(null, { kind: "interview" }); }],
-      ["Start a 25-minute focus session", "command", () => { palClose(); focusStart(25); }],
       ["Go to Today", "jump", () => { palClose(); location.hash = "#/today"; }],
       ["Go to Calendar", "jump", () => { palClose(); location.hash = "#/calendar"; }],
       ["Go to School", "jump", () => { palClose(); location.hash = "#/school"; }],
@@ -882,11 +929,10 @@
     addEventListener("hashchange", route); route();
     $("#depBody")?.addEventListener("click", e => { const r = e.target.closest("[data-dep]"); if (r) editDeadline(r.dataset.dep); });
     $("#depBody")?.addEventListener("keydown", e => { const r = e.target.closest("[data-dep]"); if (r && e.key === "Enter") editDeadline(r.dataset.dep); });
+    $("#needsToggle")?.addEventListener("click", () => { const b = $("#needsToggle"), open = b.getAttribute("aria-expanded") !== "true"; try { localStorage.setItem(NKEY, open ? "1" : "0"); } catch (e) { } renderNeeds(); });
     $("#tform").addEventListener("submit", e => { e.preventDefault(); const v = $("#tin").value; if (v.trim()) { addTodo(v); $("#tin").value = ""; } });
     $("#pq").addEventListener("input", e => { pQuery = e.target.value; renderPipeline(); });
     $("#pcity").addEventListener("change", e => { pCity = e.target.value; renderPipeline(); });
-    $$("[data-f]").forEach(b => b.addEventListener("click", () => focusStart(+b.dataset.f)));
-    $("#fStop").addEventListener("click", () => focusStop(false));
     $("#palIn").addEventListener("input", e => palFill(e.target.value));
     $("#palIn").addEventListener("keydown", e => {
       const lis = $$("#palList li[data-i]");

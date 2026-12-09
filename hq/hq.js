@@ -196,7 +196,14 @@
     if (!reduce) { f.classList.add("open"); setTimeout(() => f.classList.remove("open"), 900); }
     boot();
   }
-  function lock() { S.token = S.key = S.data = null; location.replace("/hq/"); }
+  async function lock() {
+    // save a change made in the last moments before locking instead of dropping it
+    if (S.token && S.data && (S.dirty || S.saving)) {
+      clearTimeout(saveT); syncPill("saving");
+      try { for (let i = 0; S.saving && i < 50; i++) await new Promise(r => setTimeout(r, 200)); if (S.dirty) await push(); } catch (e) { /* lock anyway */ }
+    }
+    S.dirty = false; S.token = S.key = S.data = null; location.replace("/hq/");
+  }
 
   /* -------------------------------------------------------------- boot/app */
   let booted = false;

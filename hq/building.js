@@ -653,8 +653,8 @@
           const b = r.board; for (let i = 0; i < b.w - 4; i += 2) if ((Math.floor(t * 8) + i) % 9 < 6) R(bx, b.x + 2 + i, b.y + b.h - 4, 1, 1, "#7a5320");
         }
         if (r.board && r.board.bugs) {
-          const b = r.board, n = Math.min(24, L.squashed || 0);
-          for (let i = 0; i < n; i++) { const g = Math.floor(i / 5), k = i % 5, x0 = b.x + 3 + g * 8; if (k < 4) R(bx, x0 + k * 1.5, b.y + 8, 1, 6, "#e9ecf6"); else R(bx, x0 - 1, b.y + 10, 7, 1, "#e9ecf6"); }
+          const b = r.board, n = Math.min(15, L.squashed || 0);
+          for (let i = 0; i < n; i++) { const g = Math.floor(i / 5), k = i % 5, x0 = b.x + 3 + g * 12; if (k < 4) R(bx, x0 + k * 2, b.y + 8, 1, 6, "#e9ecf6"); else R(bx, x0 - 1, b.y + 10, 9, 1, "#e9ecf6"); }
           if (!n) R(bx, b.x + 3, b.y + 11, 6, 1, "rgba(233,236,246,.35)");
         }
         if (r.live) { const on = Math.sin(t * 5) > 0; R(bx, r.plate.x + 3, r.plate.y + 4, 3, 3, on ? "#5fd39a" : "#1f5a3d"); }
@@ -807,6 +807,7 @@
     function roomCam(id) {
       const r = L && L.rooms.find(x => x.id === id); if (!r) return null;
       const side = panelRoom && !L.narrow ? 170 : 0;
+      if (L.narrow) return { x: (r.X + r.w / 2) * T * cssScale - vw / 2, y: r.Y * T * cssScale - 18 };   // phone: the sheet covers the bottom, so show the room at the top
       return { x: (r.X + r.w / 2) * T * cssScale - vw / 2 + side, y: (r.Y + r.h / 2) * T * cssScale - vh / 2 };
     }
     function stepCam(ts, dtms) {

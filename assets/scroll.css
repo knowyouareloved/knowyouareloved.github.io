@@ -39,7 +39,7 @@ html:not(.sx) .mq__row { flex-wrap: wrap; width: auto; }
 .sx-cue i { width: 18px; height: 28px; border: 2px solid #d9dce6; border-radius: 10px; position: relative; }
 .sx-cue i::after { content: ""; position: absolute; left: 50%; top: 5px; width: 4px; height: 6px; margin-left: -2px; border-radius: 2px; background: var(--led); animation: cue 1.6s ease-in-out infinite; }
 @keyframes cue { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(10px); opacity: 0; } 100% { opacity: 0; } }
-@media (max-width: 860px) { .sx-cue { bottom: 66px; } }
+@media (max-width: 860px) { .sx-cue { bottom: 66px; left: auto; right: 22px; transform: none; } }
 
 /* --- 01 manifesto: a sticky stage; each line fills in as you scroll ------ */
 .mf { position: relative; }

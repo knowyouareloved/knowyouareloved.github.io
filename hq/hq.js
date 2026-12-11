@@ -133,7 +133,13 @@
   }
 
   /* ----------------------------------------------------------------- gate */
-  function showGate() {
+  // A device that hasn't been set up borrows the shared pass (/hq/pass.json): the same
+  // AES-GCM box as the local vault, so it only opens with Hiro's password.
+  const okPass = v => v && v.v === 1 && [v.salt, v.iv, v.ct].every(x => typeof x === "string") && v.iter >= 100000;
+  async function showGate(noShared) {
+    if (!store.get(VKEY) && !noShared) {
+      try { const r = await fetch("/hq/pass.json", { cache: "no-store" }); if (r.ok) { const v = await r.json(); if (okPass(v)) store.set(VKEY, v); } } catch (e) { /* no shared pass */ }
+    }
     const v = store.get(VKEY);
     $("#gate").hidden = false; $("#app").hidden = true;
     $("#unlock").hidden = !v; $("#setup").hidden = !!v;
@@ -895,6 +901,7 @@
       ["Add an assignment", "command", () => { palClose(); editDeadline(null, { kind: "assignment" }); }],
       ["Sync now", "command", () => { palClose(); poll(); loadGitHub(); }],
       ["Lock the office", "command", lock],
+      ["Copy pass for new devices", "command", () => { palClose(); const v = store.get(VKEY); navigator.clipboard.writeText(JSON.stringify(v)).then(() => toast("Copied your encrypted pass. Save it as /hq/pass.json on the site."), () => toast("Couldn't copy.", true)); }],
     ];
     let items = [];
     if (q.startsWith("+") && q.length > 1) items.push([`Add to-do: “${q.slice(1).trim()}”`, "to-do", () => { addTodo(q.slice(1)); palClose(); }]);
@@ -961,7 +968,7 @@
     $("#setup").addEventListener("submit", setup);
     $("#unlock").addEventListener("submit", unlock);
     $("#forget").addEventListener("click", () => {
-      if (confirm("Forget this device? You'll need your GitHub token again to set it up. Your data stays safe in your private repo.")) { store.del(VKEY); store.del(CKEY); store.del(AKEY); showGate(); }
+      if (confirm("Forget this device? You'll need your GitHub token again to set it up. Your data stays safe in your private repo.")) { store.del(VKEY); store.del(CKEY); store.del(AKEY); showGate(true); }
     });
     showGate();
   }

@@ -1,6 +1,9 @@
 /* 本部 · BUILDING — hiroyukisen.com/hq
-   A top-down pixel-art headquarters where each AI agent (and its crew) lives
-   as a small original animal. Everything is drawn procedurally on <canvas>:
+   A pixel-art TOWER run like a party state: the Chairman (Hiro) on the top
+   floor, the Standing Committee (the captains) below him, one room per
+   ministry under that, and the cadres (crew) at the bottom. Scrolling down
+   goes down the chain of command. Memos fly between agents. Each agent is a
+   small original animal. Everything is drawn procedurally on <canvas>:
    no images, no external assets. Data is read from the unlocked hq.json via
    the helpers hq.js passes in; every field is optional. */
 (function () {
@@ -10,7 +13,8 @@
     const { $, esc, now, dur, ago, fmt, nextRun, zoned, ymd, reduce, D, S } = H;
     const T = 16;                                   // world tile, in pixels
     const WORK_MS = 25 * 6e4;                       // "working" window after a scheduled run
-    const SPECIES = ["shiba", "cat", "tanuki", "fox", "penguin", "owl", "crow", "frog", "rabbit", "hedgehog", "beaver"];
+    const SPECIES = ["shiba", "cat", "tanuki", "fox", "penguin", "owl", "crow", "frog", "rabbit", "hedgehog", "beaver", "redpanda", "crane"];
+    const MEMO_MS = 48 * 36e5;                      // memos younger than this fly around
     const DEF_OFF = [
       { id: "internships", name: "Internships", jp: "就活室", kind: "internships", order: 1 },
       { id: "kaze", name: "kaze lab", jp: "風研究所", kind: "kaze", order: 2 },
@@ -27,6 +31,10 @@
       mailroom: { rug: "#40301f", edge: "#f2c46b", desks: 2 },
       workshop: { rug: "#2a3036", edge: "#7fd6e8", desks: 2 },
       lobby: { rug: "#3d1f36", edge: "#ec8a62", desks: 0 },
+      chair: { rug: "#5a1a22", edge: "#ffcf5a", desks: 0 },
+      committee: { rug: "#4a1620", edge: "#e8b34a", desks: 0 },
+      general: { rug: "#3a2230", edge: "#e8574a", desks: 2 },
+      cadres: { rug: "#25284f", edge: "#9aa3d5", desks: 2 },
       other: { rug: "#2a2d55", edge: "#8fb6ff", desks: 2 },
     };
     const hash = s => { let h = 2166136261; for (const ch of String(s)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -45,6 +53,8 @@
       frog:    { b: "#6cc46a", d: "#4b9a4b", c: "#d4f0b6", o: "#16381b", ear: "frog", cheek: "#ff9c8a" },
       rabbit:  { b: "#ece6dc", d: "#c9bfb2", c: "#ffffff", o: "#4a3b38", ear: "bunny", inn: "#f2a9b8", tail: "puff", cheek: "#f7b6c2", nose: "#e8798f" },
       hedgehog:{ b: "#9b7656", d: "#5b3f2b", c: "#f0dcbc", o: "#2a1a10", ear: "none", face: "hog", spines: 1, nose: "#2a1a10" },
+      redpanda:{ b: "#c4522a", d: "#7a2c16", c: "#f6efe4", o: "#2a120a", ear: "round", inn: "#f6efe4", tail: "ring", muzzle: 1, rp: 1, belly: "#5a2412" },
+      crane:   { b: "#f4f4f0", d: "#c9ccd8", c: "#ffffff", o: "#1c1c26", ear: "none", beak: "#cdb98e", crown: "#d8322a", neck: "#1c1c26", tail: "crane", feet: "#1c1c26" },
       beaver:  { b: "#8e5b34", d: "#653f22", c: "#d9b48a", o: "#2b1a0e", ear: "round", inn: "#653f22", tail: "flat", muzzle: 1, teeth: 1 },
     };
     const sprites = new Map();
@@ -62,6 +72,8 @@
       if (P.tail === "stripe") { rect(12, 9, 3, 4, P.b); rect(12, 10, 3, 1, P.d); rect(12, 12, 3, 1, P.d); set(14, 9, null); }
       if (P.tail === "puff") { rect(12, 10, 2, 2, P.c); set(14, 11, P.c); set(12, 12, P.d); }
       if (P.tail === "flat") { rect(11, 11, 4, 3, "#4a3a34"); set(12, 12, "#5e4b43"); set(14, 12, "#5e4b43"); set(13, 13, "#5e4b43"); }
+      if (P.tail === "ring") { rect(12, 8, 3, 5, P.b); rect(12, 9, 3, 1, "#eaa57c"); rect(12, 11, 3, 1, "#eaa57c"); set(14, 8, null); set(14, 12, P.d); }
+      if (P.tail === "crane") { rect(11, 10, 4, 3, P.neck); set(14, 9, P.neck); }
       if (P.tail === "bush") { rect(12, 8, 3, 5, P.b); rect(13, 7, 2, 1, P.c); set(14, 8, P.c); set(14, 12, null); }
       // ears
       if (P.ear === "pointy" || P.ear === "tall") { sym(3, 1, P.ear === "tall" ? P.inn : P.b); sym(3, 2, P.b); sym(4, 2, P.b); sym(3, 3, P.b); sym(4, 3, P.inn); sym(5, 3, P.b); }
@@ -70,7 +82,7 @@
       if (P.ear === "bunny") { for (let y = 0; y <= 3; y++) { sym(4, y, P.b); sym(5, y, y > 0 && y < 3 ? P.inn : P.b); } sym(5, 0, null); }
       // body
       rect(4, 10, 8, 3, P.b); rect(5, 13, 6, 1, P.b);
-      if (P.face === "peng") rect(5, 10, 6, 4, P.c); else if (sp !== "crow") rect(6, 11, 4, 3, P.c); else rect(6, 11, 4, 2, P.c);
+      if (P.face === "peng") rect(5, 10, 6, 4, P.c); else if (P.belly) rect(6, 11, 4, 3, P.belly); else if (sp !== "crow") rect(6, 11, 4, 3, P.c); else rect(6, 11, 4, 2, P.c);
       // head
       for (let y = 2; y <= 11; y++) for (let x = 1; x <= 14; x++) {
         const a = (x - 7.5) / 5.4, b = (y - 6.6) / 4.3; if (a * a + b * b <= 1) set(x, y, P.b);
@@ -82,6 +94,8 @@
         for (let x = 2; x <= 13; x++) for (let y = 1; y <= 5; y++) { const a = (x - 7.5) / 6, b = (y - 5.2) / 3.6; if (a * a + b * b <= 1 && y <= 5 - (Math.abs(x - 7.5) > 4 ? -1 : 0)) set(x, y, (x + y) % 2 ? P.d : "#7a5a40"); }
         [2, 5, 8, 11, 13].forEach(x => set(x, x === 2 || x === 13 ? 3 : 1, P.d)); sym(1, 5, P.d); sym(1, 6, P.d);
       }
+      if (P.rp) { sym(4, 4, P.c); sym(5, 4, P.c); sym(2, 7, P.c); sym(3, 7, P.c); sym(3, 8, P.c); sym(4, 9, P.c); sym(5, 8, P.d); }
+      if (P.crown) { rect(7, 2, 2, 2, P.crown); rect(4, 9, 8, 2, P.neck); }
       if (P.muzzle) { rect(6, 8, 4, 2, P.c); if (P.muzzle === 2) { sym(4, 8, P.c); sym(5, 9, P.c); } }
       if (P.mask) { sym(4, 6, P.mask); sym(5, 6, P.mask); sym(4, 7, P.mask); sym(3, 7, P.mask); }
       if (P.stripes) { set(7, 3, P.d); set(8, 3, P.d); sym(6, 4, P.d); }
@@ -99,7 +113,7 @@
         const ec = P.eyeW ? "#eef1ff" : P.o;
         if (!blink) { set(5, 6, ec); set(5, 7, ec); set(10, 6, ec); set(10, 7, ec); if (!P.eyeW) { set(5, 6, "#ffffff"); set(10, 6, "#ffffff"); set(5, 6, P.o); set(10, 6, P.o); } }
         else { set(5, 7, P.o); set(6, 7, P.o); set(9, 7, P.o); set(10, 7, P.o); }
-        if (P.beak) { set(7, 8, P.beak); set(8, 8, P.beak); if (sp === "crow") { set(7, 9, P.beak); set(8, 9, "#9ea2b8"); } }
+        if (P.beak) { set(7, 8, P.beak); set(8, 8, P.beak); if (sp === "crow") { set(7, 9, P.beak); set(8, 9, "#9ea2b8"); } if (sp === "crane") { set(7, 9, P.beak); set(7, 10, P.beak); } }
         else { set(7, 8, P.o); set(8, 8, P.o); }
       }
       if (P.nose) { set(7, 8, P.nose); set(8, 8, P.nose); }
@@ -156,60 +170,76 @@
     let M = null;                                   // current model
     function model() {
       const d = D();
-      let offs = Array.isArray(d.offices) && d.offices.length ? d.offices : DEF_OFF;
-      const seen = new Set();
-      offs = offs.filter(o => o && o.id && o.id !== "lobby" && !seen.has(o.id) && seen.add(o.id))
-        .map(o => Object.assign({ name: o.id, jp: "", kind: "other" }, o))
-        .sort((a, b) => (+a.order || 99) - (+b.order || 99)).slice(0, 12);
-      const ids = new Set(offs.map(o => o.id));
+      const agents = (Array.isArray(d.agents) ? d.agents : []).filter(a => a && a.id);
+      const offs = (Array.isArray(d.offices) && d.offices.length ? d.offices : DEF_OFF).filter(o => o && o.id);
+      const offById = new Map(offs.map(o => [o.id, o]));
+      let mins = (Array.isArray(d.ministries) && d.ministries.length ? d.ministries : offs.map(o => ({ id: "m_" + o.id, name: o.name, zh: o.jp, captain: null, offices: [o.id] })))
+        .filter(m => m && m.id).slice(0, 10);
+      const ch = d.chair && typeof d.chair === "object" ? d.chair : {};
+      const chairA = { id: "chair", name: ch.name || "Hiro", title: ch.title || "Chairman", titleZh: ch.titleZh || "主席", chair: true,
+        what: ch.does ? "Approves: " + String(ch.does).replace(/^approves:\s*/i, "") : "Approves: sends emails, merges PRs, submits." };
+      const isCap = a => a.rank === "standing" || a.reportsTo === "chair";
+      const caps = agents.filter(isCap);
+      const capOrder = id => { const i = mins.findIndex(m => m.captain === id); return i < 0 ? 99 : i; };
+      caps.sort((a, b) => capOrder(a.id) - capOrder(b.id));
+      const kindOf = m => { const o = offById.get((m.offices || [])[0]); return m.id === "m_general" || (o && o.kind === "general") ? "general" : (o && o.kind) || "other"; };
+      const minOf = a => mins.find(m => (m.offices || []).includes(a.office)) || mins.find(m => m.captain === a.reportsTo) || mins.find(m => m.captain === a.id) || mins[0];
+      const spOf = (a, i) => { const def = DEF_MAP[a.id] || []; return SPECIES.includes(a.creature) ? a.creature : (def[1] || SPECIES[hash(a.id || i) % 11]); };
       const members = [];
-      (Array.isArray(d.agents) ? d.agents : []).filter(a => a && a.id).forEach(a => {
-        const def = DEF_MAP[a.id] || [];
-        let office = a.office || def[0];
-        if (!ids.has(office)) office = "lobby";
-        const sp = SPECIES.includes(a.creature) ? a.creature : (def[1] || SPECIES[hash(a.id) % SPECIES.length]);
-        members.push({ id: a.id, name: a.name || a.id, species: sp, role: a.role || "", agent: a, lead: true, office });
-        (Array.isArray(a.crew) ? a.crew : []).slice(0, 12).forEach((m, i) => {
-          if (!m || typeof m !== "object") return;
-          const id = a.id + "/" + (m.id || i);
-          members.push({ id, name: m.name || "crew " + (i + 1), species: SPECIES.includes(m.creature) ? m.creature : SPECIES[hash(id) % SPECIES.length], role: m.role || "", agent: a, lead: false, office });
-        });
+      const mem = (m) => { members.push(m); return m; };
+      const chairM = mem({ id: "chair", name: chairA.name, species: SPECIES.includes(ch.creature) ? ch.creature : "redpanda", role: chairA.title + " · " + chairA.titleZh, agent: chairA, lead: true, office: "chair", chair: true, homeKind: "chair" });
+      caps.forEach(a => { const mn = minOf(a); mem({ id: a.id, name: a.name || a.id, species: spOf(a), role: a.role || "", title: a.title, titleZh: a.titleZh, agent: a, lead: true, office: "committee", homeKind: mn ? kindOf(mn) : "other", captain: true }); });
+      const deps = agents.filter(a => !isCap(a));
+      deps.forEach(a => { const mn = minOf(a); mem({ id: a.id, name: a.name || a.id, species: spOf(a), role: a.role || "", title: a.title, titleZh: a.titleZh, agent: a, lead: true, office: mn ? mn.id : "committee", homeKind: mn ? kindOf(mn) : "other" }); });
+      const cadRooms = [];
+      [...caps, ...deps].forEach(a => {
+        const crew = (Array.isArray(a.crew) ? a.crew : []).filter(m => m && typeof m === "object").slice(0, 12);
+        if (!crew.length) return;
+        const rid = "cad_" + a.id, mn = minOf(a);
+        cadRooms.push({ id: rid, name: (a.name || a.id) + " cadres", jp: "干部", kind: "cadres", boss: a.id });
+        crew.forEach((m, i) => { const id = a.id + "/" + (m.id || i); mem({ id, name: m.name || "cadre " + (i + 1), species: SPECIES.includes(m.creature) ? m.creature : SPECIES[hash(id) % 11], role: m.role || "", agent: a, lead: false, office: rid, homeKind: mn ? kindOf(mn) : "other" }); });
       });
-      const rooms = [...offs, LOBBY].map(o => Object.assign({}, o, { members: members.filter(m => m.office === o.id) }));
-      return { rooms, members: members.slice(0, 48), agents: (d.agents || []).filter(a => a && a.id) };
+      const room = (o, extra) => Object.assign({ jp: "", kind: "other" }, o, extra, { members: members.filter(m => m.office === o.id) });
+      const floors = [
+        { key: "chair", name: "Chairman", zh: "主席办公室", rooms: [room({ id: "chair", name: "Chairman's office", jp: "主席", kind: "chair" })] },
+        { key: "committee", name: "Standing Committee", zh: "常务委员会", rooms: [room({ id: "committee", name: "Standing Committee", jp: "常委", kind: "committee" })] },
+        { key: "ministries", name: "Ministries", zh: "部委", rooms: mins.map(m => room({ id: m.id, name: m.name || m.id, jp: m.zh || "", kind: kindOf(m) }, { captain: m.captain })) },
+        { key: "cadres", name: "Cadres", zh: "干部", rooms: cadRooms.map(r => room(r)) },
+      ].filter(f => f.rooms.length);
+      const rooms = floors.flatMap(f => f.rooms.map(r => Object.assign(r, { floorKey: f.key })));
+      const memos = (Array.isArray(d.memos) ? d.memos : []).filter(m => m && m.from).map(m => Object.assign({ t: Date.parse(m.at) }, m)).filter(m => !isNaN(m.t)).sort((a, b) => b.t - a.t);
+      return { rooms, floors, members: members.slice(0, 64), agents, chairA, chairM, memos, mins };
     }
-
     /* ============================================================= layout */
     let L = null;                                   // layout: world size, rooms with geometry
     function layout(narrow) {
-      const rooms = M.rooms;
-      const offices = rooms.filter(r => r.id !== "lobby"), lobby = rooms.find(r => r.id === "lobby");
-      const W = narrow ? 24 : 36;
-      const rows = [];
-      if (narrow) {
-        rows.push({ h: 13, rooms: offices.slice(0, 1) });
-        const rest = [...offices.slice(1), lobby];
-        for (let i = 0; i < rest.length; i += 2) rows.push({ h: 11, rooms: rest.slice(i, i + 2) });
-      } else {
-        rows.push({ h: 12, rooms: offices.slice(0, 2) });
-        const rest = [...offices.slice(2), lobby];
-        for (let i = 0; i < rest.length; i += 3) rows.push({ h: 11, rooms: rest.slice(i, i + 3) });
-      }
-      const geo = []; let y = 1;
-      rows.forEach((row, ri) => {
-        if (!row.rooms.length) return;
-        const wts = row.rooms.map(r => (r.kind === "internships" || r.members.length > 4) ? 3 : 2);
-        const tot = wts.reduce((a, b) => a + b, 0);
-        let x = 1, left = W - 2;
-        row.rooms.forEach((r, i) => {
-          const w = i === row.rooms.length - 1 ? left : Math.round((W - 2) * wts[i] / tot);
-          geo.push(furnish(Object.assign({}, r, { X: x, Y: y, w, h: row.h, top: ri === 0 })));
-          x += w; left -= w;
-        });
-        y += row.h + 2;
+      const W = narrow ? 24 : 46;
+      const x0 = 3, x1 = narrow ? W - 1 : W - 3, CW = x1 - x0;
+      const per = { ministries: narrow ? 2 : 5, cadres: narrow ? 2 : 4 };
+      const HH = { chair: 10, committee: 11, ministries: 10, cadres: 9 };
+      const floors = [], geo = []; let y = 2;
+      M.floors.forEach(f => {
+        const fl = { key: f.key, name: f.name, zh: f.zh, y0: y, rows: [] };
+        y += 1;                                     // label slab
+        const n = per[f.key] || 1, h = HH[f.key] || 10;
+        for (let i = 0; i < f.rooms.length; i += n) {
+          const row = f.rooms.slice(i, i + n);
+          const wts = row.map(r => f.key === "cadres" ? Math.max(2, r.members.length + 1) : 1);
+          const tot = wts.reduce((a, b) => a + b, 0);
+          let x = x0, left = CW;
+          row.forEach((r, j) => {
+            const w = j === row.length - 1 ? left : Math.round(CW * wts[j] / tot);
+            geo.push(furnish(Object.assign({}, r, { X: x, Y: y, w, h, top: f.key === "chair", fi: floors.length })));
+            x += w; left -= w;
+          });
+          fl.rows.push(y);
+          y += h;
+          if (i + n < f.rooms.length) y += 1;       // thin slab between rows of one floor
+        }
+        fl.y1 = y; floors.push(fl);
       });
-      const Hh = y - 1;
-      return { W, H: Hh, rooms: geo, narrow, corridors: rows.slice(0, -1).map((r, i) => i) };
+      floors.forEach((fl, i) => { fl.num = floors.length - i; });
+      return { W, H: y + 1, rooms: geo, narrow, floors, x0, x1 };
     }
     function furnish(r) {
       const K = KIND[r.kind] || KIND.other;
@@ -239,6 +269,41 @@
         r.board = { x: (r.X + r.w - 5) * T, y: r.Y * T + 6, w: 4 * T - 4, h: 16, tx: r.X + r.w - 4, ty: fy0, departures: true };
         r.desks = r.seats;
         return r;
+      }
+      if (r.kind === "chair") {                    // big desk with the approval tray and the seal
+        r.board = null;
+        const cx = Math.round((fx0 + fx1) / 2), dy = fy0 + 3;
+        for (let i = -1; i <= 1; i++) bx(cx + i, dy);
+        const desk = { x: cx * T + 8, y: dy * T + 7, ax: cx, ay: dy - 1, dx: cx - 1, dy, big: true };
+        r.desks = [desk];
+        r.items.push({ kind: "bigdesk", x: (cx - 1) * T, y: dy * T, w: 3 * T, key: dy * T + 8, desk });
+        const sy = fy1 - 1, sx = fx0 + 1;
+        for (let i = 0; i < 3; i++) bx(sx + i, sy);
+        r.items.push({ kind: "sofa", x: sx * T, y: sy * T, w: 3 * T, key: sy * T + 10 });
+        r.trayAt = { x: (cx - 1) * T + 4, y: dy * T - 2 };
+        return r;
+      }
+      if (r.kind === "committee") {                // long red table, seats, one desk per captain
+        r.board = null;
+        const n = Math.max(1, r.members.length), tw = Math.min(fx1 - fx0 - 3, n * 3 + 1), tx = Math.round((fx0 + fx1 + 1) / 2 - tw / 2), ty = fy0 + 1;
+        for (let i = 0; i < tw; i++) { bx(tx + i, ty); bx(tx + i, ty + 1); }
+        r.items.push({ kind: "table", x: tx * T, y: ty * T, w: tw * T, key: ty * T + 2 * T - 2 });
+        r.table = { x: (tx + tw / 2) * T, y: (ty + 1) * T };
+        r.seats = r.members.map((m, i) => { const sx = tx + 1 + Math.round(i * (tw - 2) / Math.max(1, n - 1 || 1)); return { tx: Math.min(tx + tw - 1, sx), ty: ty + 2, face: i % 2 ? -1 : 1 }; });
+        const dyy = ty + 5, span = fx1 - fx0 - 2, step = Math.max(3, Math.floor(span / n));
+        r.members.forEach((m, i) => {
+          const dx = Math.min(fx1 - 2, fx0 + 1 + Math.round((span - step * (n - 1) - 2) / 2) + i * step);
+          bx(dx, dyy); bx(dx + 1, dyy);
+          const desk = { x: dx * T + T, y: dyy * T + 7, ax: dx, ay: dyy - 1, dx, dy: dyy, used: false };
+          r.desks.push(desk); r.items.push({ kind: "desk", x: dx * T, y: dyy * T, key: dyy * T + 8, desk });
+        });
+        if (!r.desks.length) r.desks.push({ x: (fx0 + 2) * T + 8, y: (fy0 + 4) * T + 11, ax: fx0 + 2, ay: fy0 + 4 });
+        return r;
+      }
+      if (r.kind === "general") {                  // filing cabinets + mail cart
+        bx(fx0, fy0 + 1); bx(fx0, fy0 + 2);
+        r.items.push({ kind: "cabinet", x: fx0 * T, y: (fy0 + 1) * T, key: (fy0 + 2) * T + 15 });
+        bx(fx0 + 1, fy1); r.items.push({ kind: "cart", x: (fx0 + 1) * T, y: fy1 * T, key: fy1 * T + 14 });
       }
       // special furniture
       if (r.kind === "mailroom") {
@@ -307,6 +372,8 @@
           });
           if (!o || o.L !== L) { c.L = L; c.x = desk.x; c.y = desk.y; c.path = []; c.goal = null; c.act = "sit"; }
           desk.used = true;
+          c.seat = r.seats && r.kind === "committee" ? r.seats[i] || null : null;
+          if (c.seat) { c.seat.x = c.seat.tx * T + 8; c.seat.y = c.seat.ty * T + 11; }
           C.push(c);
         });
       });
@@ -324,6 +391,7 @@
       const r = c.room, W = c.work;
       c.partner = null;
       if (reduce) { c.act = "sit"; return; }
+      if (c.seat && L.meeting) return go(c, c.seat.tx, c.seat.ty, { act: "meet", dur: 5 + Math.random() * 6, face: c.seat.face });
       if (W.on) {                                   // rush: desk ↔ whiteboard
         if (c.act === "type" && r.board && r.id !== "lobby") {
           const opts = []; for (let dx = -1; dx <= 3; dx++) for (let dy = 0; dy <= 1; dy++) if (walk(r, r.board.tx + dx, r.board.ty + dy) && !C.some(o => o !== c && o.goal && o.goal.bt === (r.board.tx + dx) + "," + (r.board.ty + dy))) opts.push([r.board.tx + dx, r.board.ty + dy]);
@@ -352,7 +420,7 @@
     function update(dt, t) {
       const night = isNight();
       C.forEach(c => {
-        c.work = c.workCache; c.night = night && !c.work.on;
+        c.work = c.workCache; c.night = night && !c.work.on && !(c.seat && L.meeting);
         const speed = c.work.on ? 44 : 24;
         // blink
         c.blinkAt -= dt; if (c.blinkAt <= 0) { c.blinkT = 0.13; c.blinkAt = 2.2 + Math.random() * 3.5; }
@@ -376,6 +444,7 @@
           return;
         }
         // working state changes interrupt long idles / sleep
+        if (c.seat && L.meeting && c.act !== "meet") c.t = Math.min(c.t, 0.2);
         if ((c.work.on && (c.act === "sleep" || c.act === "idle" || c.act === "sit" || c.act === "coffee")) || (!c.night && c.act === "sleep")) c.t = Math.min(c.t, 0.2);
         c.t -= dt;
         if (c.act === "type" || c.act === "board") {
@@ -436,24 +505,39 @@
 
     function drawStatic() {
       stat.width = L.W * T; stat.height = L.H * T + 8;
-      const s = sx;
-      R(s, 0, 0, stat.width, stat.height, "#070914");
-      // building shell
-      R(s, T / 2 - 2, T / 2 - 2, stat.width - T + 4, L.H * T - T / 2 + 4, "#1c2150");
-      R(s, T / 2, T / 2, stat.width - T, L.H * T - T / 2, "#10142f");
-      // corridors (between rows): floor with a tactile guide strip
-      const rowsY = [...new Set(L.rooms.map(r => r.Y + r.h))].sort((a, b) => a - b);
-      rowsY.slice(0, -1).forEach(y => {
-        for (let x = 1; x < L.W - 1; x++) { R(s, x * T, y * T, T, 2 * T, (x % 2) ? "#171b3f" : "#191e44"); }
-        for (let x = T + 4; x < (L.W - 1) * T - 4; x += 4) { R(s, x, y * T + T - 2, 3, 3, "#d9a63a"); R(s, x + 1, y * T + T - 1, 1, 1, "#ffd27a"); }
+      const s = sx, W = stat.width;
+      R(s, 0, 0, W, stat.height, "#070914");
+      R(s, T / 2 - 2, T / 2 - 2, W - T + 4, L.H * T - T / 2 + 4, "#1c2150");
+      R(s, T / 2, T / 2, W - T, L.H * T - T / 2, "#10142f");
+      // floor slabs (concrete band with a gold edge); the first one of each floor carries the label
+      const slabs = new Set();
+      L.floors.forEach(fl => { slabs.add(fl.y0); fl.rows.slice(1).forEach(ry => slabs.add(ry - 1)); });
+      slabs.forEach(sy => {
+        R(s, T / 2, sy * T, W - T, T, "#1a1f47"); R(s, T / 2, sy * T, W - T, 2, "#2c336e");
+        R(s, T / 2, sy * T + T - 2, W - T, 2, "#0b0e26");
+        for (let x = T; x < W - T; x += 6) R(s, x, sy * T + 7, 3, 1, "#232a5c");
       });
+      L.floors.forEach(fl => { R(s, L.x0 * T, fl.y0 * T + 3, 2, T - 6, "#ffb43a"); });
+      // elevator shaft (left) and stairs (right, desktop)
+      const sh0 = (L.floors[0] ? L.floors[0].y0 : 2) * T, sh1 = L.H * T - T / 2;
+      R(s, T, sh0, 2 * T - 4, sh1 - sh0, "#0a0d22"); R(s, T, sh0, 1, sh1 - sh0, "#2c336e"); R(s, 3 * T - 5, sh0, 1, sh1 - sh0, "#2c336e");
+      for (let y = sh0; y < sh1; y += 8) { R(s, T + 4, y, 1, 4, "#1e2450"); R(s, 3 * T - 9, y + 4, 1, 4, "#1e2450"); }
+      L.shaft = { x: T, w: 2 * T - 4, y0: sh0, y1: sh1 };
+      L.floors.forEach(fl => fl.rows.forEach(ry => { const dy = ry * T + 3 * T; R(s, T + 2, dy, 2 * T - 8, 2 * T, "#3a4170"); R(s, T + 3, dy + 1, 2 * T - 10, 2 * T - 1, "#262c58"); R(s, 2 * T - 2, dy + 1, 1, 2 * T - 1, "#10142f"); R(s, T + 6, dy - 5, 4, 3, "#0b0e1f"); }));
+      if (!L.narrow) {
+        const st0 = (L.W - 3) * T;
+        L.floors.forEach(fl => fl.rows.forEach((ry, i) => {
+          const h = (L.rooms.find(r => r.Y === ry) || { h: 10 }).h;
+          R(s, st0, ry * T, 2 * T, h * T, "#141838");
+          for (let k = 0; k < h * 2; k++) { const yy = ry * T + k * 8, xx = st0 + ((k % 8) < 4 ? (k % 4) * 7 : (3 - k % 4) * 7); R(s, xx + 2, yy + 2, 9, 3, "#2a3168"); R(s, xx + 2, yy + 2, 9, 1, "#3d4590"); }
+        }));
+      }
       L.rooms.forEach(r => drawRoom(s, r));
       // roof LED line + sign plate
-      for (let x = T / 2; x < stat.width - T / 2; x += 3) R(s, x, T / 2 - 4, 2, 2, (x / 3) % 2 ? "#ffb43a" : "#7a5320");
-      const pw = 4 * T, r0 = L.rooms[0], pl = r0 && r0.plate;
-      L.hqX = L.narrow ? stat.width - T - pw / 2 : stat.width / 2;
-      if (!L.narrow && pl && Math.abs(L.hqX - (pl.x + pl.w / 2)) < (pl.w + pw) / 2 + 4) L.hqX = pl.x + pl.w + 8 + pw / 2;
-      R(s, L.hqX - pw / 2, 0, pw, T - 2, "#0b0e1f"); R(s, L.hqX - pw / 2, T - 3, pw, 1, "#ffb43a");
+      for (let x = T / 2; x < W - T / 2; x += 3) R(s, x, T / 2 - 4, 2, 2, (x / 3) % 2 ? "#ffb43a" : "#7a5320");
+      const pw = 5 * T;
+      L.hqX = W / 2;
+      R(s, L.hqX - pw / 2, 2, pw, T + 4, "#0b0e1f"); R(s, L.hqX - pw / 2, T + 5, pw, 1, "#ffb43a"); R(s, L.hqX - pw / 2, 2, pw, 1, "#b3202a");
       staticAt = now();
     }
     function drawRoom(s, r) {
@@ -479,7 +563,21 @@
       // windows on the top row (or shelves/posters elsewhere)
       const wx0 = r.board ? r.board.x + r.board.w + 8 : x + 8;
       const wx1 = (r.id === "lobby" ? r.board.x - 8 : (r.coffee ? r.coffee.tx * T - 6 : x + w - 8));
-      if (r.kind === "mailroom" || r.kind === "workshop") {
+      if (r.kind === "committee" || r.kind === "general") {   // red banner (+ bulletin board in the General Office)
+        const bw0 = r.kind === "general" ? Math.min(6 * T, Math.max(3 * T, (wx1 - wx0) / 2)) : Math.min(14 * T, wx1 - wx0 - 8);
+        const bxp = r.kind === "general" ? wx0 : Math.round(x + w / 2 - bw0 / 2);
+        R(s, bxp, y + 7, bw0, 12, "#b3202a"); R(s, bxp, y + 7, bw0, 1, "#e8b34a"); R(s, bxp, y + 18, bw0, 1, "#e8b34a");
+        for (let i = bxp + 6; i < bxp + bw0 - 6; i += 9) { R(s, i, y + 11, 5, 1, "#ffd76a"); R(s, i + 2, y + 10, 1, 4, "#ffd76a"); }
+        r.banner = { x: bxp, y: y + 7, w: bw0, h: 12 };
+        if (r.kind === "general") {
+          const cx0 = bxp + bw0 + 10, cw = Math.max(0, Math.min(5 * T, wx1 - cx0));
+          if (cw > 20) {
+            R(s, cx0 - 1, y + 5, cw + 2, 23, "#6b4a30"); R(s, cx0, y + 6, cw, 21, "#b98a55");
+            const rr = rng(hash(r.id) + 3);
+            for (let i = 0; i < Math.floor(cw / 9); i++) { const px = cx0 + 2 + i * 9 + Math.floor(rr() * 2), py = y + 8 + Math.floor(rr() * 8); R(s, px, py, 7, 8, pick(rr, ["#f4efe6", "#ffd27a", "#f2a9b8", "#cfe0ff"])); R(s, px + 3, py, 1, 1, "#d8322a"); R(s, px + 1, py + 3, 4, 1, "#8c90a8"); }
+          }
+        }
+      } else if (r.kind === "mailroom" || r.kind === "workshop") {
         for (let wx = wx0; wx + 26 <= wx1; wx += 34) {
           if (r.kind === "mailroom") {                // pigeonholes
             R(s, wx, y + 7, 26, 21, "#5a3e2a"); R(s, wx + 1, y + 8, 24, 19, "#3a281c");
@@ -498,7 +596,14 @@
           }
         }
       } else if (r.top) {
+        if (r.kind === "chair") {                    // a red banner over the desk, windows either side
+          const bw0 = 5 * T, bxp = Math.round(x + w / 2 - bw0 / 2);
+          R(s, bxp, y + 6, bw0, 14, "#b3202a"); R(s, bxp, y + 6, bw0, 1, "#ffcf5a"); R(s, bxp, y + 19, bw0, 1, "#ffcf5a");
+          R(s, bxp + bw0 / 2 - 4, y + 9, 8, 8, "#ffcf5a"); R(s, bxp + bw0 / 2 - 3, y + 10, 6, 6, "#b3202a"); R(s, bxp + bw0 / 2 - 1, y + 11, 2, 4, "#ffcf5a");
+          r.banner = { x: bxp, y: y + 6, w: bw0, h: 14 };
+        }
         for (let wx = wx0; wx + 22 <= wx1; wx += 30) {
+          if (r.banner && wx + 24 > r.banner.x - 4 && wx < r.banner.x + r.banner.w + 4) continue;
           R(s, wx - 1, y + 6, 24, 21, "#0d1029");
           s.drawImage(sky, wx, 0, 22, 2 * T, wx, y + 7, 22, 19);
           R(s, wx + 10, y + 7, 2, 19, "#0d1029"); R(s, wx - 1, y + 26, 24, 2, "#4a52a0");
@@ -550,6 +655,27 @@
 
     function drawItem(c, it, t) {
       const x = it.x, y = it.y;
+      if (it.kind === "bigdesk") {                   // the Chairman's desk: tray left, seal right
+        R(c, x, y + 3, it.w, 8, "#6b2a22"); R(c, x, y + 3, it.w, 1, "#9a4a3a"); R(c, x, y + 11, it.w, 5, "#4a1c16");
+        R(c, x + 2, y + 15, 3, 1, "#2a0e0a"); R(c, x + it.w - 5, y + 15, 3, 1, "#2a0e0a"); R(c, x + 2, y + 10, it.w - 4, 1, "#ffcf5a");
+        R(c, x + 3, y - 1, 11, 5, "#c9ccd8"); R(c, x + 4, y, 9, 3, "#8c90a8");                   // tray
+        const n = Math.min(5, L.inbox || 0); for (let i = 0; i < n; i++) R(c, x + 4, y - i * 1 + 1, 9, 1, i % 2 ? "#f4efe6" : "#ffd27a");
+        R(c, x + it.w - 12, y, 6, 4, "#d8322a"); R(c, x + it.w - 11, y - 3, 4, 3, "#7a2a24"); R(c, x + it.w - 10, y - 4, 2, 1, "#ffcf5a");   // seal
+        R(c, x + it.w / 2 - 4, y + 1, 8, 2, "#f4efe6"); R(c, x + it.w / 2 - 2, y + 1, 2, 2, "#d8322a");                  // a stamped page
+        return;
+      }
+      if (it.kind === "table") {                    // the long committee table
+        R(c, x, y + 4, it.w, 2 * T - 6, "#8a1c24"); R(c, x, y + 4, it.w, 2, "#e8b34a"); R(c, x, y + 2 * T - 4, it.w, 2, "#5a1016");
+        for (let i = x + 10; i < x + it.w - 10; i += 24) { R(c, i, y + 10, 6, 4, "#f4efe6"); R(c, i + 1, y + 11, 4, 1, "#8c90a8"); R(c, i + 8, y + 9, 2, 5, "#c9ccd8"); }
+        R(c, x + it.w / 2 - 5, y + 8, 10, 8, "#2f7a48"); R(c, x + it.w / 2 - 3, y + 6, 6, 3, "#5fd39a");               // flowers in the middle
+        R(c, x + 2, y + 2 * T - 2, 2, 2, "#3a0a0e"); R(c, x + it.w - 4, y + 2 * T - 2, 2, 2, "#3a0a0e");
+        return;
+      }
+      if (it.kind === "cabinet") {                  // filing cabinets
+        R(c, x + 1, y - 6, 14, 22, "#5b6080"); R(c, x + 2, y - 5, 12, 20, "#3e4364");
+        for (let j = 0; j < 4; j++) { R(c, x + 3, y - 4 + j * 5, 10, 4, "#4a5078"); R(c, x + 6, y - 2 + j * 5, 4, 1, "#c9ccd8"); }
+        return;
+      }
       if (it.kind === "desk") {
         const d = it.desk, occ = C.find(k => k.desk === d && Math.abs(k.x - d.x) < 1 && Math.abs(k.y - d.y) < 1 && (k.act === "type" || k.act === "sleep" || k.act === "sit"));
         R(c, x + 1, y + 4, 2 * T - 2, 6, "#7a5641"); R(c, x + 1, y + 4, 2 * T - 2, 1, "#9a7154");
@@ -642,7 +768,7 @@
       t = t / 1000;
       const W = L.W * T, Hh = L.H * T + 8;
       if (buf.width !== W || buf.height !== Hh) { buf.width = W; buf.height = Hh; }
-      const key = L.W + ":" + madridHour() + ":" + M.rooms.map(r => r.id + r.members.length).join();
+      const key = L.W + ":" + madridHour() + ":" + M.rooms.map(r => r.id + r.members.length).join() + ":" + (L.inbox || 0);
       if (key !== staticKey || now() - staticAt > 6e4) { drawSky(); drawStatic(); staticKey = key; }
       bx.drawImage(stat, 0, 0);
       const h = madridHour(), dark = skyColors(h)[2];
@@ -666,10 +792,12 @@
       C.forEach(k => { if (k.x >= V.x0 && k.x <= V.x1 && k.y >= V.y0 && k.y <= V.y1 + 8) list.push({ k: k.y + 0.1, cr: k }); });
       list.sort((a, b) => a.k - b.k);
       list.forEach(e => e.it ? drawItem(bx, e.it, t) : drawCreature(bx, e.cr, t));
+      drawElevator(bx, t);
+      drawFlights(bx, t);
       P.forEach(p => { bx.globalAlpha = Math.max(0, Math.min(1, p.life * 2)); R(bx, p.x, p.y, 1, 1, p.c); });
       bx.globalAlpha = 1;
       // empty offices: dim + "coming soon"
-      L.rooms.forEach(r => { if (!r.members.length && r.id !== "lobby") { bx.globalAlpha = 0.55; R(bx, r.X * T + 3, r.Y * T + 6, r.w * T - 6, r.h * T - 10, "#070914"); bx.globalAlpha = 1; } });
+      L.rooms.forEach(r => { if (!r.members.length && r.id !== "lobby") { bx.globalAlpha = r.captain ? 0.3 : 0.55; R(bx, r.X * T + 3, r.Y * T + 6, r.w * T - 6, r.h * T - 10, "#070914"); bx.globalAlpha = 1; } });
       // night tint
       if (dark === 3) { bx.globalAlpha = 0.18; R(bx, 0, 0, W, Hh, "#0a0b30"); bx.globalAlpha = 1; }
       // blit
@@ -678,6 +806,60 @@
       const ox = Math.round(camX * dpr), oy = Math.round(camY * dpr);
       ctx.drawImage(buf, 0, 0, W, Hh, -ox, -oy, W * scale, Hh * scale);
       ctx.save(); ctx.translate(-ox, -oy); hires(t); ctx.restore();
+    }
+
+    /* elevator: the car visits every floor, top to bottom and back */
+    function drawElevator(c, t) {
+      const sh = L.shaft; if (!sh) return;
+      const stops = []; L.floors.forEach(fl => fl.rows.forEach(ry => stops.push(ry * T + 3 * T)));
+      if (!stops.length) return;
+      const seq = stops.concat(stops.slice(1, -1).reverse()), leg = 5, n = seq.length;
+      const tt = reduce ? 0 : t % (leg * n), i = Math.floor(tt / leg), f = tt / leg - i;
+      const a = seq[i], b = seq[(i + 1) % n], k = f < 0.6 ? 0 : (f - 0.6) / 0.4, e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      const cy = Math.round(a + (b - a) * e);
+      R(c, sh.x + sh.w / 2 - 1, sh.y0, 1, cy - sh.y0, "#5b6080");
+      R(c, sh.x + 2, cy, sh.w - 4, 2 * T - 2, "#8c90a8"); R(c, sh.x + 3, cy + 1, sh.w - 6, 2 * T - 4, "#c9ccd8");
+      R(c, sh.x + 5, cy + 4, sh.w - 10, 8, "#ffd27a"); R(c, sh.x + sh.w / 2 - 1, cy + 1, 1, 2 * T - 4, "#8c90a8");
+    }
+    /* memos: small paper planes between agents (sender → recipient), along the hierarchy */
+    const flights = [];
+    let memoCursor = 0, memoTick = 0;
+    function posOf(id) {
+      if (id === "chair") { const k = C.find(c => c.chair); return k ? { x: k.x, y: k.y - 10, fi: k.room.fi } : null; }
+      if (id === "all") { const r = L.rooms.find(x => x.kind === "committee"); return r && r.table ? { x: r.table.x, y: r.table.y - 4, fi: r.fi } : null; }
+      const k = C.find(c => c.id === id) || C.find(c => c.agent && c.agent.id === id && c.lead); return k ? { x: k.x, y: k.y - 10, fi: k.room.fi } : null;
+    }
+    function launchFlights(ts) {
+      if (reduce || !M || !M.memos.length) return;
+      if (ts - memoTick < 1400) return; memoTick = ts;
+      const fresh = M.memos.filter(m => now() - m.t < MEMO_MS); if (!fresh.length) return;
+      const m = fresh[memoCursor++ % fresh.length];
+      if (flights.some(f => f.from === m.from)) return;
+      const a = posOf(m.from), b = posOf(m.to || "all"); if (!a || !b || (Math.abs(a.x - b.x) < 4 && Math.abs(a.y - b.y) < 4)) return;
+      const pts = [a];
+      if (a.fi !== b.fi && L.shaft) { const sx0 = L.shaft.x + L.shaft.w + 6; pts.push({ x: sx0, y: a.y - 8 }, { x: sx0, y: b.y - 8 }); }
+      else pts.push({ x: (a.x + b.x) / 2, y: Math.min(a.y, b.y) - 26 });
+      pts.push(b);
+      let len = 0; for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+      flights.push({ from: m.from, pts, len, t0: ts, d: Math.max(2200, Math.min(6000, len * 9)) });
+    }
+    function along(f, k) {
+      let d = k * f.len;
+      for (let i = 1; i < f.pts.length; i++) { const p = f.pts[i - 1], q = f.pts[i], l = Math.hypot(q.x - p.x, q.y - p.y); if (d <= l || i === f.pts.length - 1) { const u = l ? Math.min(1, d / l) : 1; return { x: p.x + (q.x - p.x) * u, y: p.y + (q.y - p.y) * u, dx: q.x - p.x }; } d -= l; }
+      return f.pts[f.pts.length - 1];
+    }
+    function drawFlights(c, t) {
+      const ts = t * 1000;
+      launchFlights(ts);
+      for (let i = flights.length - 1; i >= 0; i--) {
+        const f = flights[i], k = (ts - f.t0) / f.d;
+        if (k >= 1) { flights.splice(i, 1); continue; }
+        const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        for (let j = 1; j <= 4; j++) { const q = along(f, Math.max(0, e - j * 0.025)); c.globalAlpha = 0.5 - j * 0.1; R(c, q.x, q.y, 1, 1, "#ffd27a"); }
+        c.globalAlpha = 1;
+        const p = along(f, e), dir = (p.dx || 1) >= 0 ? 1 : -1, x = Math.round(p.x), y = Math.round(p.y + Math.sin(ts / 180) * 1);
+        R(c, x - 3, y, 7, 2, "#f4efe6"); R(c, x - 3 * dir, y - 1, 3, 1, "#f4efe6"); R(c, x + 3 * dir, y + 1, 1, 1, "#c9ccd8"); R(c, x, y + 1, 1, 1, "#d8322a");
+      }
     }
 
     /* hi-res overlay: plates, labels, bubbles */
@@ -691,7 +873,21 @@
       ctx.textBaseline = "middle"; ctx.textAlign = "center";
       // HQ sign
       ctx.font = font(Math.min(12, 5 * cssScale)); ctx.fillStyle = "#ffb43a";
-      ctx.fillText("本部 · HQ", L.hqX * s, (T - 2) / 2 * s);
+      ctx.fillText("中央本部 · HQ", L.hqX * s, (T / 2 + 3) * s);
+      ctx.textAlign = "left";
+      L.floors.forEach(fl => {
+        const yy = (fl.y0 * T + T / 2 - 1) * s; if (yy < (camY - 40) * dpr || yy > (camY + vh + 40) * dpr) return;
+        const fpx = Math.max(8, Math.min(12, 4.2 * cssScale));
+        ctx.font = font(fpx, 700); ctx.fillStyle = "#ffb43a";
+        const lab = fl.num + "F", lx = (L.x0 * T + 6) * s; ctx.fillText(lab, lx, yy);
+        const lw = ctx.measureText(lab).width, first = L.rooms.find(r => r.Y === fl.y0 + 1);
+        const room = ((first && first.plate ? first.plate.x : L.x1 * T) - 6) * s - (lx + lw + 8 * dpr);
+        ctx.font = font(fpx); ctx.fillStyle = "#c9ccd8";
+        const full = String(fl.name).toUpperCase() + " · " + fl.zh;
+        const txt = ctx.measureText(full).width <= room ? full : ctx.measureText(fl.zh).width <= room ? fl.zh : "";
+        if (txt) ctx.fillText(txt, lx + lw + 8 * dpr, yy);
+      });
+      ctx.textAlign = "center";
       const V = viewWorld(40);
       L.rooms.forEach(r => {
         if ((r.X + r.w) * T < V.x0 || r.X * T > V.x1 || (r.Y + r.h) * T < V.y0 || r.Y * T - 10 > V.y1) return;
@@ -705,7 +901,8 @@
         ctx.fillText(label, cx + (r.live ? 4 * s : 0), cy); ctx.restore();
         if (!r.members.length && r.id !== "lobby") {
           const mx = (r.X + r.w / 2) * T * s, my = (r.Y + r.h / 2 + 1) * T * s;
-          ctx.font = font(fs + 1); const tx = "coming soon · 準備中", tw = ctx.measureText(tx).width + 18 * dpr;
+          const capA = r.captain && M.agents.find(a => a.id === r.captain);
+          ctx.font = font(fs + 1); const tx = capA ? "minister upstairs ↑" : "coming soon · 準備中", tw = ctx.measureText(tx).width + 18 * dpr;
           pill(mx - tw / 2, my - 11 * dpr, tw, 22 * dpr, "rgba(11,14,31,.85)", "rgba(255,180,58,.35)");
           ctx.fillStyle = "#c9ccd8"; ctx.fillText(tx, mx, my);
         }
@@ -717,6 +914,9 @@
           ctx.fillText(txt, b.x * s + b.w * s - off + (reduce ? -b.w * s + 4 * dpr : 0), (b.y + 6) * s); ctx.restore(); ctx.textAlign = "center";
         }
       });
+      // the Chairman's approval tray count
+      const ch = L.rooms.find(r => r.kind === "chair");
+      if (ch && ch.trayAt && L.inbox) { const tx0 = (ch.trayAt.x + 4) * s, ty0 = (ch.trayAt.y - 8) * s; ctx.font = font(fs - 1, 700); const tl = String(L.inbox), tw = ctx.measureText(tl).width + 10 * dpr; pill(tx0 - tw / 2, ty0 - 8 * dpr, tw, 16 * dpr, "#d8322a", "#ffcf5a"); ctx.fillStyle = "#fff4d6"; ctx.fillText(tl, tx0, ty0); }
       // name tags + bubbles
       ctx.font = font(fs);
       const placed = [];
@@ -735,7 +935,7 @@
           ctx.fillStyle = "#b9c3ff"; ctx.font = font(fs + 1);
           for (let i = 0; i < 3; i++) { const ph = ((reduce ? 0.3 : t * 0.6) + i / 3) % 1; ctx.globalAlpha = reduce ? 0.8 : 1 - ph; ctx.fillText("z", x + (6 + ph * 10) * dpr + i * 3 * dpr, by - ph * 18 * dpr); }
           ctx.globalAlpha = 1; ctx.font = font(fs);
-        } else if (k.act === "chat" && k.partner) {
+        } else if ((k.act === "chat" && k.partner) || (k.act === "meet" && (reduce || Math.sin(t * 0.9 + k.phase * 3) > 0.2))) {
           const bw = 26 * dpr, bh = 15 * dpr; pill(x - bw / 2, by - bh, bw, bh, "#f4efe6");
           ctx.fillStyle = "#0b0e1f"; ctx.fillText(".".repeat(1 + Math.floor((reduce ? 2 : t * 3 + k.phase) % 3)), x, by - bh / 2 - 2 * dpr);
         } else if (k.act === "board" && k.work.on) {
@@ -756,12 +956,13 @@
     function size() {
       const full = wrap.clientWidth; if (!full) return false;
       const narrow = full < 640;
-      if (!L || L.narrow !== narrow) { L = layout(narrow); syncCreatures(); staticKey = ""; camInit = false; }
+      if (!L || L.narrow !== narrow) { L = layout(narrow); syncCreatures(); staticKey = ""; camInit = false; renderFloors(); }
       dpr = Math.min(3, window.devicePixelRatio || 1);
       const W = L.W * T, Hh = L.H * T + 8;
-      cssScale = narrow ? 1.25 : full >= 1000 ? 2 : 1.75;         // rooms keep a fixed comfortable size
+      const natural = narrow ? 1.25 : full >= 1000 ? 2 : 1.75;
+      cssScale = Math.max(narrow ? 0.95 : 1.2, Math.min(natural, full / W));   // the tower fits the width; floors scroll vertically
       worldCW = W * cssScale; worldCH = Hh * cssScale;
-      const maxH = narrow ? Math.max(340, Math.round(innerHeight * 0.62)) : Math.max(420, innerHeight - 270);
+      const maxH = narrow ? Math.max(380, Math.round(innerHeight * 0.68)) : Math.max(460, innerHeight - 250);
       vw = full; vh = Math.round(Math.min(worldCH, maxH));
       cv.style.width = vw + "px"; cv.style.height = vh + "px";
       const bw = Math.round(vw * dpr), bh = Math.round(vh * dpr);
@@ -776,7 +977,25 @@
     let camX = 0, camY = 0, camInit = false, worldCW = 1, worldCH = 1, vw = 1, vh = 1;
     let drag = null, vel = null, glide = null, pending = 0, hintGone = false;
     try { hintGone = sessionStorage.getItem("hq.bld.dragged") === "1"; } catch (e) {}
-    const hint = document.createElement("div"); hint.className = "bld__drag"; hint.setAttribute("aria-hidden", "true"); hint.textContent = "drag to look around"; wrap.appendChild(hint);
+    const hint = document.createElement("div"); hint.className = "bld__drag"; hint.setAttribute("aria-hidden", "true"); hint.textContent = "scroll or drag to go down the chain of command"; wrap.appendChild(hint);
+    const fbar = document.createElement("nav"); fbar.className = "bld__floors"; fbar.setAttribute("aria-label", "Floors"); wrap.appendChild(fbar);
+    let curFloor = -1, pickedFloor = null;
+    function floorCam(fl) { return fl.y0 * T * cssScale - 6; }
+    function renderFloors() {
+      if (!L || !L.floors) return;
+      setHTML(fbar, L.floors.map((fl, i) => `<button type="button" data-fl="${i}" title="${esc(fl.name + " · " + fl.zh)}" aria-label="${esc(fl.num + "F " + fl.name)}"><b>${fl.num}F</b><span>${esc(fl.zh)}</span></button>`).join(""));
+      curFloor = -1; markFloor();
+    }
+    function markFloor() {
+      if (!L || !L.floors) return;
+      if (pickedFloor != null) { if (pickedFloor !== curFloor) { curFloor = pickedFloor; fbar.querySelectorAll("[data-fl]").forEach(b => b.classList.toggle("is-on", +b.dataset.fl === curFloor)); } return; }
+      const mid = (camY + vh * 0.35) / cssScale / T; let idx = 0;
+      L.floors.forEach((fl, i) => { if (mid >= fl.y0) idx = i; });
+      if (worldCH > vh + 1 && camY >= worldCH - vh - 2) { const last = L.floors.length - 1; if (L.floors[last].y0 * T * cssScale < camY + vh) idx = last; }
+      if (idx === curFloor) return; curFloor = idx;
+      fbar.querySelectorAll("[data-fl]").forEach(b => b.classList.toggle("is-on", +b.dataset.fl === idx));
+    }
+    fbar.addEventListener("click", e => { const b = e.target.closest("[data-fl]"); if (!b || !L) return; const fl = L.floors[+b.dataset.fl]; if (fl) { dismissHint(); pickedFloor = +b.dataset.fl; panTo(camX, floorCam(fl)); markFloor(); } });
     const clampAx = (c, world, view) => world <= view + 1 ? -(view - world) / 2 : Math.max(0, Math.min(world - view, c));
     const canPan = () => worldCW > vw + 1 || worldCH > vh + 1;
     function viewWorld(m) { return { x0: camX / cssScale - m, x1: (camX + vw) / cssScale + m, y0: camY / cssScale - m, y1: (camY + vh) / cssScale + m }; }
@@ -790,6 +1009,7 @@
       wrap.style.setProperty("--ft", worldCH > vh + 1 && camY > 2 ? 1 : 0);
       wrap.style.setProperty("--fb", worldCH > vh + 1 && camY < worldCH - vh - 2 ? 1 : 0);
       hint.classList.toggle("on", pan && !hintGone);
+      markFloor();
       if (!quiet) redraw();
     }
     function redraw() {                             // the loop redraws anyway; otherwise draw once on the next frame
@@ -827,23 +1047,35 @@
     function refreshStatus() {
       if (!M) return;
       const work = new Map();
-      M.agents.forEach(a => { const m = M.members.find(x => x.agent === a); const room = L && L.rooms.find(r => r.id === (m && m.office)); work.set(a.id, workInfo(a, room)); });
-      C.forEach(k => { k.workCache = work.get(k.agent.id) || { on: false }; k.work = k.workCache; });
-      if (L) L.rooms.forEach(r => { r.live = r.members.some(m => (work.get(m.agent.id) || {}).on); });
+      M.agents.forEach(a => { const m = M.members.find(x => x.agent === a && x.lead); work.set(a.id, workInfo(a, { kind: m && m.homeKind })); });
+      const sec = M.agents.find(a => a.id === "a_sec");
+      if (L) {
+        const pr = sec && prevRun(sec), nx = sec && safeNext(sec), ls = sec && lastOf(sec);
+        L.meeting = !!(sec && ((ls && ls.status === "running") || (pr && now() - pr < WORK_MS && !(ls && Date.parse(ls.at) >= pr)) || (nx && nx - now() < WORK_MS)));
+        let inbox = null; try { inbox = H.needs ? H.needs() : null; } catch (e) { inbox = null; }
+        if (inbox == null) inbox = (Array.isArray(D().pipeline) ? D().pipeline : []).filter(p => p && p.stage === "draft").length + ((S.prs || []).length || 0);
+        if (L.inbox !== inbox) { L.inbox = inbox; staticKey = ""; }
+      }
+      C.forEach(k => { k.workCache = k.chair ? { on: false } : (work.get(k.agent.id) || { on: false }); k.work = k.workCache; });
+      if (L) L.rooms.forEach(r => { r.live = r.members.some(m => (work.get(m.agent.id) || {}).on) || (r.kind === "committee" && L.meeting); });
       if (L) L.squashed = (Array.isArray(D().agentLog) ? D().agentLog : []).filter(e => e && e.agent === "a_bugs" && /\bfix(ed)?\b/i.test(e.text || "") && !/^\s*\d+ pages/i.test(e.text || "")).length;
       // legend + next departure
       let next = null, nextA = null;
       M.agents.forEach(a => { const t = safeNext(a); if (t && (!next || t < next)) { next = t; nextA = a; } });
       const working = M.agents.filter(a => (work.get(a.id) || {}).on).length;
       if (L) L.nextTxt = next ? `NEXT ${fmt(new Date(next), { hour: "2-digit", minute: "2-digit" })}  ${String(nextA.name || "").toUpperCase()}` : "NO DEPARTURES SCHEDULED";
-      setHTML($("#bldLegend"), `<span class="bld__stat"><b>${M.agents.length}</b> agent${M.agents.length === 1 ? "" : "s"}</span><span class="sep">·</span>
+      setHTML($("#bldLegend"), `<span class="bld__stat">主席 <b>${esc(M.chairA.name)}</b></span><span class="sep">·</span>
+        <span class="bld__stat"><b>${M.members.filter(m => m.captain).length}</b> on the Standing Committee</span><span class="sep">·</span>
+        <span class="bld__stat"><b>${M.agents.length}</b> agent${M.agents.length === 1 ? "" : "s"}</span><span class="sep">·</span>
         <span class="bld__stat"><b>${M.members.length}</b> creatures</span><span class="sep">·</span>
         <span class="bld__stat"><i class="dot ${working ? "live" : "idle"}"></i><b>${working}</b> working now</span><span class="sep">·</span>
+        ${L && L.meeting ? `<span class="bld__stat"><i class="dot live"></i>committee in session</span><span class="sep">·</span>` : ""}
         <span class="bld__stat">next shift ${next ? `in <b data-cd="${next}">${esc(dur(next - now()))}</b> <span class="dim">· ${esc(nextA.name)}</span>` : "<span class=\"dim\">none scheduled</span>"}</span>`);
       setHTML($("#bldRooms"), M.rooms.map(r => {
         const live = M.members.some(m => m.office === r.id && (work.get(m.agent.id) || {}).on);
-        return `<button type="button" class="bld__chip${r.members.length || r.id === "lobby" ? "" : " is-empty"}" data-room="${esc(r.id)}"><i class="dot ${live ? "live" : r.members.length ? "idle" : "off"}"></i><span class="bld__jp">${esc(r.jp || "")}</span> ${esc(r.name || r.id)} <small>${r.members.length || "—"}</small></button>`;
+        return `<button type="button" class="bld__chip${r.members.length || r.id === "lobby" || r.captain ? "" : " is-empty"}" data-room="${esc(r.id)}"><i class="dot ${live ? "live" : r.members.length ? "idle" : "off"}"></i><span class="bld__jp">${esc(r.jp || "")}</span> ${esc(r.name || r.id)} <small>${r.members.length || "—"}</small></button>`;
       }).join(""));
+      renderFloors();
       if (panelRoom) openRoom(panelRoom, true);
       if (pinned) showCard(pinned, true);
     }
@@ -871,9 +1103,17 @@
       return `${isNaN(t) ? "" : esc(ago(t)) + " · "}${esc(l.summary || l.status || "")}${l.found != null && l.found !== "" ? ` <span class="bld__found">found ${esc(l.found)}</span>` : ""}`;
     }
     function showCard(k, keep) {
+      if (k.chair) {
+        const fresh = M.memos.filter(m => now() - m.t < MEMO_MS).length;
+        const ch = setHTML(card, `<div class="bld__cardtop">${mini(k.species)}<div><b>${esc(k.name)}</b><small>${esc(M.chairA.title)} · ${esc(M.chairA.titleZh)}</small></div>${pinned === k ? `<button type="button" class="bld__x" data-close="card" aria-label="Close">×</button>` : ""}</div>
+          <p>${esc(M.chairA.what)}</p>
+          <dl><dt>waiting</dt><dd><b>${esc(L.inbox || 0)}</b>&nbsp;for your approval</dd><dt>memos</dt><dd>${esc(fresh)} in the last 48 h</dd></dl>`);
+        if (ch) paintMinis(card); card.hidden = false; placeCard(k); if (!keep) card.classList.toggle("is-pinned", pinned === k); return;
+      }
       const a = k.agent, nx = safeNext(a), [dot, st] = statusOf(k);
       const changed = setHTML(card, `<div class="bld__cardtop">${mini(k.species)}<div><b>${esc(k.name)}</b><small>${esc(k.lead ? (k.role || "agent lead") : (k.role || "crew"))}</small></div>${pinned === k ? `<button type="button" class="bld__x" data-close="card" aria-label="Close">×</button>` : ""}</div>
-        ${k.lead ? "" : `<div class="bld__crewof">crew of <b>${esc(a.name || a.id)}</b></div>`}
+        ${k.lead && k.title ? `<div class="bld__crewof">${esc(k.title)}${k.titleZh ? ` · <span class="bld__jp">${esc(k.titleZh)}</span>` : ""}${a.reportsTo ? ` · reports to <b>${esc(a.reportsTo === "chair" ? "the Chairman" : ((M.agents.find(x => x.id === a.reportsTo) || {}).title || a.reportsTo))}</b>` : ""}</div>` : ""}
+        ${k.lead ? "" : `<div class="bld__crewof">cadre · reports to <b>${esc(a.title || a.name || a.id)}</b></div>`}
         ${a.what ? `<p>${esc(a.what)}</p>` : ""}
         <dl><dt>status</dt><dd><i class="dot ${dot}"></i>${esc(st)}</dd>
         <dt>last run</dt><dd>${lastLine(a)}</dd>
@@ -898,21 +1138,27 @@
       panelRoom = id;
       const on = a => { const k = C.find(c => c.id === a.id); return k && k.work && k.work.on ? 1 : 0; };
       const agents = M.agents.filter(a => M.members.some(m => m.agent === a && m.office === id)).sort((a, b) => on(b) - on(a));
+      const showMemos = r.kind === "chair" || r.kind === "general" || r.kind === "committee";
+      const nm = id2 => id2 === "chair" ? M.chairA.name + " (Chairman)" : id2 === "all" ? "everyone" : ((M.agents.find(a => a.id === id2) || {}).name || id2);
+      const memoHTML = showMemos ? `<h4>Memos <span class="bld__jp">公文</span></h4><ol class="bld__log bld__memos">${M.memos.slice(0, 10).map(m => `<li><time>${esc(fmt(new Date(m.t), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))}</time><span><b>${esc(m.subject || "memo")}</b><small>${esc(nm(m.from))} → ${esc(nm(m.to || "all"))}</small>${m.text ? `<em>${esc(m.text)}</em>` : ""}</span></li>`).join("") || `<li class="dim">No memos yet.</li>`}</ol>` : "";
       const aids = new Set(agents.map(a => a.id));
       const log = (Array.isArray(D().agentLog) ? D().agentLog : []).filter(e => e && (id === "lobby" || e.office === id || aids.has(e.agent)))
         .map(e => Object.assign({ t: Date.parse(e.at) }, e)).sort((a, b) => (b.t || 0) - (a.t || 0)).slice(0, 30);
       const byId = new Map(M.agents.map(a => [a.id, a]));
       const changed = setHTML(panel, `<button type="button" class="bld__x" data-close="panel" aria-label="Close">×</button>
         <div class="bld__ph"><small>${esc(r.jp || "")}</small><h3>${esc(r.name || r.id)}</h3>
-        <span class="dim">${r.members.length ? `${r.members.length} creature${r.members.length === 1 ? "" : "s"} · ${agents.length} agent${agents.length === 1 ? "" : "s"}` : "empty for now: coming soon"}</span></div>
+        <span class="dim">${r.kind === "chair" ? `${esc(M.chairA.what)} · ${esc(L.inbox || 0)} waiting` : r.members.length ? `${r.members.length} creature${r.members.length === 1 ? "" : "s"} · ${agents.length} agent${agents.length === 1 ? "" : "s"}${r.kind === "committee" && L.meeting ? " · in session" : ""}` : r.captain ? `led by ${esc(((M.agents.find(a => a.id === r.captain) || {}).title) || r.captain)}, who sits on the Standing Committee` : "empty for now: coming soon"}</span></div>
+        ${r.kind === "chair" ? memoHTML : ""}
         ${agents.map(a => {
           const lead = C.find(k => k.id === a.id) || { agent: a, work: { on: false }, act: "" }, [dot, st] = statusOf(lead), nx = safeNext(a);
-          const crew = M.members.filter(m => m.agent === a);
+          const crew = M.members.filter(m => m.agent === a && m.office === id);
           return `<section class="bld__agent"><div class="bld__ah"><i class="dot ${dot}"></i><b>${esc(a.name || a.id)}</b><span class="dim">${esc(st)}</span></div>
+            ${a.title ? `<div class="bld__title">${esc(a.title)}${a.titleZh ? ` · <span class="bld__jp">${esc(a.titleZh)}</span>` : ""}</div>` : ""}
             ${a.what ? `<p>${esc(a.what)}</p>` : ""}
             <div class="bld__meta"><span>last: ${lastLine(a)}</span><span>next: ${nx ? `<b data-cd="${nx}">${esc(dur(nx - now()))}</b>` : "<span class=\"dim\">—</span>"}</span></div>
             <ul class="bld__crew">${crew.map(m => `<li data-cr="${esc(m.id)}" tabindex="0">${mini(m.species)}<span><b>${esc(m.name)}</b><small>${esc(m.role || (m.lead ? "lead" : "crew"))}</small></span></li>`).join("")}</ul></section>`;
-        }).join("") || `<div class="empty">No agents work here yet. Add one with <code>office: "${esc(r.id)}"</code> in hq.json.</div>`}
+        }).join("") || (r.kind === "chair" ? "" : `<div class="empty">No agents work here yet.</div>`)}
+        ${r.kind !== "chair" ? memoHTML : ""}
         <h4>Activity <span class="bld__jp">業務日誌</span></h4>
         <ol class="bld__log">${log.map(e => `<li><time>${isNaN(e.t) ? "" : esc(fmt(new Date(e.t), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))}</time><span>${byId.get(e.agent) ? `<b>${esc(byId.get(e.agent).name)}</b> · ` : ""}${esc(e.text || "")}</span></li>`).join("") || `<li class="dim">Nothing logged yet.</li>`}</ol>`);
       if (changed) paintMinis(panel);
@@ -937,7 +1183,7 @@
     function tap(e) {
       if (!L) return;
       const p = toWorld(e), k = hitCreature(p);
-      if (k) { pinned = k; showCard(k); card.classList.add("is-pinned"); return; }
+      if (k) { pinned = k; showCard(k); card.classList.add("is-pinned"); if (k.chair) openRoom("chair", false); return; }
       hideCard();
       const r = hitRoom(p); if (r) openRoom(r.id); else closeRoom();
     }
@@ -951,7 +1197,7 @@
         const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
         if (!drag.moved && canPan() && Math.hypot(dx, dy) > 6) {
           drag.moved = true; try { cv.setPointerCapture(e.pointerId); } catch (_) {}
-          wrap.classList.add("is-dragging"); hover = null; if (!pinned) card.hidden = true; dismissHint();
+          wrap.classList.add("is-dragging"); hover = null; pickedFloor = null; if (!pinned) card.hidden = true; dismissHint();
         }
         if (drag.moved) {
           const t = performance.now(), dt = Math.max(8, t - drag.t);
@@ -981,7 +1227,7 @@
       if (e.shiftKey && !dx) { dx = dy; dy = 0; }
       const nx = clampAx(camX + dx, worldCW, vw), ny = clampAx(camY + dy, worldCH, vh);
       if (Math.abs(nx - camX) < 0.5 && Math.abs(ny - camY) < 0.5) return;   // at the edge: let the page scroll
-      e.preventDefault(); glide = null; vel = null; dismissHint();
+      e.preventDefault(); glide = null; vel = null; dismissHint(); pickedFloor = null;
       setCam(nx, ny);
       if (pinned || hover) placeCard(pinned || hover);
     }, { passive: false });
@@ -989,7 +1235,7 @@
     cv.addEventListener("keydown", e => {
       const step = e.shiftKey ? 240 : 90, m = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
       if (!m || !canPan()) return;
-      e.preventDefault(); e.stopPropagation(); dismissHint();
+      e.preventDefault(); e.stopPropagation(); dismissHint(); pickedFloor = null;
       panTo(camX + m[0], camY + m[1]);
     });
     wrap.addEventListener("click", e => {
@@ -1026,7 +1272,7 @@
       if (!size()) return;
       refreshStatus();
       if (reduce) {                                  // still life: redraw once, then every few seconds
-        C.forEach(k => { k.x = k.desk.x; k.y = k.desk.y; k.act = k.room.id === "lobby" ? "sit" : (isNight() && !k.work.on ? "sleep" : "type"); k.face = 1; });
+        C.forEach(k => { const at = k.seat && L.meeting ? k.seat : k.desk; k.x = at.x; k.y = at.y; k.act = k.seat && L.meeting ? "meet" : (isNight() && !k.work.on ? "sleep" : "type"); k.face = 1; });
         frame(performance.now());
         clearInterval(slow); slow = setInterval(() => { if (active && !document.hidden) { refreshStatus(); frame(performance.now()); } }, 5000);
         return;
@@ -1044,7 +1290,7 @@
         const prevShape = M ? M.rooms.map(r => r.id + ":" + r.members.map(m => m.id).join("|")).join() : "";
         M = model();
         const shape = M.rooms.map(r => r.id + ":" + r.members.map(m => m.id).join("|")).join();
-        if (shape !== prevShape || !L) { const narrow = L ? L.narrow : wrap.clientWidth < 640; L = layout(narrow); syncCreatures(); staticKey = ""; }
+        if (shape !== prevShape || !L) { const narrow = L ? L.narrow : wrap.clientWidth < 640; L = layout(narrow); syncCreatures(); staticKey = ""; renderFloors(); }
         else C.forEach(k => { const m = M.members.find(x => x.id === k.id); if (m) Object.assign(k, { name: m.name, role: m.role, agent: m.agent, species: m.species }); });
         if (active) start();
       },

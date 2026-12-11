@@ -486,15 +486,18 @@
 
   /* agents */
   function renderAgents() {
-    const A = D().agents || [];
-    $("#agents").innerHTML = A.map(a => {
+    const A0 = D().agents || [];
+    const isCap = a => a.rank === "standing" || a.reportsTo === "chair";
+    const groups = [["Standing Committee", "常委", A0.filter(isCap)], ["Departments", "部门", A0.filter(a => !isCap(a))]].filter(g => g[2].length);
+    const card = a => {
       const t = nextRun(a);
       const period = a.kind === "once" ? 7 * 864e5 : (a.cron.days.length === 7 ? 864e5 : 7 * 864e5);
       const pct = t ? Math.max(2, 100 - (t - now()) / period * 100) : 100;
-      return `<div class="agent"><div class="agent__top"><i class="dot ${t ? "idle" : "info"}"></i><b>${esc(a.name)}</b></div>
+      return `<div class="agent"><div class="agent__top"><i class="dot ${t ? "idle" : "info"}"></i><b>${esc(a.name)}</b></div>${a.title ? `<small class="agent__title">${esc(a.title)}${a.titleZh ? " · " + esc(a.titleZh) : ""}</small>` : ""}
         <div class="nextrun" data-cd="${t || ""}">${t ? dur(t - now()) : "done"}<small>${t ? "until next run · " + esc(fmt(new Date(t), { weekday: "short", hour: "2-digit", minute: "2-digit" })) : ""}</small></div>
         <div class="bar"><i style="width:${pct}%"></i></div><p>${esc(a.what)}</p></div>`;
-    }).join("") || `<div class="empty">No agents yet.</div>`;
+    };
+    $("#agents").innerHTML = groups.map(([en, zh, list]) => `<h3 class="agroup">${esc(en)} <span class="dim">${esc(zh)} · ${list.length}</span></h3>` + list.map(card).join("")).join("") || `<div class="empty">No agents yet.</div>`;
     const R = S.runs || [];
     const running = R.filter(r => r.status !== "completed").length;
     $("#agLive").innerHTML = `<i class="dot ${running ? "live" : "idle"}"></i><span>${running ? running + " running now" : "all quiet"}</span>`;
@@ -780,7 +783,7 @@
   }
 
   /* ====================================================== building (本部) */
-  const HQB = window.HQBuilding ? window.HQBuilding({ $, esc, now, dur, ago, fmt, nextRun, zoned, ymd, reduce, D, S }) : null;
+  const HQB = window.HQBuilding ? window.HQBuilding({ $, esc, now, dur, ago, fmt, nextRun, zoned, ymd, reduce, D, S, needs: () => S.data ? needsItems().length : null }) : null;
 
   /* ============================================================ routing */
   const ROUTES = { today: ["Today", "発車案内 · TODAY"], calendar: ["Calendar", "時刻表 · CALENDAR"], school: ["School", "学業 · SCHOOL"], internships: ["Internships", "就活 · INTERNSHIPS"], agents: ["Agents", "運行管理 · AGENTS"], building: ["Building", "本部 · BUILDING"] };

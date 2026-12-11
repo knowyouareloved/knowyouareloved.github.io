@@ -589,12 +589,30 @@ kbd { font: 600 11px/1 var(--ui); padding: 3px 6px; border-radius: 5px; border: 
 .bld__chip:hover, .bld__chip[aria-pressed="true"] { border-color: rgba(255,180,58,.5); color: var(--text); background: rgba(255,180,58,.08); }
 .bld__chip.is-empty { opacity: .6; }
 .bld__hint { margin: 0; font-size: 12.5px; }
+.bld__floors { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); z-index: 3; display: flex; flex-direction: column; gap: 4px; transition: opacity .2s; }
+.bld__floors button { display: grid; justify-items: center; gap: 1px; width: 46px; padding: 5px 0 4px; border-radius: 10px; border: 1px solid var(--hq-line); background: rgba(7,9,20,.78); color: var(--hq-dim); cursor: pointer; font: inherit; }
+.bld__floors button b { font: 400 13px/1 var(--led-font); color: #b9a37a; }
+.bld__floors button span { font-size: 9.5px; line-height: 1.1; white-space: nowrap; }
+.bld__floors button:hover { border-color: rgba(255,180,58,.4); color: var(--text-2); }
+.bld__floors button.is-on { border-color: rgba(255,180,58,.7); background: rgba(40,22,10,.9); color: #ffe2ad; }
+.bld__floors button.is-on b { color: #ffb43a; }
+.bld__map.has-panel .bld__floors { opacity: 0; pointer-events: none; }
+.bld__title { margin-top: 4px; font-size: 12px; color: #e8b34a; }
+.bld__memos li span small { display: block; color: var(--hq-dim); font-size: 11.5px; margin-top: 1px; }
+.bld__memos li span em { display: block; font-style: normal; color: var(--text-2); margin-top: 3px; }
+.agroup { grid-column: 1 / -1; margin: 18px 0 2px; font: 700 12px/1 var(--ui); letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); }
+.agroup:first-child { margin-top: 0; }
+.agroup .dim { letter-spacing: 0; text-transform: none; font-weight: 500; margin-left: 6px; }
+.agent__title { color: var(--hq-dim); font-size: 12px; margin-top: -4px; }
 .dot.off { background: #3a3e5c; box-shadow: none; }
 @media (max-width: 760px) {
   .tabbar { grid-template-columns: repeat(6, 1fr); }
   .bld__legend { font-size: 13px; padding: 10px 12px; }
   .bld__map { border-radius: 14px; }
   .bld__card { width: 250px; }
+  .bld__floors { right: 6px; gap: 3px; }
+  .bld__floors button { width: 38px; padding: 4px 0 3px; }
+  .bld__floors button span { display: none; }
   .bld__map.has-panel .bld__card { z-index: 41; }
   .bld__panel { position: fixed; top: auto; left: 0; right: 0; bottom: 0; width: auto; max-width: none; max-height: 72vh; z-index: 40;
     border-radius: 20px 20px 0 0; padding: 22px 16px calc(24px + env(safe-area-inset-bottom)); transform: translateY(24px); }

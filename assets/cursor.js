@@ -1,9 +1,10 @@
 /* ==========================================================================
    cursor.js — the planet cursor.
    An 18 px gold planet sits exactly on the pointer (a small dark dot marks the
-   click point), three moons orbit it on tilted paths and it leaves a trail of
-   gold pixel stardust. Over links and buttons the orbits open up and the
-   moons speed up. On light sections the dust turns a deeper gold.
+   click point), three moons orbit it on tilted paths and it leaves a long trail of
+   rainbow pixel stardust. Planet and moons are 50% see-through; the click
+   point is a solid dot. Over links and buttons the orbits open up and the
+   moons speed up. On light sections the dust is a darker rainbow.
    Only on devices with a real mouse (hover + fine pointer), never with
    prefers-reduced-motion; text fields keep the normal text cursor.
    ========================================================================== */
@@ -19,8 +20,6 @@
     { r: 2.6, sp: -1.05, tilt: .3, rot: .5, s: 2.6, c: "#ffe9a3" },
     { r: 3.4, sp: .7, tilt: .55, rot: 1.2, s: 2.2, c: "#ffd36b" }
   ];
-  var DUST_DARK = ["#fff6d6", "#ffe9a3", "#ffd36b", "#ffb43a"];
-  var DUST_LIGHT = ["#ffb43a", "#e09a1c", "#c9821a", "#ffd36b"];
   var HOT = "a[href],button,[role=button],[role=tab],[role=menuitem],[role=option],summary,label[for],select,input[type=checkbox],input[type=radio],input[type=submit],input[type=button],input[type=range],[data-ride],[tabindex]:not([tabindex='-1'])";
   var TEXT = "input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):not([type=range]),textarea,[contenteditable=''],[contenteditable=true]";
 
@@ -65,13 +64,13 @@
     hot = !text && !!(t && t.closest(HOT));
     light = t ? isLight(t) : false;
     if (!text) {
-      var pal = light ? DUST_LIGHT : DUST_DARK, n = Math.min(4, Math.ceil(d / 5)), now = performance.now();
+      var n = Math.min(5, Math.ceil(d / 4)), now = performance.now(), hue = (now / 2.5) % 360;
       for (var i = 0; i < n; i++) dust.push({
         x: nx + (Math.random() - .5) * R0, y: ny + (Math.random() - .5) * R0,
         vx: (Math.random() - .5) * .4, vy: (Math.random() - .5) * .4 + .15,
-        t: now, c: pal[(Math.random() * 4) | 0], s: Math.random() < .35 ? 3 : 2
+        t: now, c: "hsl(" + Math.round(hue + Math.random() * 40) + "," + (light ? "85%,45%" : "95%,70%") + ")", s: Math.random() < .4 ? 4 : 3
       });
-      if (dust.length > 260) dust.splice(0, dust.length - 260);
+      if (dust.length > 600) dust.splice(0, dust.length - 600);
     }
   }
   function hide() { m.on = false; }
@@ -90,10 +89,10 @@
     raf = 0;
     g.clearRect(0, 0, W, H);
     h += ((hot ? 1 : 0) - h) * .15;
-    var life = 560;
+    var life = 1200;
     dust = dust.filter(function (p) { return now - p.t < life; });
     for (var i = 0; i < dust.length; i++) {
-      var p = dust[i], a = 1 - (now - p.t) / life;
+      var p = dust[i], a = 1 - Math.pow((now - p.t) / life, 1.6);
       p.x += p.vx; p.y += p.vy;
       g.globalAlpha = a; g.fillStyle = p.c;
       g.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.s);
@@ -106,14 +105,17 @@
         g.strokeStyle = light ? "rgba(176,88,122," + (.15 + h * .35) + ")" : "rgba(255,211,107," + (.1 + h * .3) + ")";
         g.lineWidth = 1; g.beginPath(); g.ellipse(x, y, R, R * mo.tilt, mo.rot, 0, 7); g.stroke();
       }
+      g.globalAlpha = .5;
       for (k = 0; k < 3; k++) moon(x, y, MOONS[k], t, true, edge);
       var r = R0 * (1 + h * .15);
       g.fillStyle = edge; g.beginPath(); g.arc(x, y, r + 1.5, 0, 7); g.fill();
       g.fillStyle = "#ffd36b"; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
       g.fillStyle = "#ffb43a"; g.beginPath(); g.ellipse(x, y + r * .35, r * .92, r * .16, 0, 0, 7); g.fill();
       g.fillStyle = "#fff6d6"; g.beginPath(); g.arc(x - r * .35, y - r * .35, r * .28, 0, 7); g.fill();
-      g.fillStyle = edge; g.beginPath(); g.arc(x, y, 1.8, 0, 7); g.fill();
       for (k = 0; k < 3; k++) moon(x, y, MOONS[k], t, false, edge);
+      g.globalAlpha = 1;
+      g.fillStyle = light ? "#15172a" : "#f4f1ea"; g.beginPath(); g.arc(x, y, 2.6, 0, 7); g.fill();
+      g.fillStyle = light ? "#f4f1ea" : "#0b0e1f"; g.beginPath(); g.arc(x, y, 1.3, 0, 7); g.fill();
     }
     if (!document.hidden && (m.on || dust.length)) raf = requestAnimationFrame(frame);
   }

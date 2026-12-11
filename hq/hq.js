@@ -88,7 +88,7 @@
     const j = await r.json();
     return { sha: j.sha, data: JSON.parse(b64utf8(j.content)) };
   }
-  const LISTS = ["deadlines", "todos", "pipeline", "saved", "focus", "classes", "agentLog"];
+  const LISTS = ["deadlines", "todos", "pipeline", "saved", "focus", "classes", "agentLog", "motions", "findings"];
   function merge(local, remote) {
     if (!local) return remote;
     const out = Object.assign({}, remote);
@@ -263,8 +263,9 @@
       const [y, mo, dd] = ymd(d).split("-").map(Number);
       const wd = new Date(Date.UTC(y, mo - 1, dd)).getUTCDay();
       if (!c.days.includes(wd)) continue;
-      const t = zoned(y, mo, dd, c.h, c.m, c.tz || TZ);
-      if (t > now()) return t;
+      const ts = [[c.h, c.m]].concat((Array.isArray(c.also) ? c.also : []).map(x => String(x).split(":").map(Number)).filter(x => x.length === 2 && !isNaN(x[0]) && !isNaN(x[1])))
+        .map(([h, m]) => zoned(y, mo, dd, h, m, c.tz || TZ)).filter(t => t > now());
+      if (ts.length) return Math.min(...ts);
     }
     return null;
   }
@@ -369,6 +370,7 @@
     });
     (D().todos || []).filter(t => !t.done && t.due && t.due <= today).forEach(t => out.push({ t: Date.parse(t.due + "T09:00:00"), title: t.text || t.title, sub: t.due < today ? "to-do · overdue since " + t.due : "to-do · due today", act: () => editTodo(t.id), tick: () => { t.done = true; t.updated = iso(); toast("Done. お疲れさま。"); save(); } }));
     (S.prs || []).forEach(p => out.push({ t: n, title: `Review kaze PR #${p.n}`, sub: p.title, href: p.url }));
+    (D().motions || []).filter(m => m && m.status === "awaiting-chair").forEach(m => { const tl = m.tally || {}; out.push({ t: Date.parse(m.at) || n, title: `Motion #${m.no || "?"}: ${m.title || "from the lab"}`, sub: [`lab · passed ${tl.yes || 0}–${tl.no || 0}`, m.area, m.effort ? "effort " + m.effort : ""].filter(Boolean).join(" · "), act: () => openMotion(m.id) }); });
     (D().pipeline || []).filter(p => (p.stage === "progress" || p.stage === "interview") && /draft|send|book|follow up|write|submit/i.test(p.next || "") && !/\b(wait|waiting|submitted|applied)\b/i.test(p.next || "") && !out.some(o => norm(o.title).includes(norm(p.firm)))).slice(0, 3)
       .forEach(p => out.push({ t: n, title: p.firm, sub: p.next, act: () => editFirm(p.id) }));
     return out.sort((a, b) => a.t - b.t);
@@ -782,8 +784,33 @@
     $$("#assignList [data-ev]").forEach(el => { el.addEventListener("click", () => editDeadline(el.dataset.ev)); el.addEventListener("keydown", e => { if (e.key === "Enter") editDeadline(el.dataset.ev); }); });
   }
 
+  /* ============================================ motions from the research lab */
+  function decideMotion(id, decision, note) {
+    const m = (D().motions || []).find(x => x.id === id);
+    if (!m || (decision !== "accepted" && decision !== "rejected")) return;
+    if (m.status !== "awaiting-chair") { toast("That motion was already decided."); return; }
+    const at = iso();
+    Object.assign(m, { status: decision, decidedAt: at, decidedBy: "hiro", updated: at });
+    if (note && note.trim()) m.chairNote = note.trim().slice(0, 400);
+    (D().agentLog = D().agentLog || []).unshift({ id: "l_mo_" + Date.now().toString(36), at, agent: "chair", office: "chair", text: `${decision === "accepted" ? "Accepted" : "Rejected"} motion #${m.no || "?"}: ${m.title || ""}`, updated: at });
+    toast(decision === "accepted" ? "批准. The ministers will build it." : "Rejected. The lab will remember.");
+    save();
+  }
+  function openMotion(id) {
+    const m = (D().motions || []).find(x => x.id === id); if (!m) return;
+    const tl = m.tally || {}, votes = m.votes && typeof m.votes === "object" ? m.votes : {};
+    const NAMES = { skeptic: "Skeptic", risk: "Risk-taker", optimist: "Optimist", minimalist: "Minimalist", guardian: "Guardian", futurist: "Futurist" };
+    const src = (m.sources || []).filter(x => x && /^https?:\/\//.test(x.url || "")).slice(0, 4).map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.title || x.url)} ↗</a>`).join("<br>");
+    const info = `<div class="mo-dr"><p>${esc(m.proposal || "")}</p>${m.why ? `<p class="dim">Why: ${esc(m.why)}</p>` : ""}
+      <p class="dim">Passed ${esc(tl.yes || 0)}–${esc(tl.no || 0)}${tl.abstain ? `, ${esc(tl.abstain)} abstained` : ""}${m.tieBreak ? " (tie broken by the Lab Director)" : ""} · ${esc(m.area || "")}${m.effort ? " · effort " + esc(m.effort) : ""}</p>
+      <ul class="mo__votes">${Object.keys(votes).map(k => { const v = votes[k] || {}, vv = String(v.v || "").toLowerCase(); return `<li><b class="mo__v mo__v--${vv === "yes" ? "y" : vv === "no" ? "n" : "a"}">${vv === "yes" ? "✓" : vv === "no" ? "✗" : "–"}</b><span><b>${esc(NAMES[k] || k)}</b> ${esc(v.why || "")}</span></li>`; }).join("")}</ul>${src ? `<p class="mo__src">${src}</p>` : ""}</div>`;
+    const waiting = m.status === "awaiting-chair";
+    drawer(`Motion #${m.no || "?"}: ${m.title || ""}`, waiting ? "From the Policy Research Office · waiting for your stamp" : "Status: " + (m.status || ""), [{ k: "info", type: "info", html: info }].concat(waiting ? [{ k: "note", label: "Note to the lab (optional)", type: "textarea", v: "" }] : []),
+      v => { if (waiting) decideMotion(id, "accepted", v.note); }, waiting ? [{ label: "Reject", fn: () => decideMotion(id, "rejected", ($("#f_note") || {}).value || "") }] : null, { submit: waiting ? "批准 Accept" : "Close" });
+  }
+
   /* ====================================================== building (本部) */
-  const HQB = window.HQBuilding ? window.HQBuilding({ $, esc, now, dur, ago, fmt, nextRun, zoned, ymd, reduce, D, S, needs: () => S.data ? needsItems().length : null }) : null;
+  const HQB = window.HQBuilding ? window.HQBuilding({ $, esc, now, dur, ago, fmt, nextRun, zoned, ymd, reduce, D, S, needs: () => S.data ? needsItems().length : null, decideMotion, openMotion }) : null;
 
   /* ============================================================ routing */
   const ROUTES = { today: ["Today", "発車案内 · TODAY"], calendar: ["Calendar", "時刻表 · CALENDAR"], school: ["School", "学業 · SCHOOL"], internships: ["Internships", "就活 · INTERNSHIPS"], agents: ["Agents", "運行管理 · AGENTS"], building: ["Building", "本部 · BUILDING"] };
@@ -813,15 +840,15 @@
   }
 
   /* --------------------------------------------------------------- drawer */
-  function drawer(title, sub, fields, onSave, extra) {
+  function drawer(title, sub, fields, onSave, extra, opts) {
     const body = $("#drBody");
-    body.innerHTML = `<h2 id="drTitle">${esc(title)}</h2><div class="sub">${esc(sub || "")}</div><form id="drForm">${fields.map(f => `
+    body.innerHTML = `<h2 id="drTitle">${esc(title)}</h2><div class="sub">${esc(sub || "")}</div><form id="drForm">${fields.map(f => f.type === "info" ? `<div class="field field--info">${f.html}</div>` : `
       <div class="field"><label for="f_${f.k}">${esc(f.label)}</label>${f.type === "select"
         ? `<select id="f_${f.k}">${f.options.map(o => `<option value="${esc(o[0])}" ${o[0] === f.v ? "selected" : ""}>${esc(o[1])}</option>`).join("")}</select>`
         : f.type === "textarea" ? `<textarea id="f_${f.k}">${esc(f.v || "")}</textarea>`
         : `<input id="f_${f.k}" type="${f.type || "text"}" value="${esc(f.v == null ? "" : f.v)}" ${f.step ? `step="${f.step}"` : ""} ${f.list ? `list="dl_${f.k}"` : ""} ${f.ph ? `placeholder="${esc(f.ph)}"` : ""}>${f.list ? `<datalist id="dl_${f.k}">${f.list.map(o => `<option value="${esc(o)}"></option>`).join("")}</datalist>` : ""}`}${f.help ? `<small>${esc(f.help)}</small>` : ""}</div>`).join("")}
-      <div class="acts"><button class="btn-hq" type="submit">Save</button>${extra ? extra.map((x, i) => `<button class="btn-hq btn-hq--ghost" type="button" data-x="${i}">${esc(x.label)}</button>`).join("") : ""}</div></form>`;
-    $("#drForm").addEventListener("submit", e => { e.preventDefault(); const v = {}; fields.forEach(f => v[f.k] = $("#f_" + f.k).value); onSave(v); closeDrawer(); });
+      <div class="acts"><button class="btn-hq" type="submit">${esc((opts && opts.submit) || "Save")}</button>${extra ? extra.map((x, i) => `<button class="btn-hq btn-hq--ghost" type="button" data-x="${i}">${esc(x.label)}</button>`).join("") : ""}</div></form>`;
+    $("#drForm").addEventListener("submit", e => { e.preventDefault(); const v = {}; fields.forEach(f => { if (f.type !== "info") v[f.k] = $("#f_" + f.k).value; }); onSave(v); closeDrawer(); });
     (extra || []).forEach((x, i) => $(`[data-x="${i}"]`, body).addEventListener("click", () => { x.fn(); closeDrawer(); }));
     $("#scrim").classList.add("on"); $("#drawer").classList.add("on");
     setTimeout(() => { const f = $("#drForm input, #drForm select, #drForm textarea"); if (f) f.focus(); }, 60);

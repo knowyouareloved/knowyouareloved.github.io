@@ -13,7 +13,7 @@
     const { $, esc, now, dur, ago, fmt, nextRun, zoned, ymd, reduce, D, S } = H;
     const T = 16;                                   // world tile, in pixels
     const WORK_MS = 25 * 6e4;                       // "working" window after a scheduled run
-    const SPECIES = ["shiba", "cat", "tanuki", "fox", "penguin", "owl", "crow", "frog", "rabbit", "hedgehog", "beaver", "redpanda", "crane"];
+    const SPECIES = ["shiba", "cat", "tanuki", "fox", "penguin", "owl", "crow", "frog", "rabbit", "hedgehog", "beaver", "redpanda", "crane", "mouse", "panda", "otter", "koala"];
     const MEMO_MS = 48 * 36e5;                      // memos younger than this fly around
     const DEF_OFF = [
       { id: "internships", name: "Internships", jp: "就活室", kind: "internships", order: 1 },
@@ -28,6 +28,8 @@
       kaze: { rug: "#173a4c", edge: "#7fd6e8", desks: 2 },
       school: { rug: "#2b2456", edge: "#b9a3ff", desks: 3 },
       lab: { rug: "#24402f", edge: "#8fe39a", desks: 2 },
+      research: { rug: "#1d3a38", edge: "#7fe0c8", desks: 2 },
+      review: { rug: "#2c2442", edge: "#e8e3f4", desks: 0 },
       mailroom: { rug: "#40301f", edge: "#f2c46b", desks: 2 },
       workshop: { rug: "#2a3036", edge: "#7fd6e8", desks: 2 },
       lobby: { rug: "#3d1f36", edge: "#ec8a62", desks: 0 },
@@ -56,10 +58,39 @@
       redpanda:{ b: "#c4522a", d: "#7a2c16", c: "#f6efe4", o: "#2a120a", ear: "round", inn: "#f6efe4", tail: "ring", muzzle: 1, rp: 1, belly: "#5a2412" },
       crane:   { b: "#f4f4f0", d: "#c9ccd8", c: "#ffffff", o: "#1c1c26", ear: "none", beak: "#cdb98e", crown: "#d8322a", neck: "#1c1c26", tail: "crane", feet: "#1c1c26" },
       beaver:  { b: "#8e5b34", d: "#653f22", c: "#d9b48a", o: "#2b1a0e", ear: "round", inn: "#653f22", tail: "flat", muzzle: 1, teeth: 1 },
+      mouse:   { b: "#e9e6ee", d: "#b9b4c6", c: "#ffffff", o: "#3a3346", ear: "mouse", inn: "#f2a9b8", tail: "mouse", nose: "#e8798f", cheek: "#f7b6c2" },
+      panda:   { b: "#f4f4f0", d: "#c9ccd8", c: "#ffffff", o: "#16161e", ear: "round", inn: "#16161e", patch: "#16161e", body: "#16161e", eyeW: 1, muzzle: 1, nose: "#16161e" },
+      otter:   { b: "#8a6243", d: "#5e412b", c: "#e8d3b4", o: "#2a1a10", ear: "small", tail: "long", muzzle: 2, nose: "#2a1a10" },
+      koala:   { b: "#9aa0ad", d: "#6e7482", c: "#e9ecf2", o: "#22252e", ear: "koala", inn: "#f4f4f0", bignose: "#2a2d38" },
     };
+    /* outfits by post: lab coat (+ goggles), the Secretary-General's marshal uniform, the Chairman's gold suit */
+    function dress(set, rect, f) {
+      if (f.k === "coat") {
+        const W = "#f4f6fb", S = "#d6dbe8", a = f.acc || "#7fe0c8";
+        rect(4, 11, 8, 2, W); rect(5, 13, 6, 1, W); set(4, 10, W); set(11, 10, W);
+        set(7, 11, a); set(8, 11, a); set(7, 12, S); set(8, 12, S); set(7, 13, S);
+        set(10, 12, "#c9ccd8"); set(10, 11, "#3a4fb8");                       // pocket + pen
+        if (f.gog) { rect(4, 4, 8, 1, "#5b6080"); set(5, 4, "#8fd6ff"); set(6, 4, "#8fd6ff"); set(9, 4, "#8fd6ff"); set(10, 4, "#8fd6ff"); }
+        if (f.lead) { set(5, 12, "#ffcf5a"); set(5, 11, "#ffcf5a"); }          // the Director's gold badge
+      } else if (f.k === "marshal") {
+        const O = "#4a6640", Od = "#34492d", G = "#ffcf5a", Rr = "#d8322a";
+        rect(5, 0, 6, 2, O); set(4, 1, O); set(11, 1, O); rect(5, 2, 6, 1, Rr); rect(4, 3, 8, 1, "#1c2418");   // peaked cap
+        set(7, 0, G); set(8, 0, G); set(7, 1, G); set(8, 1, G);                                                // cap badge
+        rect(5, 10, 6, 1, O); set(5, 10, Rr); set(10, 10, Rr);                                                 // collar + red tabs
+        rect(4, 11, 8, 2, O); rect(5, 13, 6, 1, Od);
+        set(3, 11, G); set(4, 11, G); set(11, 11, G); set(12, 11, G);                                          // epaulettes
+        set(5, 12, Rr); set(6, 12, G); set(5, 13, "#3a8fd6"); set(8, 11, G); set(8, 12, G); set(9, 11, G); set(10, 12, G);   // medals, buttons, braid
+      } else if (f.k === "gold") {
+        const Gd = "#e8b84a", Gl = "#b8862a";
+        rect(4, 11, 8, 2, Gd); rect(5, 13, 6, 1, Gd); set(4, 10, Gd); set(11, 10, Gd);
+        set(6, 11, Gl); set(9, 11, Gl); set(6, 12, Gl); set(9, 12, Gl);
+        set(7, 11, "#ffffff"); set(8, 11, "#ffffff"); set(7, 12, "#d8322a"); set(8, 12, "#d8322a"); set(7, 13, "#a8181f"); set(8, 13, "#a8181f");
+        set(5, 12, "#fff1b8"); set(10, 11, "#fff1b8");
+      }
+    }
     const sprites = new Map();
-    function sprite(sp, legs, blink) {
-      const key = sp + legs + (blink ? 1 : 0);
+    function sprite(sp, legs, blink, fit) {
+      const key = sp + legs + (blink ? 1 : 0) + (fit ? ":" + fit.k + (fit.acc || "") + (fit.gog ? "g" : "") : "");
       if (sprites.has(key)) return sprites.get(key);
       const P = PAL[sp] || PAL.shiba;
       const g = Array.from({ length: 16 }, () => Array(16).fill(null));
@@ -75,14 +106,19 @@
       if (P.tail === "ring") { rect(12, 8, 3, 5, P.b); rect(12, 9, 3, 1, "#eaa57c"); rect(12, 11, 3, 1, "#eaa57c"); set(14, 8, null); set(14, 12, P.d); }
       if (P.tail === "crane") { rect(11, 10, 4, 3, P.neck); set(14, 9, P.neck); }
       if (P.tail === "bush") { rect(12, 8, 3, 5, P.b); rect(13, 7, 2, 1, P.c); set(14, 8, P.c); set(14, 12, null); }
+      if (P.tail === "mouse") { set(12, 12, "#e8a0b0"); set(13, 12, "#e8a0b0"); set(14, 11, "#e8a0b0"); set(14, 10, "#e8a0b0"); set(13, 9, "#e8a0b0"); }
       // ears
       if (P.ear === "pointy" || P.ear === "tall") { sym(3, 1, P.ear === "tall" ? P.inn : P.b); sym(3, 2, P.b); sym(4, 2, P.b); sym(3, 3, P.b); sym(4, 3, P.inn); sym(5, 3, P.b); }
       if (P.ear === "round") { sym(3, 2, P.inn); sym(4, 2, P.inn); sym(3, 3, P.inn); sym(4, 3, P.b); }
       if (P.ear === "tuft") { sym(3, 1, P.d); sym(4, 2, P.d); }
+      if (P.ear === "mouse") { sym(3, 1, P.b); sym(4, 1, P.b); sym(2, 2, P.b); sym(3, 2, P.inn); sym(4, 2, P.inn); sym(5, 2, P.b); sym(2, 3, P.b); sym(3, 3, P.inn); sym(4, 3, P.inn); sym(2, 4, P.b); }
+      if (P.ear === "koala") { sym(2, 2, P.b); sym(3, 2, P.b); sym(1, 3, P.b); sym(2, 3, P.inn); sym(3, 3, P.inn); sym(1, 4, P.b); sym(2, 4, P.inn); sym(1, 5, P.b); }
+      if (P.ear === "small") { sym(3, 3, P.d); sym(4, 3, P.d); }
       if (P.ear === "bunny") { for (let y = 0; y <= 3; y++) { sym(4, y, P.b); sym(5, y, y > 0 && y < 3 ? P.inn : P.b); } sym(5, 0, null); }
       // body
       rect(4, 10, 8, 3, P.b); rect(5, 13, 6, 1, P.b);
-      if (P.face === "peng") rect(5, 10, 6, 4, P.c); else if (P.belly) rect(6, 11, 4, 3, P.belly); else if (sp !== "crow") rect(6, 11, 4, 3, P.c); else rect(6, 11, 4, 2, P.c);
+      if (P.body) { rect(4, 10, 8, 3, P.body); rect(5, 13, 6, 1, P.body); }
+      if (P.face === "peng") rect(5, 10, 6, 4, P.c); else if (P.body) { /* dark body, no belly */ } else if (P.belly) rect(6, 11, 4, 3, P.belly); else if (sp !== "crow") rect(6, 11, 4, 3, P.c); else rect(6, 11, 4, 2, P.c);
       // head
       for (let y = 2; y <= 11; y++) for (let x = 1; x <= 14; x++) {
         const a = (x - 7.5) / 5.4, b = (y - 6.6) / 4.3; if (a * a + b * b <= 1) set(x, y, P.b);
@@ -97,6 +133,7 @@
       if (P.rp) { sym(4, 4, P.c); sym(5, 4, P.c); sym(2, 7, P.c); sym(3, 7, P.c); sym(3, 8, P.c); sym(4, 9, P.c); sym(5, 8, P.d); }
       if (P.crown) { rect(7, 2, 2, 2, P.crown); rect(4, 9, 8, 2, P.neck); }
       if (P.muzzle) { rect(6, 8, 4, 2, P.c); if (P.muzzle === 2) { sym(4, 8, P.c); sym(5, 9, P.c); } }
+      if (P.patch) { sym(4, 6, P.patch); sym(5, 6, P.patch); sym(4, 7, P.patch); sym(5, 7, P.patch); sym(4, 8, P.patch); }
       if (P.mask) { sym(4, 6, P.mask); sym(5, 6, P.mask); sym(4, 7, P.mask); sym(3, 7, P.mask); }
       if (P.stripes) { set(7, 3, P.d); set(8, 3, P.d); sym(6, 4, P.d); }
       if (P.shine) { set(6, 4, P.shine); set(7, 3, P.shine); }
@@ -118,7 +155,9 @@
       }
       if (P.nose) { set(7, 8, P.nose); set(8, 8, P.nose); }
       if (P.teeth) { set(7, 9, "#ffffff"); set(8, 9, "#ffffff"); set(7, 10, P.o); set(8, 10, P.o); }
+      if (P.bignose) { rect(7, 7, 2, 3, P.bignose); set(6, 8, P.bignose); set(9, 8, P.bignose); }
       if (P.cheek) { set(4, 8, P.cheek); set(11, 8, P.cheek); }
+      if (fit) dress(set, rect, fit);
       // feet: 0 stand, 1/2 alternate steps
       const fc = P.feet || P.d;
       if (legs !== 1) { set(5, 14, fc); set(6, 14, fc); }
@@ -146,8 +185,9 @@
           const [y, mo, dd] = ymd(d).split("-").map(Number);
           const wd = new Date(Date.UTC(y, mo - 1, dd)).getUTCDay();
           if (!c.days.includes(wd)) continue;
-          const t = zoned(y, mo, dd, c.h, c.m, c.tz || "Europe/Madrid");
-          if (t <= now()) return t;
+          const ts = [[c.h, c.m]].concat((Array.isArray(c.also) ? c.also : []).map(x => String(x).split(":").map(Number)).filter(x => x.length === 2 && !isNaN(x[0]) && !isNaN(x[1])))
+            .map(([h, m]) => zoned(y, mo, dd, h, m, c.tz || "Europe/Madrid")).filter(t => t <= now());
+          if (ts.length) return Math.max(...ts);
         }
       } catch (e) { /* malformed agent: treat as never run */ }
       return null;
@@ -179,6 +219,17 @@
       const chairA = { id: "chair", name: ch.name || "Hiro", title: ch.title || "Chairman", titleZh: ch.titleZh || "主席", chair: true,
         what: ch.does ? "Approves: " + String(ch.does).replace(/^approves:\s*/i, "") : "Approves: sends emails, merges PRs, submits." };
       const isCap = a => a.rank === "standing" || a.reportsTo === "chair";
+      const LABK = new Set(["research", "review"]);
+      const labOffs = offs.filter(o => LABK.has(o.kind));
+      const labOf = a => { const o = offById.get(a.office); return o && LABK.has(o.kind) ? o : null; };
+      mins = mins.filter(m => !((m.offices || []).length && (m.offices || []).every(id => { const o = offById.get(id); return o && LABK.has(o.kind); })));
+      const sizeOf = (a, cadre) => cadre ? 1 : a.id === "a_sec" ? 1.6 : isCap(a) ? 1.45 : 1.2;
+      const fitOf = (a, m) => {
+        if (a.id === "a_sec" && !m) return { k: "marshal" };
+        const lo = labOf(a); if (!lo) return null;
+        if (!m) return { k: "coat", lead: true, acc: "#ffcf5a" };
+        return { k: "coat", acc: m.color || (m.group === "assistant" ? "#b9a3ff" : "#7fe0c8"), gog: m.group === "researcher" };
+      };
       const caps = agents.filter(isCap);
       const capOrder = id => { const i = mins.findIndex(m => m.captain === id); return i < 0 ? 99 : i; };
       caps.sort((a, b) => capOrder(a.id) - capOrder(b.id));
@@ -187,36 +238,39 @@
       const spOf = (a, i) => { const def = DEF_MAP[a.id] || []; return SPECIES.includes(a.creature) ? a.creature : (def[1] || SPECIES[hash(a.id || i) % 11]); };
       const members = [];
       const mem = (m) => { members.push(m); return m; };
-      const chairM = mem({ id: "chair", name: chairA.name, species: SPECIES.includes(ch.creature) ? ch.creature : "redpanda", role: chairA.title + " · " + chairA.titleZh, agent: chairA, lead: true, office: "chair", chair: true, homeKind: "chair" });
-      caps.forEach(a => { const mn = minOf(a); mem({ id: a.id, name: a.name || a.id, species: spOf(a), role: a.role || "", title: a.title, titleZh: a.titleZh, agent: a, lead: true, office: "committee", homeKind: mn ? kindOf(mn) : "other", captain: true }); });
+      const chairM = mem({ id: "chair", name: chairA.name, species: SPECIES.includes(ch.creature) ? ch.creature : "redpanda", role: chairA.title + " · " + chairA.titleZh, agent: chairA, lead: true, office: "chair", chair: true, homeKind: "chair", sz: 2, fit: { k: "gold" } });
+      caps.forEach(a => { const mn = minOf(a); mem({ id: a.id, name: a.name || a.id, species: spOf(a), role: a.role || "", title: a.title, titleZh: a.titleZh, agent: a, lead: true, office: "committee", homeKind: mn ? kindOf(mn) : "other", captain: true, sz: sizeOf(a), fit: fitOf(a) }); });
       const deps = agents.filter(a => !isCap(a));
-      deps.forEach(a => { const mn = minOf(a); mem({ id: a.id, name: a.name || a.id, species: spOf(a), role: a.role || "", title: a.title, titleZh: a.titleZh, agent: a, lead: true, office: mn ? mn.id : "committee", homeKind: mn ? kindOf(mn) : "other" }); });
+      deps.forEach(a => { if (a.noLead && labOf(a)) return; const mn = minOf(a), lo = labOf(a); mem({ id: a.id, name: a.name || a.id, species: spOf(a), role: a.role || "", title: a.title, titleZh: a.titleZh, agent: a, lead: true, office: lo ? lo.id : mn ? mn.id : "committee", homeKind: lo ? lo.kind : mn ? kindOf(mn) : "other", sz: sizeOf(a), fit: fitOf(a) }); });
       const cadRooms = [];
       [...caps, ...deps].forEach(a => {
         const crew = (Array.isArray(a.crew) ? a.crew : []).filter(m => m && typeof m === "object").slice(0, 12);
         if (!crew.length) return;
-        const rid = "cad_" + a.id, mn = minOf(a);
-        cadRooms.push({ id: rid, name: (a.name || a.id) + " cadres", jp: "干部", kind: "cadres", boss: a.id });
-        crew.forEach((m, i) => { const id = a.id + "/" + (m.id || i); mem({ id, name: m.name || "cadre " + (i + 1), species: SPECIES.includes(m.creature) ? m.creature : SPECIES[hash(id) % 11], role: m.role || "", agent: a, lead: false, office: rid, homeKind: mn ? kindOf(mn) : "other" }); });
+        const rid = "cad_" + a.id, mn = minOf(a), lo = labOf(a);
+        if (!lo) cadRooms.push({ id: rid, name: (a.name || a.id) + " cadres", jp: "干部", kind: "cadres", boss: a.id });
+        crew.forEach((m, i) => { const id = a.id + "/" + (m.id || i); mem({ id, name: m.name || "cadre " + (i + 1), species: SPECIES.includes(m.creature) ? m.creature : SPECIES[hash(id) % 11], role: m.role || "", agent: a, crew: m, lead: !!(a.noLead && lo), office: lo ? lo.id : rid, homeKind: lo ? lo.kind : mn ? kindOf(mn) : "other", sz: 1, fit: fitOf(a, m), seatKey: m.seat || null }); });
       });
       const room = (o, extra) => Object.assign({ jp: "", kind: "other" }, o, extra, { members: members.filter(m => m.office === o.id) });
       const floors = [
         { key: "chair", name: "Chairman", zh: "主席办公室", rooms: [room({ id: "chair", name: "Chairman's office", jp: "主席", kind: "chair" })] },
         { key: "committee", name: "Standing Committee", zh: "常务委员会", rooms: [room({ id: "committee", name: "Standing Committee", jp: "常委", kind: "committee" })] },
+        { key: "lab", name: "Policy Research Office", zh: "中央政策研究室", rooms: labOffs.sort((a, b) => (a.kind === "research" ? 0 : 1) - (b.kind === "research" ? 0 : 1)).map(o => room({ id: o.id, name: o.name || o.id, jp: o.jp || "", kind: o.kind })) },
         { key: "ministries", name: "Ministries", zh: "部委", rooms: mins.map(m => room({ id: m.id, name: m.name || m.id, jp: m.zh || "", kind: kindOf(m) }, { captain: m.captain })) },
         { key: "cadres", name: "Cadres", zh: "干部", rooms: cadRooms.map(r => room(r)) },
       ].filter(f => f.rooms.length);
       const rooms = floors.flatMap(f => f.rooms.map(r => Object.assign(r, { floorKey: f.key })));
       const memos = (Array.isArray(d.memos) ? d.memos : []).filter(m => m && m.from).map(m => Object.assign({ t: Date.parse(m.at) }, m)).filter(m => !isNaN(m.t)).sort((a, b) => b.t - a.t);
-      return { rooms, floors, members: members.slice(0, 64), agents, chairA, chairM, memos, mins };
+      const motions = (Array.isArray(d.motions) ? d.motions : []).filter(m => m && m.id).map(m => Object.assign({ t: Date.parse(m.at) || 0 }, m)).sort((a, b) => b.t - a.t || (b.no || 0) - (a.no || 0));
+      const findings = (Array.isArray(d.findings) ? d.findings : []).filter(f => f && f.id).map(f => Object.assign({ t: Date.parse(f.at) || 0 }, f)).sort((a, b) => b.t - a.t);
+      return { rooms, floors, members: members.slice(0, 64), agents, chairA, chairM, memos, mins, motions, findings };
     }
     /* ============================================================= layout */
     let L = null;                                   // layout: world size, rooms with geometry
     function layout(narrow) {
       const W = narrow ? 24 : 46;
       const x0 = 3, x1 = narrow ? W - 1 : W - 3, CW = x1 - x0;
-      const per = { ministries: narrow ? 2 : 5, cadres: narrow ? 2 : 4 };
-      const HH = { chair: 10, committee: 11, ministries: 10, cadres: 9 };
+      const per = { ministries: narrow ? 2 : 5, cadres: narrow ? 2 : 4, lab: narrow ? 1 : 2 };
+      const HH = { chair: 10, committee: 11, ministries: 10, cadres: 9, lab: 12 };
       const floors = [], geo = []; let y = 2;
       M.floors.forEach(f => {
         const fl = { key: f.key, name: f.name, zh: f.zh, y0: y, rows: [] };
@@ -283,11 +337,12 @@
         r.trayAt = { x: (cx - 1) * T + 4, y: dy * T - 2 };
         return r;
       }
-      if (r.kind === "committee") {                // long red table, seats, one desk per captain
+      if (r.kind === "committee" || r.kind === "review") {   // long table, seats, one desk each (review: + the vote board)
         r.board = null;
+        if (r.kind === "review") { const vw = Math.min(14, r.w - 6); r.board = { x: (r.X + 2) * T, y: r.Y * T + 3, w: vw * T, h: 2 * T - 5, vote: true }; }
         const n = Math.max(1, r.members.length), tw = Math.min(fx1 - fx0 - 3, n * 3 + 1), tx = Math.round((fx0 + fx1 + 1) / 2 - tw / 2), ty = fy0 + 1;
         for (let i = 0; i < tw; i++) { bx(tx + i, ty); bx(tx + i, ty + 1); }
-        r.items.push({ kind: "table", x: tx * T, y: ty * T, w: tw * T, key: ty * T + 2 * T - 2 });
+        r.items.push({ kind: "table", x: tx * T, y: ty * T, w: tw * T, key: ty * T + 2 * T - 2, lab: r.kind === "review" });
         r.table = { x: (tx + tw / 2) * T, y: (ty + 1) * T };
         r.seats = r.members.map((m, i) => { const sx = tx + 1 + Math.round(i * (tw - 2) / Math.max(1, n - 1 || 1)); return { tx: Math.min(tx + tw - 1, sx), ty: ty + 2, face: i % 2 ? -1 : 1 }; });
         const dyy = ty + 5, span = fx1 - fx0 - 2, step = Math.max(3, Math.floor(span / n));
@@ -299,6 +354,12 @@
         });
         if (!r.desks.length) r.desks.push({ x: (fx0 + 2) * T + 8, y: (fy0 + 4) * T + 11, ax: fx0 + 2, ay: fy0 + 4 });
         return r;
+      }
+      if (r.kind === "research") {                 // flask shelf + microscope bench; whiteboard counts today's findings
+        bx(fx0, fy0 + 1); bx(fx0, fy0 + 2);
+        r.items.push({ kind: "flasks", x: fx0 * T, y: (fy0 + 1) * T, key: (fy0 + 2) * T + 15 });
+        bx(fx0 + 1, fy1); bx(fx0 + 2, fy1); r.items.push({ kind: "scope", x: (fx0 + 1) * T, y: fy1 * T, w: 2 * T, key: fy1 * T + 13 });
+        r.board.finds = true; r.board.w = 4 * T - 4;
       }
       if (r.kind === "general") {                  // filing cabinets + mail cart
         bx(fx0, fy0 + 1); bx(fx0, fy0 + 2);
@@ -332,7 +393,7 @@
         bx(dx, dy); bx(dx + 1, dy);
         const desk = { x: dx * T + T, y: dy * T + 7, ax: dx, ay: dy - 1, dx, dy, used: false };
         r.desks.push(desk);
-        r.items.push({ kind: "desk", x: dx * T, y: dy * T, key: dy * T + 8, desk });
+        r.items.push({ kind: "desk", x: dx * T, y: dy * T, key: dy * T + 8, desk, lab: r.kind === "research" });
       }
       if (!r.desks.length) r.desks.push({ x: (fx0 + 2) * T + 8, y: (fy0 + 1) * T + 11, ax: fx0 + 2, ay: fy0 + 1 });
       return r;
@@ -372,7 +433,7 @@
           });
           if (!o || o.L !== L) { c.L = L; c.x = desk.x; c.y = desk.y; c.path = []; c.goal = null; c.act = "sit"; }
           desk.used = true;
-          c.seat = r.seats && r.kind === "committee" ? r.seats[i] || null : null;
+          c.seat = r.seats && (r.kind === "committee" || r.kind === "review") ? r.seats[i] || null : null;
           if (c.seat) { c.seat.x = c.seat.tx * T + 8; c.seat.y = c.seat.ty * T + 11; }
           C.push(c);
         });
@@ -387,11 +448,12 @@
       c.goal = then; c.act = "walk";
       return true;
     }
+    const meetOn = r => r && (r.kind === "review" ? L.reviewing : L.meeting);
     function decide(c) {
       const r = c.room, W = c.work;
       c.partner = null;
       if (reduce) { c.act = "sit"; return; }
-      if (c.seat && L.meeting) return go(c, c.seat.tx, c.seat.ty, { act: "meet", dur: 5 + Math.random() * 6, face: c.seat.face });
+      if (c.seat && meetOn(r)) return go(c, c.seat.tx, c.seat.ty, { act: "meet", dur: 5 + Math.random() * 6, face: c.seat.face });
       if (W.on) {                                   // rush: desk ↔ whiteboard
         if (c.act === "type" && r.board && r.id !== "lobby") {
           const opts = []; for (let dx = -1; dx <= 3; dx++) for (let dy = 0; dy <= 1; dy++) if (walk(r, r.board.tx + dx, r.board.ty + dy) && !C.some(o => o !== c && o.goal && o.goal.bt === (r.board.tx + dx) + "," + (r.board.ty + dy))) opts.push([r.board.tx + dx, r.board.ty + dy]);
@@ -420,7 +482,7 @@
     function update(dt, t) {
       const night = isNight();
       C.forEach(c => {
-        c.work = c.workCache; c.night = night && !c.work.on && !(c.seat && L.meeting);
+        c.work = c.workCache; c.night = night && !c.work.on && !(c.seat && meetOn(c.room));
         const speed = c.work.on ? 44 : 24;
         // blink
         c.blinkAt -= dt; if (c.blinkAt <= 0) { c.blinkT = 0.13; c.blinkAt = 2.2 + Math.random() * 3.5; }
@@ -444,7 +506,7 @@
           return;
         }
         // working state changes interrupt long idles / sleep
-        if (c.seat && L.meeting && c.act !== "meet") c.t = Math.min(c.t, 0.2);
+        if (c.seat && meetOn(c.room) && c.act !== "meet") c.t = Math.min(c.t, 0.2);
         if ((c.work.on && (c.act === "sleep" || c.act === "idle" || c.act === "sit" || c.act === "coffee")) || (!c.night && c.act === "sleep")) c.t = Math.min(c.t, 0.2);
         c.t -= dt;
         if (c.act === "type" || c.act === "board") {
@@ -625,7 +687,12 @@
       }
       // whiteboard / departures board
       const b = r.board;
-      if (b && b.departures) {
+      if (b && b.vote) {                            // the vote board: dark tally board with a gold frame
+        R(s, b.x - 2, b.y - 2, b.w + 4, b.h + 4, "#e8b34a"); R(s, b.x - 1, b.y - 1, b.w + 2, b.h + 2, "#5a4318"); R(s, b.x, b.y, b.w, b.h, "#07090f");
+        R(s, b.x + 2, b.y + b.h, b.w - 4, 2, "#5b6080");
+      } else if (b && b.finds) {                    // findings board: plain whiteboard, text in hi-res
+        R(s, b.x - 1, b.y - 1, b.w + 2, b.h + 2, "#8c90a8"); R(s, b.x, b.y, b.w, b.h, "#e9ecf6"); R(s, b.x + 2, b.y + b.h, b.w - 4, 2, "#5b6080");
+      } else if (b && b.departures) {
         R(s, b.x - 1, b.y - 1, b.w + 2, b.h + 2, "#4a52a0"); R(s, b.x, b.y, b.w, b.h, "#05060f");
       } else if (b && b.bugs) {
         R(s, b.x - 1, b.y - 1, b.w + 2, b.h + 2, "#7a5641"); R(s, b.x, b.y, b.w, b.h, "#2f3a2f");
@@ -664,6 +731,13 @@
         R(c, x + it.w / 2 - 4, y + 1, 8, 2, "#f4efe6"); R(c, x + it.w / 2 - 2, y + 1, 2, 2, "#d8322a");                  // a stamped page
         return;
       }
+      if (it.kind === "table" && it.lab) {          // the review table: white lab bench with ballot cards
+        R(c, x, y + 4, it.w, 2 * T - 6, "#dfe4ee"); R(c, x, y + 4, it.w, 2, "#ffffff"); R(c, x, y + 2 * T - 4, it.w, 2, "#8c90a8");
+        for (let i = x + 10; i < x + it.w - 10; i += 24) { R(c, i, y + 10, 5, 6, "#f4efe6"); R(c, i + 1, y + 12, 3, 1, "#5fd39a"); R(c, i + 7, y + 10, 5, 6, "#f4efe6"); R(c, i + 8, y + 12, 3, 1, "#d8574a"); }
+        R(c, x + it.w / 2 - 6, y + 6, 12, 9, "#3a4fb8"); R(c, x + it.w / 2 - 5, y + 7, 10, 2, "#1d2a70"); R(c, x + it.w / 2 - 3, y + 7, 6, 1, "#05060f");   // ballot box
+        R(c, x + 2, y + 2 * T - 2, 2, 2, "#5b6080"); R(c, x + it.w - 4, y + 2 * T - 2, 2, 2, "#5b6080");
+        return;
+      }
       if (it.kind === "table") {                    // the long committee table
         R(c, x, y + 4, it.w, 2 * T - 6, "#8a1c24"); R(c, x, y + 4, it.w, 2, "#e8b34a"); R(c, x, y + 2 * T - 4, it.w, 2, "#5a1016");
         for (let i = x + 10; i < x + it.w - 10; i += 24) { R(c, i, y + 10, 6, 4, "#f4efe6"); R(c, i + 1, y + 11, 4, 1, "#8c90a8"); R(c, i + 8, y + 9, 2, 5, "#c9ccd8"); }
@@ -684,7 +758,8 @@
         const on = occ && occ.act === "type";
         R(c, x + 20, y - 1, 9, 6, "#c9ccd8"); R(c, x + 20, y + 4, 9, 1, "#8c90a8"); R(c, x + 24, y + 1, 1, 1, on ? "#ffb43a" : "#8c90a8");
         if (on) { c.globalAlpha = 0.28 + 0.1 * Math.sin(t * 9); R(c, x + 16, y + 3, 14, 4, "#8fb6ff"); c.globalAlpha = 1; }
-        R(c, x + 6, y + 5, 4, 3, "#e9ecf6"); R(c, x + 7, y + 6, 2, 1, "#ffb43a");   // mug
+        if (it.lab) { R(c, x + 7, y + 1, 2, 3, "#c9e8f2"); R(c, x + 6, y + 4, 4, 3, "#c9e8f2"); R(c, x + 7, y + 5, 2, 2, ["#5fd39a", "#ec8a62", "#b9a3ff"][Math.floor(x / T) % 3]); }   // flask
+        else { R(c, x + 6, y + 5, 4, 3, "#e9ecf6"); R(c, x + 7, y + 6, 2, 1, "#ffb43a"); }   // mug
         return;
       }
       if (it.kind === "plant") {
@@ -705,6 +780,20 @@
         for (let i = x + 6; i < x + it.w - 6; i += 10) R(c, i, y + 7, 4, 3, "#2a2040");
         R(c, x + it.w - 14, y - 3, 6, 5, "#c9ccd8"); R(c, x + it.w - 13, y - 2, 4, 2, "#8fb6ff");   // little terminal
         R(c, x + 6, y - 1, 4, 3, "#ec8a62");                                                   // bell
+        return;
+      }
+      if (it.kind === "flasks") {                 // shelf of flasks and test tubes; a few bubble
+        R(c, x + 1, y - 6, 14, 22, "#2f4a48"); R(c, x + 2, y - 5, 12, 20, "#16201f"); R(c, x + 2, y + 1, 12, 1, "#2f4a48"); R(c, x + 2, y + 8, 12, 1, "#2f4a48");
+        [[3, -4, "#5fd39a"], [7, -3, "#ec8a62"], [11, -4, "#8fb6ff"], [4, 3, "#b9a3ff"], [8, 3, "#ffd27a"], [11, 2, "#5fd39a"], [5, 10, "#ec8a62"], [9, 10, "#7fe0c8"]].forEach(([a, b, col], i) => {
+          R(c, x + a, y + b, 2, 5, "#c9e8f2"); R(c, x + a, y + b + 2, 2, 3, col);
+          if (!reduce && i % 3 === 0 && Math.sin(t * 3 + i) > 0.7) R(c, x + a, y + b - 2 - Math.floor((t * 4 + i) % 2), 1, 1, col);
+        });
+        return;
+      }
+      if (it.kind === "scope") {                  // bench with a microscope and a laptop
+        R(c, x, y + 4, it.w, 5, "#dfe4ee"); R(c, x, y + 4, it.w, 1, "#ffffff"); R(c, x + 1, y + 9, 2, 6, "#8c90a8"); R(c, x + it.w - 3, y + 9, 2, 6, "#8c90a8");
+        R(c, x + 5, y - 4, 2, 8, "#3a3f5c"); R(c, x + 4, y - 5, 4, 2, "#5b6080"); R(c, x + 7, y - 1, 3, 2, "#3a3f5c"); R(c, x + 3, y + 2, 8, 2, "#3a3f5c");
+        R(c, x + 16, y + 1, 9, 4, "#c9ccd8"); R(c, x + 17, y + 2, 7, 2, "#1d3a38");
         return;
       }
       if (it.kind === "parcels") {                // parcel shelves (1×2 tiles)
@@ -745,7 +834,7 @@
       const moving = k.act === "walk";
       const legs = moving ? (Math.floor(k.step / 4) % 2 ? 1 : 2) : 0;
       const blink = k.act === "sleep" || k.blinkT > 0;
-      const spr = sprite(k.species, legs, blink);
+      const spr = sprite(k.species, legs, blink, k.fit), z = k.sz || 1;
       let bob = 0;
       if (!reduce) {
         if (moving) bob = legs ? -1 : 0;
@@ -754,14 +843,30 @@
         else bob = Math.sin(t * 2.4 + k.phase) > 0.6 ? -1 : 0;
       }
       const x = Math.round(k.x), y = Math.round(k.y);
-      c.globalAlpha = 0.35; c.fillStyle = "#000"; c.beginPath(); c.ellipse(x, y + 0.5, 5, 1.8, 0, 0, 6.29); c.fill(); c.globalAlpha = 1;
-      if (k === hover || k === pinned) { c.globalAlpha = 0.5 + 0.2 * Math.sin(t * 6); c.strokeStyle = "#ffb43a"; c.beginPath(); c.ellipse(x, y + 0.5, 7, 2.6, 0, 0, 6.29); c.stroke(); c.globalAlpha = 1; }
+      if (k.chair) {                                 // the Chairman glows
+        const g = 0.16 + (reduce ? 0 : 0.06 * Math.sin(t * 2.2));
+        c.globalAlpha = g; c.fillStyle = "#ffcf5a"; c.beginPath(); c.ellipse(x, y - 15, 15, 17, 0, 0, 6.29); c.fill(); c.globalAlpha = 1;
+      }
+      c.globalAlpha = 0.35; c.fillStyle = "#000"; c.beginPath(); c.ellipse(x, y + 0.5, 5 * z, 1.8 * z, 0, 0, 6.29); c.fill(); c.globalAlpha = 1;
+      if (k === hover || k === pinned) { c.globalAlpha = 0.5 + 0.2 * Math.sin(t * 6); c.strokeStyle = "#ffb43a"; c.beginPath(); c.ellipse(x, y + 0.5, 7 * z, 2.6 * z, 0, 0, 6.29); c.stroke(); c.globalAlpha = 1; }
       c.save();
-      c.translate(x, y - 15 + bob);
-      if (k.face < 0) { c.translate(8, 0); c.scale(-1, 1); } else c.translate(-8, 0);
-      c.drawImage(spr, 0, 0);
+      c.translate(x, Math.round(y - 15 * z + bob));
+      if (k.face < 0) { c.translate(Math.round(8 * z), 0); c.scale(-1, 1); } else c.translate(-Math.round(8 * z), 0);
+      c.imageSmoothingEnabled = false;
+      c.drawImage(spr, 0, 0, Math.round(16 * z), Math.round(16 * z));
       c.restore();
-      if (k.act === "coffee") { R(c, x + k.face * 6 - 1, y - 7 + bob, 3, 3, "#e9ecf6"); R(c, x + k.face * 6, y - 6 + bob, 1, 1, "#7a5641"); }
+      if (k.act === "coffee") { R(c, x + k.face * 6 * z - 1, y - 7 * z + bob, 3, 3, "#e9ecf6"); R(c, x + k.face * 6 * z, y - 6 * z + bob, 1, 1, "#7a5641"); }
+      if (k.chair) {                                 // ...and sparkles: little four-point stars that twinkle around him
+        for (let i = 0; i < 6; i++) {
+          const ph = reduce ? (i % 2 ? 0.9 : 0.4) : (Math.sin(t * 2.6 + i * 1.9) + 1) / 2;
+          if (ph < 0.35) continue;
+          const a = i * 1.047 + (reduce ? 0 : t * 0.25), sx0 = Math.round(x + Math.cos(a) * 19), sy0 = Math.round(y - 18 + Math.sin(a) * 16);
+          c.globalAlpha = ph; R(c, sx0, sy0, 1, 1, "#ffffff");
+          if (ph > 0.55) { R(c, sx0 - 1, sy0, 3, 1, "#fff1b8"); R(c, sx0, sy0 - 1, 1, 3, "#fff1b8"); R(c, sx0, sy0, 1, 1, "#ffffff"); }
+          if (ph > 0.8) { R(c, sx0 - 3, sy0, 2, 1, "#ffcf5a"); R(c, sx0 + 2, sy0, 2, 1, "#ffcf5a"); R(c, sx0, sy0 - 3, 1, 2, "#ffcf5a"); R(c, sx0, sy0 + 2, 1, 2, "#ffcf5a"); }
+        }
+        c.globalAlpha = 1;
+      }
     }
 
     function frame(t) {
@@ -892,6 +997,31 @@
       L.rooms.forEach(r => {
         if ((r.X + r.w) * T < V.x0 || r.X * T > V.x1 || (r.Y + r.h) * T < V.y0 || r.Y * T - 10 > V.y1) return;
         if (r.board && r.board.bugs) { const b = r.board; ctx.font = font(Math.max(7, Math.min(10, 2.9 * cssScale))); ctx.fillStyle = "#cfe8cf"; ctx.fillText("bugs squashed", (b.x + b.w / 2) * s, (b.y + 4) * s); }
+        if (r.board && r.board.finds) {
+          const b = r.board; ctx.font = font(Math.max(7, Math.min(10, 2.9 * cssScale))); ctx.fillStyle = "#3a4fb8"; ctx.fillText("findings today", (b.x + b.w / 2) * s, (b.y + 4) * s);
+          ctx.font = font(Math.max(10, Math.min(16, 5 * cssScale)), 700); ctx.fillStyle = "#1d2a70"; ctx.fillText(String(L.findsToday || 0), (b.x + b.w / 2) * s, (b.y + 12) * s);
+        }
+        if (r.board && r.board.vote) {
+          const b = r.board, rows = (L.voteRows || []).slice(0, L.narrow ? 2 : 3), fpx = Math.max(7, Math.min(10, 3 * cssScale));
+          ctx.save(); ctx.beginPath(); ctx.rect(b.x * s, b.y * s, b.w * s, b.h * s); ctx.clip();
+          ctx.font = font(fpx, 700); ctx.fillStyle = "#e8b34a"; ctx.textAlign = "left";
+          ctx.fillText("表决 · VOTES", (b.x + 3) * s, (b.y + 4) * s);
+          ctx.font = font(fpx);
+          if (!rows.length) { ctx.fillStyle = "#8c90a8"; ctx.fillText(L.reviewing ? "voting now…" : "no motions yet · the committee votes at 21:37", (b.x + 3) * s, (b.y + 12) * s); }
+          rows.forEach((m, i) => {
+            const yy = (b.y + 10.5 + i * (L.narrow ? 7.5 : 6.3)) * s, tl = m.tally || {}, res = String(m.result);
+            const tag = res === "passed" ? "✓ PASSED" : res === "vetoed" ? "✗ VETO" : "✗ FAILED";
+            ctx.textAlign = "right"; ctx.fillStyle = res === "passed" ? "#5fd39a" : res === "vetoed" ? "#ffb43a" : "#ec6a5a";
+            const right = `${tl.yes || 0}–${tl.no || 0}  ${tag}`; ctx.fillText(right, (b.x + b.w - 3) * s, yy);
+            const rw = ctx.measureText(right).width;
+            ctx.textAlign = "left"; ctx.fillStyle = "#e9ecf6";
+            let label = `#${m.no || "?"} ${m.title || ""}`; const room = (b.w - 6) * s - rw - 8 * dpr;
+            while (label.length > 4 && ctx.measureText(label).width > room) label = label.slice(0, -2);
+            if (label !== `#${m.no || "?"} ${m.title || ""}`) label = label.replace(/\s*$/, "…");
+            ctx.fillText(label, (b.x + 3) * s, yy);
+          });
+          ctx.restore(); ctx.textAlign = "center";
+        }
         const p = r.plate; const cx = (p.x + p.w / 2) * s, cy = (p.y + p.h / 2 + 0.5) * s;
         const label = (r.jp ? r.jp + "  " : "") + String(r.name || "").toUpperCase();
         let fpx = Math.max(9, Math.min(12, 4.4 * cssScale)); ctx.font = font(fpx);
@@ -922,7 +1052,7 @@
       const placed = [];
       C.filter(k => k.x >= V.x0 && k.x <= V.x1 && k.y >= V.y0 && k.y <= V.y1 + 30).sort((a, b) => b.y - a.y).forEach(k => {
         const x = k.x * s, th = (fs + 5) * dpr, tw = ctx.measureText(k.name).width + 10 * dpr;
-        let y = (k.y - 17) * s;
+        let y = (k.y - 17 * (k.sz || 1) - (k.chair ? 3 : 0)) * s;
         for (let n = 0; n < 4; n++) {
           const hit = placed.find(q => Math.abs(q.x - x) < (q.w + tw) / 2 + 2 * dpr && Math.abs(q.y - y) < th + 1 * dpr);
           if (!hit) break; y = hit.y - th - 2 * dpr;
@@ -930,6 +1060,12 @@
         placed.push({ x, y, w: tw });
         pill(x - tw / 2, y - th, tw, th, k.lead ? "rgba(11,14,31,.88)" : "rgba(11,14,31,.72)", k.work.on ? "rgba(95,211,154,.7)" : k.lead ? "rgba(255,180,58,.55)" : null);
         ctx.fillStyle = k.lead ? "#ffe2ad" : "#d9dcef"; ctx.fillText(k.name, x, y - th / 2 + 0.5 * dpr);
+        if (k.vote && !(k.act === "meet")) {        // each reviewer's vote on the latest motion
+          const yes = k.vote === "yes", no = k.vote === "no", cx0 = x + tw / 2 + 6 * dpr, cy0 = y - th / 2, rr = 5.5 * dpr;
+          ctx.beginPath(); ctx.arc(cx0, cy0, rr, 0, 6.29); ctx.fillStyle = yes ? "#1f5a3d" : no ? "#5a1f1f" : "#2b2d45"; ctx.fill();
+          ctx.strokeStyle = yes ? "#5fd39a" : no ? "#ec6a5a" : "#8c90a8"; ctx.lineWidth = Math.max(1, dpr); ctx.stroke();
+          ctx.fillStyle = "#ffffff"; ctx.font = font(fs - 2, 700); ctx.fillText(yes ? "✓" : no ? "✗" : "–", cx0, cy0 + 0.5 * dpr); ctx.font = font(fs);
+        }
         const by = y - th - 4 * dpr;
         if (k.act === "sleep") {
           ctx.fillStyle = "#b9c3ff"; ctx.font = font(fs + 1);
@@ -941,7 +1077,7 @@
         } else if (k.act === "board" && k.work.on) {
           ctx.fillStyle = "#ffb43a"; ctx.font = font(fs + 4, 700); ctx.fillText("!", x + 7 * dpr, by - 6 * dpr + (reduce ? 0 : Math.sin(t * 14) * 2 * dpr)); ctx.font = font(fs);
         }
-        if (k.lead && k.work.on) {
+        if (k.lead && k.work.on && !k.seatKey) {
           const pct = Math.max(4, Math.min(96, (now() - k.work.since) / WORK_MS * 100));
           const bw = 58 * dpr, bh = 15 * dpr, bx0 = x - bw / 2, by0 = by - bh - (k.act === "chat" ? 18 : 2) * dpr - (k.act === "board" ? 12 * dpr : 0);
           pill(bx0, by0, bw, bh, "rgba(11,14,31,.92)", "rgba(95,211,154,.8)");
@@ -1056,8 +1192,17 @@
         if (inbox == null) inbox = (Array.isArray(D().pipeline) ? D().pipeline : []).filter(p => p && p.stage === "draft").length + ((S.prs || []).length || 0);
         if (L.inbox !== inbox) { L.inbox = inbox; staticKey = ""; }
       }
+      if (L) {
+        L.reviewing = !!(work.get("a_review") || {}).on;
+        const today = ymd(new Date());
+        L.findsToday = M.findings.filter(f => f.t && ymd(new Date(f.t)) === today).length;
+        L.findsAll = M.findings.length;
+        L.voteRows = M.motions.filter(m => m.result).slice(0, 4);
+        const last = L.voteRows[0];
+        C.forEach(k => { const v = last && last.votes && k.seatKey ? last.votes[k.seatKey] : null; k.vote = v && v.v ? String(v.v).toLowerCase() : null; });
+      }
       C.forEach(k => { k.workCache = k.chair ? { on: false } : (work.get(k.agent.id) || { on: false }); k.work = k.workCache; });
-      if (L) L.rooms.forEach(r => { r.live = r.members.some(m => (work.get(m.agent.id) || {}).on) || (r.kind === "committee" && L.meeting); });
+      if (L) L.rooms.forEach(r => { r.live = r.members.some(m => (work.get(m.agent.id) || {}).on) || (r.kind === "committee" && L.meeting) || (r.kind === "review" && L.reviewing); });
       if (L) L.squashed = (Array.isArray(D().agentLog) ? D().agentLog : []).filter(e => e && e.agent === "a_bugs" && /\bfix(ed)?\b/i.test(e.text || "") && !/^\s*\d+ pages/i.test(e.text || "")).length;
       // legend + next departure
       let next = null, nextA = null;
@@ -1086,7 +1231,7 @@
     const card = $("#bldCard"), panel = $("#bldPanel");
     let hover = null, pinned = null, panelRoom = null;
     function toWorld(e) { const b = cv.getBoundingClientRect(); return { x: (e.clientX - b.left + camX) / cssScale, y: (e.clientY - b.top + camY) / cssScale }; }
-    function hitCreature(p) { let best = null; C.forEach(k => { if (p.x >= k.x - 8 && p.x <= k.x + 8 && p.y >= k.y - 17 && p.y <= k.y + 2 && (!best || k.y > best.y)) best = k; }); return best; }
+    function hitCreature(p) { let best = null; C.forEach(k => { const z = k.sz || 1; if (p.x >= k.x - 8 * z && p.x <= k.x + 8 * z && p.y >= k.y - 17 * z && p.y <= k.y + 2 && (!best || k.y > best.y)) best = k; }); return best; }
     function hitRoom(p) { return L.rooms.find(r => p.x >= r.X * T && p.x < (r.X + r.w) * T && p.y >= r.Y * T - 8 && p.y < (r.Y + r.h) * T) || null; }
     function statusOf(k) {
       const a = k.agent, l = lastOf(a);
@@ -1117,7 +1262,8 @@
         ${a.what ? `<p>${esc(a.what)}</p>` : ""}
         <dl><dt>status</dt><dd><i class="dot ${dot}"></i>${esc(st)}</dd>
         <dt>last run</dt><dd>${lastLine(a)}</dd>
-        <dt>next run</dt><dd>${nx ? `in <b data-cd="${nx}">${esc(dur(nx - now()))}</b> <span class="dim">· ${esc(fmt(new Date(nx), { weekday: "short", hour: "2-digit", minute: "2-digit" }))}</span>` : `<span class="dim">none scheduled</span>`}</dd></dl>`);
+        <dt>next run</dt><dd>${nx ? `in <b data-cd="${nx}">${esc(dur(nx - now()))}</b> <span class="dim">· ${esc(fmt(new Date(nx), { weekday: "short", hour: "2-digit", minute: "2-digit" }))}</span>` : `<span class="dim">none scheduled</span>`}</dd>
+        ${k.seatKey ? (() => { const m = (L.voteRows || [])[0], v = m && m.votes && m.votes[k.seatKey]; return `<dt>last vote</dt><dd>${v ? `<b>${esc(String(v.v || "").toUpperCase())}</b> on #${esc(m.no || "?")} <span class="dim">· ${esc(v.why || "")}</span>` : `<span class="dim">hasn't voted yet</span>`}</dd>`; })() : ""}</dl>`);
       if (changed) paintMinis(card);
       card.hidden = false;
       placeCard(k);
@@ -1126,13 +1272,50 @@
     function placeCard(k) {
       if (card.hidden) return;
       const cw = wrap.clientWidth, w = card.offsetWidth, h = card.offsetHeight;
-      let x = k.x * cssScale - camX - w / 2, y = (k.y - 22) * cssScale - camY - h - 8;
+      let x = k.x * cssScale - camX - w / 2, y = (k.y - 22 * (k.sz || 1)) * cssScale - camY - h - 8;
       if (y < 4) y = k.y * cssScale - camY + 10;
       y = Math.max(4, Math.min(vh - h - 4, y));
       x = Math.max(6, Math.min(cw - w - 6, x));
       card.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
     }
     function hideCard() { card.hidden = true; pinned = null; card.classList.remove("is-pinned"); }
+    /* motions and findings (the Policy Research Office) */
+    const openMo = new Set();
+    const AREA = { site: "website", hq: "HQ", kaze: "kaze", school: "school", careers: "careers", agents: "agents", life: "life", other: "other" };
+    const STATUS = { "awaiting-chair": "waiting for your stamp", accepted: "accepted · building soon", rejected: "rejected", done: "built", "build-failed": "build failed", "handed-off": "handed to a minister", archived: "archived" };
+    function seatName(key) { const k = C.find(c => c.seatKey === key); return k ? k.name : key; }
+    function srcHTML(list) { return (Array.isArray(list) ? list : []).filter(x => x && /^https?:\/\//.test(x.url || "")).slice(0, 4).map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.title || x.url.replace(/^https?:\/\/(www\.)?/, "").split("/")[0])} ↗</a>`).join(" · "); }
+    function motionHTML(m, buttons) {
+      const tl = m.tally || {}, res = String(m.result || ""), votes = m.votes && typeof m.votes === "object" ? m.votes : {};
+      const verdict = res === "passed" ? `<span class="mo__ok">passed ${esc(tl.yes || 0)}–${esc(tl.no || 0)}</span>` : res === "vetoed" ? `<span class="mo__veto">vetoed</span>` : res ? `<span class="mo__no">failed ${esc(tl.yes || 0)}–${esc(tl.no || 0)}</span>` : "";
+      const vs = Object.keys(votes).map(key => { const v = votes[key] || {}, vv = String(v.v || "").toLowerCase(); return `<li><b class="mo__v mo__v--${vv === "yes" ? "y" : vv === "no" ? "n" : "a"}">${vv === "yes" ? "✓" : vv === "no" ? "✗" : "–"}</b><span><b>${esc(seatName(key))}</b> ${esc(v.why || "")}</span></li>`; }).join("");
+      const deb = (Array.isArray(m.debate) ? m.debate : []).slice(0, 18).map(x => `<li><b>${esc(seatName(x.who))}</b> ${esc(x.text || "")}</li>`).join("");
+      return `<details class="mo" data-mo="${esc(m.id)}" ${openMo.has(m.id) ? "open" : ""}><summary><span class="mo__no">#${esc(m.no || "?")}</span><b>${esc(m.title || "motion")}</b><small>${verdict}${m.area ? ` · ${esc(AREA[m.area] || m.area)}` : ""}${m.effort ? ` · effort ${esc(m.effort)}` : ""}${m.status && m.status !== "awaiting-chair" ? ` · ${esc(STATUS[m.status] || m.status)}` : ""}</small></summary>
+        ${m.proposal ? `<p>${esc(m.proposal)}</p>` : ""}${m.why ? `<p class="dim">Why: ${esc(m.why)}</p>` : ""}
+        ${m.veto ? `<p class="mo__veto">Guardian veto: ${esc(m.veto)}</p>` : ""}${m.tieBreak ? `<p class="dim">3–3 tie: the Lab Director voted ${esc(m.tieBreak)}.</p>` : ""}
+        ${vs ? `<ul class="mo__votes">${vs}</ul>` : ""}
+        ${deb ? `<details class="mo__deb"><summary>Debate</summary><ul>${deb}</ul></details>` : ""}
+        ${srcHTML(m.sources) ? `<p class="mo__src">${srcHTML(m.sources)}</p>` : ""}
+        ${m.chairNote ? `<p class="dim">Your note: ${esc(m.chairNote)}</p>` : ""}${m.buildNote ? `<p class="dim">Build: ${esc(m.buildNote)}</p>` : ""}
+        </details>${buttons ? `<div class="mo__acts"><button type="button" class="btn-hq btn-hq--tiny" data-mo-act="accepted" data-id="${esc(m.id)}">批准 Accept</button><button type="button" class="btn-hq btn-hq--tiny btn-hq--ghost" data-mo-act="rejected" data-id="${esc(m.id)}">Reject</button></div>` : ""}`;
+    }
+    function labHTML(kind) {
+      if (kind === "chair") {
+        const wait = M.motions.filter(m => m.status === "awaiting-chair");
+        return `<h4>Awaiting your stamp <span class="bld__jp">批准</span></h4>${wait.length ? `<div class="mo__list">${wait.map(m => `<div class="mo__wrap">${motionHTML(m, true)}</div>`).join("")}</div>` : `<p class="dim mo__empty">No motions waiting. The Review Committee votes at 21:37.</p>`}`;
+      }
+      if (kind === "review") {
+        const list = M.motions.slice(0, 20);
+        return `<h4>Motions <span class="bld__jp">议案</span></h4>${list.length ? `<div class="mo__list">${list.map(m => motionHTML(m, false)).join("")}</div>` : `<p class="dim mo__empty">No motions yet. The first vote is at 21:37.</p>`}
+          <p class="dim mo__rule">Passes with 4 of 6. A 3–3 tie goes to the Lab Director; the Guardian can veto.</p>`;
+      }
+      if (kind === "research") {
+        const by = id => { const k = C.find(c => c.id === id || (c.crew && c.crew.id === id) || c.id.endsWith("/" + id)); return k ? k.name : id; };
+        const list = M.findings.slice(0, 15);
+        return `<h4>Findings <span class="bld__jp">研究成果</span></h4>${list.length ? `<ol class="bld__log mo__finds">${list.map(f => `<li><time>${f.t ? esc(fmt(new Date(f.t), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })) : ""}</time><span><b>${esc(f.title || "finding")}</b><small>${esc(by(f.by))}${f.topic ? " · " + esc(f.topic) : ""}</small>${f.summary ? `<em>${esc(f.summary)}</em>` : ""}${f.why ? `<em class="dim">${esc(f.why)}</em>` : ""}${srcHTML(f.sources) ? `<span class="mo__src">${srcHTML(f.sources)}</span>` : ""}</span></li>`).join("")}</ol>` : `<p class="dim mo__empty">Nothing found yet. The first sweep is at 11:07.</p>`}`;
+      }
+      return "";
+    }
     function openRoom(id, keep) {
       const r = M.rooms.find(x => x.id === id); if (!r) return closeRoom();
       panelRoom = id;
@@ -1148,7 +1331,7 @@
       const changed = setHTML(panel, `<button type="button" class="bld__x" data-close="panel" aria-label="Close">×</button>
         <div class="bld__ph"><small>${esc(r.jp || "")}</small><h3>${esc(r.name || r.id)}</h3>
         <span class="dim">${r.kind === "chair" ? `${esc(M.chairA.what)} · ${esc(L.inbox || 0)} waiting` : r.members.length ? `${r.members.length} creature${r.members.length === 1 ? "" : "s"} · ${agents.length} agent${agents.length === 1 ? "" : "s"}${r.kind === "committee" && L.meeting ? " · in session" : ""}` : r.captain ? `led by ${esc(((M.agents.find(a => a.id === r.captain) || {}).title) || r.captain)}, who sits on the Standing Committee` : "empty for now: coming soon"}</span></div>
-        ${r.kind === "chair" ? memoHTML : ""}
+        ${r.kind === "chair" ? labHTML("chair") + memoHTML : ""}
         ${agents.map(a => {
           const lead = C.find(k => k.id === a.id) || { agent: a, work: { on: false }, act: "" }, [dot, st] = statusOf(lead), nx = safeNext(a);
           const crew = M.members.filter(m => m.agent === a && m.office === id);
@@ -1158,6 +1341,7 @@
             <div class="bld__meta"><span>last: ${lastLine(a)}</span><span>next: ${nx ? `<b data-cd="${nx}">${esc(dur(nx - now()))}</b>` : "<span class=\"dim\">—</span>"}</span></div>
             <ul class="bld__crew">${crew.map(m => `<li data-cr="${esc(m.id)}" tabindex="0">${mini(m.species)}<span><b>${esc(m.name)}</b><small>${esc(m.role || (m.lead ? "lead" : "crew"))}</small></span></li>`).join("")}</ul></section>`;
         }).join("") || (r.kind === "chair" ? "" : `<div class="empty">No agents work here yet.</div>`)}
+        ${labHTML(r.kind === "chair" ? "" : r.kind)}
         ${r.kind !== "chair" ? memoHTML : ""}
         <h4>Activity <span class="bld__jp">業務日誌</span></h4>
         <ol class="bld__log">${log.map(e => `<li><time>${isNaN(e.t) ? "" : esc(fmt(new Date(e.t), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))}</time><span>${byId.get(e.agent) ? `<b>${esc(byId.get(e.agent).name)}</b> · ` : ""}${esc(e.text || "")}</span></li>`).join("") || `<li class="dim">Nothing logged yet.</li>`}</ol>`);
@@ -1238,7 +1422,10 @@
       e.preventDefault(); e.stopPropagation(); dismissHint(); pickedFloor = null;
       panTo(camX + m[0], camY + m[1]);
     });
+    panel.addEventListener("toggle", e => { const d = e.target; if (d && d.dataset && d.dataset.mo) { if (d.open) openMo.add(d.dataset.mo); else openMo.delete(d.dataset.mo); } }, true);
     wrap.addEventListener("click", e => {
+      const mb = e.target.closest("[data-mo-act]");
+      if (mb) { if (H.decideMotion) { mb.disabled = true; H.decideMotion(mb.dataset.id, mb.dataset.moAct); } return; }
       const x = e.target.closest("[data-close]"); if (x) { if (x.dataset.close === "card") hideCard(); else closeRoom(); return; }
       const li = e.target.closest("[data-cr]"); if (li) { const k = C.find(c => c.id === li.dataset.cr); if (k) { pinned = k; showCard(k); card.classList.add("is-pinned"); } }
     });
@@ -1272,7 +1459,7 @@
       if (!size()) return;
       refreshStatus();
       if (reduce) {                                  // still life: redraw once, then every few seconds
-        C.forEach(k => { const at = k.seat && L.meeting ? k.seat : k.desk; k.x = at.x; k.y = at.y; k.act = k.seat && L.meeting ? "meet" : (isNight() && !k.work.on ? "sleep" : "type"); k.face = 1; });
+        C.forEach(k => { const m = k.seat && meetOn(k.room), at = m ? k.seat : k.desk; k.x = at.x; k.y = at.y; k.act = m ? "meet" : (isNight() && !k.work.on ? "sleep" : "type"); k.face = 1; });
         frame(performance.now());
         clearInterval(slow); slow = setInterval(() => { if (active && !document.hidden) { refreshStatus(); frame(performance.now()); } }, 5000);
         return;

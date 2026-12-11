@@ -1312,7 +1312,7 @@
       if (kind === "research") {
         const by = id => { const k = C.find(c => c.id === id || (c.crew && c.crew.id === id) || c.id.endsWith("/" + id)); return k ? k.name : id; };
         const list = M.findings.slice(0, 15);
-        return `<h4>Findings <span class="bld__jp">研究成果</span></h4>${list.length ? `<ol class="bld__log mo__finds">${list.map(f => `<li><time>${f.t ? esc(fmt(new Date(f.t), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })) : ""}</time><span><b>${esc(f.title || "finding")}</b><small>${esc(by(f.by))}${f.topic ? " · " + esc(f.topic) : ""}</small>${f.summary ? `<em>${esc(f.summary)}</em>` : ""}${f.why ? `<em class="dim">${esc(f.why)}</em>` : ""}${srcHTML(f.sources) ? `<span class="mo__src">${srcHTML(f.sources)}</span>` : ""}</span></li>`).join("")}</ol>` : `<p class="dim mo__empty">Nothing found yet. The first sweep is at 11:07.</p>`}`;
+        return `<h4>Findings <span class="bld__jp">研究成果</span></h4>${list.length ? `<ol class="bld__log mo__finds">${list.map(f => `<li><time>${f.t ? esc(fmt(new Date(f.t), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })) : ""}</time><span><b>${esc(f.title || "finding")}</b><small>${esc(by(f.by))}${f.topic ? " · " + esc(f.topic) : ""}</small>${f.summary ? `<em>${esc(f.summary)}</em>` : ""}${f.why ? `<em class="dim">${esc(f.why)}</em>` : ""}${srcHTML(f.sources) ? `<span class="mo__src">${srcHTML(f.sources)}</span>` : ""}</span></li>`).join("")}</ol>` : `<p class="dim mo__empty">Nothing found yet. The lab runs at 21:37.</p>`}`;
       }
       return "";
     }

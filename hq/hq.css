@@ -595,6 +595,7 @@ kbd { font: 600 11px/1 var(--ui); padding: 3px 6px; border-radius: 5px; border: 
   .bld__legend { font-size: 13px; padding: 10px 12px; }
   .bld__map { border-radius: 14px; }
   .bld__card { width: 250px; }
+  .bld__map.has-panel .bld__card { z-index: 41; }
   .bld__panel { position: fixed; top: auto; left: 0; right: 0; bottom: 0; width: auto; max-width: none; max-height: 72vh; z-index: 40;
     border-radius: 20px 20px 0 0; padding: 22px 16px calc(24px + env(safe-area-inset-bottom)); transform: translateY(24px); }
   .bld__panel::before { content: ""; position: absolute; top: 8px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 4px; background: var(--hq-line-2); }

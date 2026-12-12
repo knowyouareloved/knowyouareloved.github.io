@@ -13,7 +13,7 @@
     const { $, esc, now, dur, ago, fmt, nextRun, zoned, ymd, reduce, D, S } = H;
     const T = 16;                                   // world tile, in pixels
     const WORK_MS = 25 * 6e4;                       // "working" window after a scheduled run
-    const SPECIES = ["shiba", "cat", "tanuki", "fox", "penguin", "owl", "crow", "frog", "rabbit", "hedgehog", "beaver", "redpanda", "crane", "mouse", "panda", "otter", "koala"];
+    const SPECIES = ["shiba", "cat", "tanuki", "fox", "penguin", "owl", "crow", "frog", "rabbit", "hedgehog", "beaver", "redpanda", "crane", "mouse", "panda", "otter", "koala", "sheep", "squirrel"];
     const MEMO_MS = 48 * 36e5;                      // memos younger than this fly around
     const DEF_OFF = [
       { id: "internships", name: "Internships", jp: "就活室", kind: "internships", order: 1 },
@@ -30,6 +30,7 @@
       lab: { rug: "#24402f", edge: "#8fe39a", desks: 2 },
       research: { rug: "#1d3a38", edge: "#7fe0c8", desks: 2 },
       review: { rug: "#2c2442", edge: "#e8e3f4", desks: 0 },
+      kumo: { rug: "#1f2a44", edge: "#9fc3ff", desks: 2 },
       mailroom: { rug: "#40301f", edge: "#f2c46b", desks: 2 },
       workshop: { rug: "#2a3036", edge: "#7fd6e8", desks: 2 },
       lobby: { rug: "#3d1f36", edge: "#ec8a62", desks: 0 },
@@ -61,6 +62,8 @@
       mouse:   { b: "#e9e6ee", d: "#b9b4c6", c: "#ffffff", o: "#3a3346", ear: "mouse", inn: "#f2a9b8", tail: "mouse", nose: "#e8798f", cheek: "#f7b6c2" },
       panda:   { b: "#f4f4f0", d: "#c9ccd8", c: "#ffffff", o: "#16161e", ear: "round", inn: "#16161e", patch: "#16161e", body: "#16161e", eyeW: 1, muzzle: 1, nose: "#16161e" },
       otter:   { b: "#8a6243", d: "#5e412b", c: "#e8d3b4", o: "#2a1a10", ear: "small", tail: "long", muzzle: 2, nose: "#2a1a10" },
+      sheep:   { b: "#f4f1ea", d: "#cfc8b8", c: "#ffffff", o: "#3a3346", ear: "sheep", wool: 1, nose: "#3a3346", cheek: "#f7c9c2" },
+      squirrel:{ b: "#c46a2b", d: "#8e4a1c", c: "#f2d3a8", o: "#2b1a0e", ear: "tuft", tail: "bush", muzzle: 1, nose: "#2b1a0e" },
       koala:   { b: "#9aa0ad", d: "#6e7482", c: "#e9ecf2", o: "#22252e", ear: "koala", inn: "#f4f4f0", bignose: "#2a2d38" },
     };
     /* outfits by post: lab coat (+ goggles), the Secretary-General's marshal uniform, the Chairman's gold suit */
@@ -80,6 +83,10 @@
         rect(4, 11, 8, 2, O); rect(5, 13, 6, 1, Od);
         set(3, 11, G); set(4, 11, G); set(11, 11, G); set(12, 11, G);                                          // epaulettes
         set(5, 12, Rr); set(6, 12, G); set(5, 13, "#3a8fd6"); set(8, 11, G); set(8, 12, G); set(9, 11, G); set(10, 12, G);   // medals, buttons, braid
+      } else if (f.k === "hardhat") {               // kumo's builders: hard hat + hi-vis vest
+        const Y = "#ffcf3a", Yd = "#d9a400", O = "#ff8a3a", W = "#e9ecf6";
+        rect(5, 1, 6, 2, Y); set(4, 2, Y); set(11, 2, Y); rect(3, 3, 10, 1, Yd); set(7, 1, "#fff1b8"); set(8, 1, "#fff1b8");
+        rect(4, 11, 8, 2, O); rect(5, 13, 6, 1, O); rect(4, 12, 8, 1, W); set(7, 11, f.acc || "#3a4fb8"); set(8, 11, f.acc || "#3a4fb8");
       } else if (f.k === "gold") {
         const Gd = "#e8b84a", Gl = "#b8862a";
         rect(4, 11, 8, 2, Gd); rect(5, 13, 6, 1, Gd); set(4, 10, Gd); set(11, 10, Gd);
@@ -114,6 +121,8 @@
       if (P.ear === "mouse") { sym(3, 1, P.b); sym(4, 1, P.b); sym(2, 2, P.b); sym(3, 2, P.inn); sym(4, 2, P.inn); sym(5, 2, P.b); sym(2, 3, P.b); sym(3, 3, P.inn); sym(4, 3, P.inn); sym(2, 4, P.b); }
       if (P.ear === "koala") { sym(2, 2, P.b); sym(3, 2, P.b); sym(1, 3, P.b); sym(2, 3, P.inn); sym(3, 3, P.inn); sym(1, 4, P.b); sym(2, 4, P.inn); sym(1, 5, P.b); }
       if (P.ear === "small") { sym(3, 3, P.d); sym(4, 3, P.d); }
+      if (P.ear === "sheep") { sym(2, 5, P.d); sym(2, 6, P.d); sym(3, 6, P.d); }
+      if (P.wool) { sym(4, 2, "#ffffff"); sym(6, 1, "#ffffff"); sym(3, 3, "#ffffff"); sym(5, 2, P.d); }
       if (P.ear === "bunny") { for (let y = 0; y <= 3; y++) { sym(4, y, P.b); sym(5, y, y > 0 && y < 3 ? P.inn : P.b); } sym(5, 0, null); }
       // body
       rect(4, 10, 8, 3, P.b); rect(5, 13, 6, 1, P.b);
@@ -219,14 +228,19 @@
       const chairA = { id: "chair", name: ch.name || "Hiro", title: ch.title || "Chairman", titleZh: ch.titleZh || "主席", chair: true,
         what: ch.does ? "Approves: " + String(ch.does).replace(/^approves:\s*/i, "") : "Approves: sends emails, merges PRs, submits." };
       const isCap = a => a.rank === "standing" || a.reportsTo === "chair";
+      /* extra floors come from data (hq.json floorDefs): their offices are rooms of their own, and their agents and crews live in them */
       const LABK = new Set(["research", "review"]);
-      const labOffs = offs.filter(o => LABK.has(o.kind));
-      const labOf = a => { const o = offById.get(a.office); return o && LABK.has(o.kind) ? o : null; };
-      mins = mins.filter(m => !((m.offices || []).length && (m.offices || []).every(id => { const o = offById.get(id); return o && LABK.has(o.kind); })));
+      let FDEFS = (Array.isArray(d.floorDefs) ? d.floorDefs : []).filter(f => f && f.key && Array.isArray(f.offices) && !["chair", "committee", "ministries", "cadres"].includes(f.key));
+      if (!FDEFS.length && offs.some(o => LABK.has(o.kind))) FDEFS = [{ key: "lab", name: "Policy Research Office", zh: "中央政策研究室", after: "committee", offices: offs.filter(o => LABK.has(o.kind)).map(o => o.id), per: 2, h: 12 }];
+      const direct = new Set(FDEFS.flatMap(f => f.offices).filter(id => offById.has(id)));
+      const labOf = a => { const o = offById.get(a.office); return o && direct.has(o.id) ? o : null; };
+      mins = mins.filter(m => !((m.offices || []).length && (m.offices || []).every(id => direct.has(id))));
       const sizeOf = (a, cadre) => cadre ? 1 : a.id === "a_sec" ? 1.6 : isCap(a) ? 1.45 : 1.2;
       const fitOf = (a, m) => {
         if (a.id === "a_sec" && !m) return { k: "marshal" };
         const lo = labOf(a); if (!lo) return null;
+        if (lo.kind === "kumo") return { k: "hardhat", acc: a.color || (m && m.color) };
+        if (!LABK.has(lo.kind)) return null;
         if (!m) return { k: "coat", lead: true, acc: "#ffcf5a" };
         return { k: "coat", acc: m.color || (m.group === "assistant" ? "#b9a3ff" : "#7fe0c8"), gog: m.group === "researcher" };
       };
@@ -254,10 +268,16 @@
       const floors = [
         { key: "chair", name: "Chairman", zh: "主席办公室", rooms: [room({ id: "chair", name: "Chairman's office", jp: "主席", kind: "chair" })] },
         { key: "committee", name: "Standing Committee", zh: "常务委员会", rooms: [room({ id: "committee", name: "Standing Committee", jp: "常委", kind: "committee" })] },
-        { key: "lab", name: "Policy Research Office", zh: "中央政策研究室", rooms: labOffs.sort((a, b) => (a.kind === "research" ? 0 : 1) - (b.kind === "research" ? 0 : 1)).map(o => room({ id: o.id, name: o.name || o.id, jp: o.jp || "", kind: o.kind })) },
         { key: "ministries", name: "Ministries", zh: "部委", rooms: mins.map(m => room({ id: m.id, name: m.name || m.id, jp: m.zh || "", kind: kindOf(m) }, { captain: m.captain })) },
         { key: "cadres", name: "Cadres", zh: "干部", rooms: cadRooms.map(r => room(r)) },
-      ].filter(f => f.rooms.length);
+      ];
+      FDEFS.slice(0, 6).forEach(fd => {                // data floors go after the floor they name (default: after the committee)
+        const rs = fd.offices.map(id => offById.get(id)).filter(Boolean).map(o => room({ id: o.id, name: o.name || o.id, jp: o.jp || "", kind: o.kind }));
+        if (!rs.length) return;
+        let at = floors.findIndex(f => f.key === (fd.after || "committee")); if (at < 0) at = 1;
+        floors.splice(at + 1, 0, { key: String(fd.key), name: fd.name || fd.key, zh: fd.zh || "", rooms: rs, per: Math.max(1, Math.min(5, +fd.per || rs.length)), h: Math.max(9, Math.min(14, +fd.h || 11)) });
+      });
+      floors.splice(0, floors.length, ...floors.filter(f => f.rooms.length));
       const rooms = floors.flatMap(f => f.rooms.map(r => Object.assign(r, { floorKey: f.key })));
       const memos = (Array.isArray(d.memos) ? d.memos : []).filter(m => m && m.from).map(m => Object.assign({ t: Date.parse(m.at) }, m)).filter(m => !isNaN(m.t)).sort((a, b) => b.t - a.t);
       const motions = (Array.isArray(d.motions) ? d.motions : []).filter(m => m && m.id).map(m => Object.assign({ t: Date.parse(m.at) || 0 }, m)).sort((a, b) => b.t - a.t || (b.no || 0) - (a.no || 0));
@@ -269,13 +289,13 @@
     function layout(narrow) {
       const W = narrow ? 24 : 46;
       const x0 = 3, x1 = narrow ? W - 1 : W - 3, CW = x1 - x0;
-      const per = { ministries: narrow ? 2 : 5, cadres: narrow ? 2 : 4, lab: narrow ? 1 : 2 };
-      const HH = { chair: 10, committee: 11, ministries: 10, cadres: 9, lab: 12 };
+      const per = { ministries: narrow ? 2 : 5, cadres: narrow ? 2 : 4 };
+      const HH = { chair: 10, committee: 11, ministries: 10, cadres: 9 };
       const floors = [], geo = []; let y = 2;
       M.floors.forEach(f => {
         const fl = { key: f.key, name: f.name, zh: f.zh, y0: y, rows: [] };
         y += 1;                                     // label slab
-        const n = per[f.key] || 1, h = HH[f.key] || 10;
+        const n = per[f.key] || (f.per ? (narrow ? Math.min(f.per, 1) : f.per) : 1), h = HH[f.key] || f.h || 10;
         for (let i = 0; i < f.rooms.length; i += n) {
           const row = f.rooms.slice(i, i + n);
           const wts = row.map(r => f.key === "cadres" ? Math.max(2, r.members.length + 1) : 1);
@@ -361,6 +381,12 @@
         bx(fx0 + 1, fy1); bx(fx0 + 2, fy1); r.items.push({ kind: "scope", x: (fx0 + 1) * T, y: fy1 * T, w: 2 * T, key: fy1 * T + 13 });
         r.board.finds = true; r.board.w = 4 * T - 4;
       }
+      if (r.kind === "kumo") {                     // server racks; the board counts kumo PRs waiting for Hiro
+        bx(fx0, fy0 + 1); bx(fx0, fy0 + 2); bx(fx1, fy0 + 1); bx(fx1, fy0 + 2);
+        r.items.push({ kind: "rack", room: r, x: fx0 * T, y: (fy0 + 1) * T, key: (fy0 + 2) * T + 15 });
+        r.items.push({ kind: "rack", room: r, x: fx1 * T, y: (fy0 + 1) * T, key: (fy0 + 2) * T + 15 });
+        r.board.kumo = true; r.board.w = 5 * T - 4;
+      }
       if (r.kind === "general") {                  // filing cabinets + mail cart
         bx(fx0, fy0 + 1); bx(fx0, fy0 + 2);
         r.items.push({ kind: "cabinet", x: fx0 * T, y: (fy0 + 1) * T, key: (fy0 + 2) * T + 15 });
@@ -374,7 +400,7 @@
       }
       if (r.kind === "workshop") {
         bx(fx0, fy0 + 1); bx(fx0, fy0 + 2);
-        r.items.push({ kind: "rack", x: fx0 * T, y: (fy0 + 1) * T, key: (fy0 + 2) * T + 15 });
+        r.items.push({ kind: "rack", room: r, x: fx0 * T, y: (fy0 + 1) * T, key: (fy0 + 2) * T + 15 });
         bx(fx0 + 1, fy1); bx(fx0 + 2, fy1); r.items.push({ kind: "bench", x: (fx0 + 1) * T, y: fy1 * T, w: 2 * T, key: fy1 * T + 13 });
         r.board.bugs = true;
       }
@@ -690,7 +716,7 @@
       if (b && b.vote) {                            // the vote board: dark tally board with a gold frame
         R(s, b.x - 2, b.y - 2, b.w + 4, b.h + 4, "#e8b34a"); R(s, b.x - 1, b.y - 1, b.w + 2, b.h + 2, "#5a4318"); R(s, b.x, b.y, b.w, b.h, "#07090f");
         R(s, b.x + 2, b.y + b.h, b.w - 4, 2, "#5b6080");
-      } else if (b && b.finds) {                    // findings board: plain whiteboard, text in hi-res
+      } else if (b && (b.finds || b.kumo)) {        // findings / kumo PR board: plain whiteboard, text in hi-res
         R(s, b.x - 1, b.y - 1, b.w + 2, b.h + 2, "#8c90a8"); R(s, b.x, b.y, b.w, b.h, "#e9ecf6"); R(s, b.x + 2, b.y + b.h, b.w - 4, 2, "#5b6080");
       } else if (b && b.departures) {
         R(s, b.x - 1, b.y - 1, b.w + 2, b.h + 2, "#4a52a0"); R(s, b.x, b.y, b.w, b.h, "#05060f");
@@ -780,6 +806,12 @@
         for (let i = x + 6; i < x + it.w - 6; i += 10) R(c, i, y + 7, 4, 3, "#2a2040");
         R(c, x + it.w - 14, y - 3, 6, 5, "#c9ccd8"); R(c, x + it.w - 13, y - 2, 4, 2, "#8fb6ff");   // little terminal
         R(c, x + 6, y - 1, 4, 3, "#ec8a62");                                                   // bell
+        return;
+      }
+      if (it.kind === "rack") {                   // a server rack; LEDs blink while kumo's builders are working
+        const on = it.room && it.room.live;
+        R(c, x + 1, y - 8, 14, 24, "#2b3150"); R(c, x + 2, y - 7, 12, 22, "#11152b");
+        for (let i = 0; i < 6; i++) { const yy = y - 6 + i * 3.5; R(c, x + 3, yy, 10, 2, "#262c48"); const blink = on && !reduce ? (Math.sin(t * 7 + i * 1.7 + x) > 0.2) : (i % 2 === 0); R(c, x + 4, yy + 0.5, 1, 1, blink ? "#5fd39a" : "#1f5a3d"); R(c, x + 6, yy + 0.5, 1, 1, on && blink ? "#9fc3ff" : "#2a3560"); }
         return;
       }
       if (it.kind === "flasks") {                 // shelf of flasks and test tubes; a few bubble
@@ -1001,6 +1033,10 @@
           const b = r.board; ctx.font = font(Math.max(7, Math.min(10, 2.9 * cssScale))); ctx.fillStyle = "#3a4fb8"; ctx.fillText("findings today", (b.x + b.w / 2) * s, (b.y + 4) * s);
           ctx.font = font(Math.max(10, Math.min(16, 5 * cssScale)), 700); ctx.fillStyle = "#1d2a70"; ctx.fillText(String(L.findsToday || 0), (b.x + b.w / 2) * s, (b.y + 12) * s);
         }
+        if (r.board && r.board.kumo) {
+          const b = r.board; ctx.font = font(Math.max(7, Math.min(10, 2.9 * cssScale))); ctx.fillStyle = "#3a4fb8"; ctx.fillText("PRs for you to review", (b.x + b.w / 2) * s, (b.y + 4) * s);
+          ctx.font = font(Math.max(10, Math.min(16, 5 * cssScale)), 700); ctx.fillStyle = "#1d2a70"; ctx.fillText(String(L.kumoPRs || 0), (b.x + b.w / 2) * s, (b.y + 12) * s);
+        }
         if (r.board && r.board.vote) {
           const b = r.board, rows = (L.voteRows || []).slice(0, L.narrow ? 2 : 3), fpx = Math.max(7, Math.min(10, 3 * cssScale));
           ctx.save(); ctx.beginPath(); ctx.rect(b.x * s, b.y * s, b.w * s, b.h * s); ctx.clip();
@@ -1197,6 +1233,7 @@
         const today = ymd(new Date());
         L.findsToday = M.findings.filter(f => f.t && ymd(new Date(f.t)) === today).length;
         L.findsAll = M.findings.length;
+        L.kumoPRs = M.agents.filter(a => a.office === "kumo" && a.last && a.last.pr).length;
         L.voteRows = M.motions.filter(m => m.result).slice(0, 4);
         const last = L.voteRows[0];
         C.forEach(k => { const v = last && last.votes && k.seatKey ? last.votes[k.seatKey] : null; k.vote = v && v.v ? String(v.v).toLowerCase() : null; });

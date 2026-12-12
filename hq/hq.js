@@ -132,13 +132,33 @@
     $("#footSync").textContent = S.lastSync ? `Private repo ${S.repo} · last sync ${ago(S.lastSync)}` : `Private repo ${S.repo}`;
   }
 
+  /* ---------------------------------------------------------- shared pass */
+  // pass.json is the same encrypted box as this device's vault (token sealed with Hiro's password,
+  // PBKDF2 600k + AES-GCM). Publishing it lets any device open HQ with the password alone.
+  // It goes in the public site repo, so the password is the only thing protecting the token.
+  const PASS_NEW = "https://github.com/knowyouareloved/knowyouareloved.github.io/new/main/hq?filename=pass.json&value=";
+  const PASS_EDIT = "https://github.com/knowyouareloved/knowyouareloved.github.io/edit/main/hq/pass.json";
+  async function publishPass() {
+    const v = store.get(VKEY); if (!okPass(v)) return toast("This device has no pass to publish.", true);
+    const out = JSON.stringify({ v: v.v, salt: v.salt, iter: v.iter, iv: v.iv, ct: v.ct });
+    let live = null;
+    try { const r = await fetch("/hq/pass.json", { cache: "no-store" }); if (r.ok) live = await r.json(); } catch (e) { /* none yet */ }
+    if (live && live.ct === v.ct && live.salt === v.salt) return toast("Already published: every device only needs your password.");
+    try { await navigator.clipboard.writeText(out); } catch (e) { /* the link below still carries it for a new file */ }
+    if (live) { window.open(PASS_EDIT, "_blank", "noopener"); toast("Copied. On GitHub, replace everything in pass.json with it, then Commit changes."); }
+    else { window.open(PASS_NEW + encodeURIComponent(out), "_blank", "noopener"); toast("GitHub opened with pass.json filled in: just press Commit changes."); }
+  }
+
   /* ----------------------------------------------------------------- gate */
   // A device that hasn't been set up borrows the shared pass (/hq/pass.json): the same
   // AES-GCM box as the local vault, so it only opens with Hiro's password.
   const okPass = v => v && v.v === 1 && [v.salt, v.iv, v.ct].every(x => typeof x === "string") && v.iter >= 100000;
+  // A pass borrowed from pass.json is marked src:"shared" and refreshed on every visit, so a new
+  // token published from one device reaches every other device; a pass set up on this device stays put.
   async function showGate(noShared) {
-    if (!store.get(VKEY) && !noShared) {
-      try { const r = await fetch("/hq/pass.json", { cache: "no-store" }); if (r.ok) { const v = await r.json(); if (okPass(v)) store.set(VKEY, v); } } catch (e) { /* no shared pass */ }
+    const cur = store.get(VKEY);
+    if ((!cur || cur.src === "shared") && !noShared) {
+      try { const r = await fetch("/hq/pass.json", { cache: "no-store" }); if (r.ok) { const v = await r.json(); if (okPass(v)) store.set(VKEY, Object.assign({}, v, { src: "shared" })); } } catch (e) { /* no shared pass */ }
     }
     const v = store.get(VKEY);
     $("#gate").hidden = false; $("#app").hidden = true;
@@ -170,6 +190,7 @@
       S.data = got.data; S.sha = got.sha; S.lastSync = now(); cache();
       $("#npw").value = $("#npw2").value = $("#tok").value = "";
       enter();
+      setTimeout(() => toast("New pass made. Press ⌘K → Publish pass so every device only needs your password."), 1600);
     } catch (err) {
       S.token = null; msg.textContent = err.message; btn.disabled = false; btn.textContent = "Lock it in →";
     }
@@ -936,7 +957,7 @@
       ["Add an assignment", "command", () => { palClose(); editDeadline(null, { kind: "assignment" }); }],
       ["Sync now", "command", () => { palClose(); poll(); loadGitHub(); }],
       ["Lock the office", "command", lock],
-      ["Copy pass for new devices", "command", () => { palClose(); const v = store.get(VKEY); navigator.clipboard.writeText(JSON.stringify(v)).then(() => toast("Copied your encrypted pass. Save it as /hq/pass.json on the site."), () => toast("Couldn't copy.", true)); }],
+      ["Publish pass (every device: password only)", "command", () => { palClose(); publishPass(); }],
     ];
     let items = [];
     if (q.startsWith("+") && q.length > 1) items.push([`Add to-do: “${q.slice(1).trim()}”`, "to-do", () => { addTodo(q.slice(1)); palClose(); }]);
@@ -1002,9 +1023,9 @@
     if (!window.crypto || !crypto.subtle) { $("#gate").innerHTML = '<div class="gate__card"><h1>Secure page</h1><p>This page needs a secure connection (https) and a modern browser.</p></div>'; return; }
     $("#setup").addEventListener("submit", setup);
     $("#unlock").addEventListener("submit", unlock);
-    $("#forget").addEventListener("click", () => {
-      if (confirm("Forget this device? You'll need your GitHub token again to set it up. Your data stays safe in your private repo.")) { store.del(VKEY); store.del(CKEY); store.del(AKEY); showGate(true); }
-    });
+    // "new GitHub token?" swaps the password card for the make-a-pass card; nothing is deleted
+    $("#newkey").addEventListener("click", () => { $("#unlock").hidden = true; $("#setup").hidden = false; $("#backpw").hidden = false; setTimeout(() => $("#npw").focus(), 50); });
+    $("#backpw").addEventListener("click", () => { $("#setup").hidden = true; $("#unlock").hidden = false; $("#backpw").hidden = true; setTimeout(() => $("#pw").focus(), 50); });
     showGate();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();

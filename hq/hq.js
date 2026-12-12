@@ -88,7 +88,7 @@
     const j = await r.json();
     return { sha: j.sha, data: JSON.parse(b64utf8(j.content)) };
   }
-  const LISTS = ["deadlines", "todos", "pipeline", "saved", "focus", "classes", "agentLog", "motions", "findings"];
+  const LISTS = ["deadlines", "todos", "pipeline", "saved", "focus", "classes", "agentLog", "motions", "findings", "reviews"];
   function merge(local, remote) {
     if (!local) return remote;
     const out = Object.assign({}, remote);
@@ -370,7 +370,11 @@
     });
     (D().todos || []).filter(t => !t.done && t.due && t.due <= today).forEach(t => out.push({ t: Date.parse(t.due + "T09:00:00"), title: t.text || t.title, sub: t.due < today ? "to-do · overdue since " + t.due : "to-do · due today", act: () => editTodo(t.id), tick: () => { t.done = true; t.updated = iso(); toast("Done. お疲れさま。"); save(); } }));
     (S.prs || []).forEach(p => out.push({ t: n, title: `Review kaze PR #${p.n}`, sub: p.title, href: p.url }));
-    (D().agents || []).filter(a => a && a.office === "kumo" && a.last && /^https:\/\/github\.com\/knowyouareloved\/kumo\/pull\/\d+$/.test(a.last.pr || "")).forEach(a => out.push({ t: Date.parse(a.last.at) || n, title: `Review kumo PR #${a.last.pr.split("/").pop()}`, sub: [a.name, a.last.summary].filter(Boolean).join(" · "), href: a.last.pr }));
+    (D().agents || []).filter(a => a && a.office === "kumo" && a.last && /^https:\/\/github\.com\/knowyouareloved\/kumo\/pull\/\d+$/.test(a.last.pr || "")).forEach(a => {
+      const rv = (D().reviews || []).filter(r => r && r.pr === a.last.pr).sort((x, y) => (Date.parse(y.at) || 0) - (Date.parse(x.at) || 0))[0];
+      const verdict = rv ? (rv.verdict === "approve" ? "review desk: ✓ looks good" : "review desk: changes asked") : "";
+      out.push({ t: Date.parse(a.last.at) || n, title: `Review kumo PR #${a.last.pr.split("/").pop()}`, sub: [a.name, verdict || a.last.summary].filter(Boolean).join(" · "), href: a.last.pr });
+    });
     (D().motions || []).filter(m => m && m.status === "awaiting-chair").forEach(m => { const tl = m.tally || {}; out.push({ t: Date.parse(m.at) || n, title: `Motion #${m.no || "?"}: ${m.title || "from the lab"}`, sub: [`lab · passed ${tl.yes || 0}–${tl.no || 0}`, m.area, m.effort ? "effort " + m.effort : ""].filter(Boolean).join(" · "), act: () => openMotion(m.id) }); });
     (D().pipeline || []).filter(p => (p.stage === "progress" || p.stage === "interview") && /draft|send|book|follow up|write|submit/i.test(p.next || "") && !/\b(wait|waiting|submitted|applied)\b/i.test(p.next || "") && !out.some(o => norm(o.title).includes(norm(p.firm)))).slice(0, 3)
       .forEach(p => out.push({ t: n, title: p.firm, sub: p.next, act: () => editFirm(p.id) }));

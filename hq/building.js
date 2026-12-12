@@ -22,7 +22,7 @@
       { id: "lab", name: "Saturday lab", jp: "土曜ラボ", kind: "lab", order: 4 },
     ];
     const DEF_MAP = { a_kaze: ["kaze", "crow"], a_sat: ["lab", "owl"], a_calaris: ["internships", "cat"], a_mail: ["mailroom", "rabbit"], a_bugs: ["workshop", "hedgehog"] };
-    const LOBBY = { id: "lobby", name: "Lobby", jp: "駅長室", kind: "lobby" };
+    const LOBBY = { id: "lobby", name: "Lobby", jp: "大堂", kind: "lobby" };
     const KIND = {                                  // floor rug + accent per office kind
       internships: { rug: "#3b2740", edge: "#ffb43a", desks: 6 },
       kaze: { rug: "#173a4c", edge: "#7fd6e8", desks: 2 },
@@ -270,6 +270,7 @@
         { key: "committee", name: "Standing Committee", zh: "常务委员会", rooms: [room({ id: "committee", name: "Standing Committee", jp: "常委", kind: "committee" })] },
         { key: "ministries", name: "Ministries", zh: "部委", rooms: mins.map(m => room({ id: m.id, name: m.name || m.id, jp: m.zh || "", kind: kindOf(m) }, { captain: m.captain })) },
         { key: "cadres", name: "Cadres", zh: "干部", rooms: cadRooms.map(r => room(r)) },
+        { key: "lobby", name: "Lobby", zh: "大堂", rooms: [room(LOBBY)] },     // ground floor: reception + the census board
       ];
       FDEFS.slice(0, 6).forEach(fd => {                // data floors go after the floor they name (default: after the committee)
         const rs = fd.offices.map(id => offById.get(id)).filter(Boolean).map(o => room({ id: o.id, name: o.name || o.id, jp: o.jp || "", kind: o.kind }));
@@ -289,8 +290,8 @@
     function layout(narrow) {
       const W = narrow ? 24 : 46;
       const x0 = 3, x1 = narrow ? W - 1 : W - 3, CW = x1 - x0;
-      const per = { ministries: narrow ? 2 : 5, cadres: narrow ? 2 : 4 };
-      const HH = { chair: 10, committee: 11, ministries: 10, cadres: 9 };
+      const per = { ministries: narrow ? 2 : 5, cadres: narrow ? 2 : 4, lobby: 1 };
+      const HH = { chair: 10, committee: 11, ministries: 10, cadres: 9, lobby: 9 };
       const floors = [], geo = []; let y = 2;
       M.floors.forEach(f => {
         const fl = { key: f.key, name: f.name, zh: f.zh, y0: y, rows: [] };
@@ -340,7 +341,8 @@
         r.items.push({ kind: "sofa", x: sx * T, y: sy * T, w: 3 * T, key: sy * T + 10 });
         r.seats = [0, 1, 2].map(i => ({ x: (sx + i) * T + 8, y: sy * T + 12, ax: sx + i, ay: sy - 1 }));
         bx(fx1, fy1); r.items.push({ kind: "plant", x: fx1 * T, y: fy1 * T, key: fy1 * T + 15, v: 2 });
-        r.board = { x: (r.X + r.w - 5) * T, y: r.Y * T + 6, w: 4 * T - 4, h: 16, tx: r.X + r.w - 4, ty: fy0, departures: true };
+        const cw = Math.min(18, r.w - 8);            // the census board: real numbers about the society
+        r.board = { x: (r.X + Math.floor((r.w - cw) / 2)) * T, y: r.Y * T + 8, w: cw * T, h: 2 * T - 10, census: true };   // starts below the nameplate
         r.desks = r.seats;
         return r;
       }
@@ -713,7 +715,7 @@
       }
       // whiteboard / departures board
       const b = r.board;
-      if (b && b.vote) {                            // the vote board: dark tally board with a gold frame
+      if (b && (b.vote || b.census)) {              // vote / census board: dark tally board with a gold frame
         R(s, b.x - 2, b.y - 2, b.w + 4, b.h + 4, "#e8b34a"); R(s, b.x - 1, b.y - 1, b.w + 2, b.h + 2, "#5a4318"); R(s, b.x, b.y, b.w, b.h, "#07090f");
         R(s, b.x + 2, b.y + b.h, b.w - 4, 2, "#5b6080");
       } else if (b && (b.finds || b.kumo)) {        // findings / kumo PR board: plain whiteboard, text in hi-res
@@ -1037,6 +1039,22 @@
           const b = r.board; ctx.font = font(Math.max(7, Math.min(10, 2.9 * cssScale))); ctx.fillStyle = "#3a4fb8"; ctx.fillText("PRs for you to review", (b.x + b.w / 2) * s, (b.y + 4) * s);
           ctx.font = font(Math.max(10, Math.min(16, 5 * cssScale)), 700); ctx.fillStyle = "#1d2a70"; ctx.fillText(String(L.kumoPRs || 0), (b.x + b.w / 2) * s, (b.y + 12) * s);
         }
+        if (r.board && r.board.census) {
+          const b = r.board, c = L.census || {}, fpx = Math.max(7, Math.min(10, 3 * cssScale));
+          let cells = [["population", c.pop], ["agents", c.agents], ["ran today", c.ranToday], ["working now", c.working], ["PRs waiting", c.prs], ["memos today", c.memosToday], ["motions passed", c.passed], ["you accepted", c.accepted], ["findings on file", c.findings]];
+          if (L.narrow) cells = [cells[0], cells[2], cells[4], cells[6]];   // phones: the four that matter most
+          const perLine = L.narrow ? 2 : 5, lines = Math.ceil(cells.length / perLine);
+          ctx.save(); ctx.beginPath(); ctx.rect(b.x * s, b.y * s, b.w * s, b.h * s); ctx.clip();
+          ctx.textAlign = "left"; ctx.font = font(fpx, 700); ctx.fillStyle = "#e8b34a";
+          ctx.fillText(L.narrow ? "CENSUS" : "人口普查 · CENSUS", (b.x + 3) * s, (b.y + 4) * s);
+          const colW = (b.w - 6) / perLine, lh = Math.min(7, (b.h - 10) / lines);
+          cells.forEach(([k, v], i) => {
+            const cx0 = (b.x + 3 + (i % perLine) * colW) * s, cy0 = (b.y + 10 + Math.floor(i / perLine) * lh) * s;
+            ctx.font = font(fpx, 700); ctx.fillStyle = "#ffffff"; const vs = v == null ? "–" : String(v); ctx.fillText(vs, cx0, cy0);
+            const vw = ctx.measureText(vs).width; ctx.font = font(fpx); ctx.fillStyle = "#8c90a8"; ctx.fillText(" " + k, cx0 + vw, cy0);
+          });
+          ctx.restore(); ctx.textAlign = "center";
+        }
         if (r.board && r.board.vote) {
           const b = r.board, rows = (L.voteRows || []).slice(0, L.narrow ? 2 : 3), fpx = Math.max(7, Math.min(10, 3 * cssScale));
           ctx.save(); ctx.beginPath(); ctx.rect(b.x * s, b.y * s, b.w * s, b.h * s); ctx.clip();
@@ -1234,6 +1252,17 @@
         L.findsToday = M.findings.filter(f => f.t && ymd(new Date(f.t)) === today).length;
         L.findsAll = M.findings.length;
         L.kumoPRs = M.agents.filter(a => a.office === "kumo" && a.last && a.last.pr).length;
+        const S0 = H.S || {};
+        L.census = {
+          pop: M.members.length, agents: M.agents.length,
+          ranToday: M.agents.filter(a => a.last && a.last.at && ymd(new Date(a.last.at)) === today).length,
+          working: M.agents.filter(a => (work.get(a.id) || {}).on).length,
+          prs: L.kumoPRs + (Array.isArray(S0.prs) ? S0.prs.length : 0),
+          memosToday: M.memos.filter(m => ymd(new Date(m.t)) === today).length,
+          passed: M.motions.filter(m => m.result === "passed").length,
+          accepted: M.motions.filter(m => ["accepted", "done", "handed-off", "build-failed"].includes(m.status)).length,
+          findings: M.findings.length,
+        };
         L.voteRows = M.motions.filter(m => m.result).slice(0, 4);
         const last = L.voteRows[0];
         C.forEach(k => { const v = last && last.votes && k.seatKey ? last.votes[k.seatKey] : null; k.vote = v && v.v ? String(v.v).toLowerCase() : null; });
@@ -1328,6 +1357,7 @@
       const vs = Object.keys(votes).map(key => { const v = votes[key] || {}, vv = String(v.v || "").toLowerCase(); return `<li><b class="mo__v mo__v--${vv === "yes" ? "y" : vv === "no" ? "n" : "a"}">${vv === "yes" ? "✓" : vv === "no" ? "✗" : "–"}</b><span><b>${esc(seatName(key))}</b> ${esc(v.why || "")}</span></li>`; }).join("");
       const deb = (Array.isArray(m.debate) ? m.debate : []).slice(0, 18).map(x => `<li><b>${esc(seatName(x.who))}</b> ${esc(x.text || "")}</li>`).join("");
       return `<details class="mo" data-mo="${esc(m.id)}" ${openMo.has(m.id) ? "open" : ""}><summary><span class="mo__no">#${esc(m.no || "?")}</span><b>${esc(m.title || "motion")}</b><small>${verdict}${m.area ? ` · ${esc(AREA[m.area] || m.area)}` : ""}${m.effort ? ` · effort ${esc(m.effort)}` : ""}${m.status && m.status !== "awaiting-chair" ? ` · ${esc(STATUS[m.status] || m.status)}` : ""}</small></summary>
+        ${m.requestedBy ? `<p class="dim">Capacity request from ${esc((M.agents.find(x => x.id === m.requestedBy) || {}).name || m.requestedBy)}</p>` : ""}
         ${m.proposal ? `<p>${esc(m.proposal)}</p>` : ""}${m.why ? `<p class="dim">Why: ${esc(m.why)}</p>` : ""}
         ${m.veto ? `<p class="mo__veto">Guardian veto: ${esc(m.veto)}</p>` : ""}${m.tieBreak ? `<p class="dim">3–3 tie: the Lab Director voted ${esc(m.tieBreak)}.</p>` : ""}
         ${vs ? `<ul class="mo__votes">${vs}</ul>` : ""}

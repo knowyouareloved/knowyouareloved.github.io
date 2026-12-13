@@ -561,6 +561,7 @@ kbd { font: 600 11px/1 var(--ui); padding: 3px 6px; border-radius: 5px; border: 
   border: 1px solid var(--hq-line-2); box-shadow: 0 24px 60px rgba(0,0,0,.6); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   transform: translateX(16px); opacity: 0; transition: transform .22s cubic-bezier(.2,.8,.2,1), opacity .22s; }
 .bld__panel.on { transform: none; opacity: 1; }
+.bld__map.has-panel .bld__card { z-index: 5; }
 .bld__panel > .bld__x { position: absolute; top: 12px; right: 12px; }
 .bld__ph small { display: block; font: 400 13px/1 var(--led-font); color: var(--led, #ffb43a); letter-spacing: .08em; }
 .bld__ph h3 { margin: 6px 0 4px; font: 700 22px/1.1 var(--ui); letter-spacing: -.02em; }

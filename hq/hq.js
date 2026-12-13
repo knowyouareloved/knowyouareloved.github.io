@@ -278,7 +278,8 @@
   const upcoming = () => (D().deadlines || []).filter(d => !d.done && counts(d)).map(d => Object.assign({ t: Date.parse(d.at) }, d)).filter(d => d.t > now() - 12 * 36e5).sort((a, b) => a.t - b.t);
   function nextRun(a) {
     if (a.kind === "once") { const t = Date.parse(a.at); return t > now() ? t : null; }
-    const c = a.cron; const base = new Date();
+    const c = a.cron; if (!c || !Array.isArray(c.days)) return null;   // on-call agents (e.g. the kumo lead) have no schedule
+    const base = new Date();
     for (let k = 0; k < 8; k++) {
       const d = new Date(base.getTime() + k * 864e5);
       const [y, mo, dd] = ymd(d).split("-").map(Number);
@@ -519,10 +520,11 @@
     const groups = [["Standing Committee", "常委", A0.filter(isCap)], ["Departments", "部门", A0.filter(a => !isCap(a))]].filter(g => g[2].length);
     const card = a => {
       const t = nextRun(a);
-      const period = a.kind === "once" ? 7 * 864e5 : (a.cron.days.length === 7 ? 864e5 : 7 * 864e5);
-      const pct = t ? Math.max(2, 100 - (t - now()) / period * 100) : 100;
+      const onCall = a.kind === "oncall";
+      const period = a.kind === "once" || !(a.cron && Array.isArray(a.cron.days)) ? 7 * 864e5 : (a.cron.days.length === 7 ? 864e5 : 7 * 864e5);
+      const pct = t ? Math.max(2, 100 - (t - now()) / period * 100) : onCall ? 0 : 100;
       return `<div class="agent"><div class="agent__top"><i class="dot ${t ? "idle" : "info"}"></i><b>${esc(a.name)}</b></div>${a.title ? `<small class="agent__title">${esc(a.title)}${a.titleZh ? " · " + esc(a.titleZh) : ""}</small>` : ""}
-        <div class="nextrun" data-cd="${t || ""}">${t ? dur(t - now()) : "done"}<small>${t ? "until next run · " + esc(fmt(new Date(t), { weekday: "short", hour: "2-digit", minute: "2-digit" })) : ""}</small></div>
+        <div class="nextrun" data-cd="${t || ""}">${t ? dur(t - now()) : onCall ? "on call" : "done"}<small>${t ? "until next run · " + esc(fmt(new Date(t), { weekday: "short", hour: "2-digit", minute: "2-digit" })) : onCall ? "works when Hiro opens the chat" : ""}</small></div>
         <div class="bar"><i style="width:${pct}%"></i></div><p>${esc(a.what)}</p></div>`;
     };
     $("#agents").innerHTML = groups.map(([en, zh, list]) => `<h3 class="agroup">${esc(en)} <span class="dim">${esc(zh)} · ${list.length}</span></h3>` + list.map(card).join("")).join("") || `<div class="empty">No agents yet.</div>`;

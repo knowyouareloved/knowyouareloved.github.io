@@ -31,6 +31,7 @@
       research: { rug: "#1d3a38", edge: "#7fe0c8", desks: 2 },
       review: { rug: "#2c2442", edge: "#e8e3f4", desks: 0 },
       kumo: { rug: "#1f2a44", edge: "#9fc3ff", desks: 2 },
+      credit: { rug: "#2a1f2f", edge: "#e8b34a", desks: 2 },
       mailroom: { rug: "#40301f", edge: "#f2c46b", desks: 2 },
       workshop: { rug: "#2a3036", edge: "#7fd6e8", desks: 2 },
       lobby: { rug: "#3d1f36", edge: "#ec8a62", desks: 0 },
@@ -83,6 +84,10 @@
         rect(4, 11, 8, 2, O); rect(5, 13, 6, 1, Od);
         set(3, 11, G); set(4, 11, G); set(11, 11, G); set(12, 11, G);                                          // epaulettes
         set(5, 12, Rr); set(6, 12, G); set(5, 13, "#3a8fd6"); set(8, 11, G); set(8, 12, G); set(9, 11, G); set(10, 12, G);   // medals, buttons, braid
+      } else if (f.k === "inspector") {             // the credit bureau: navy tunic, red armband, gold buttons
+        const N = "#2b3a67", Nd = "#1d2848";
+        rect(4, 11, 8, 2, N); rect(5, 13, 6, 1, Nd); set(4, 10, N); set(11, 10, N);
+        set(4, 11, "#d8322a"); set(4, 12, "#d8322a"); set(7, 11, "#ffcf5a"); set(7, 12, "#ffcf5a"); set(9, 11, "#e9ecf6");
       } else if (f.k === "hardhat") {               // kumo's builders: hard hat + hi-vis vest
         const Y = "#ffcf3a", Yd = "#d9a400", O = "#ff8a3a", W = "#e9ecf6";
         rect(5, 1, 6, 2, Y); set(4, 2, Y); set(11, 2, Y); rect(3, 3, 10, 1, Yd); set(7, 1, "#fff1b8"); set(8, 1, "#fff1b8");
@@ -240,6 +245,7 @@
         if (a.id === "a_sec" && !m) return { k: "marshal" };
         const lo = labOf(a); if (!lo) return null;
         if (lo.kind === "kumo") return { k: "hardhat", acc: a.color || (m && m.color) };
+        if (lo.kind === "credit") return { k: "inspector" };
         if (!LABK.has(lo.kind)) return null;
         if (!m) return { k: "coat", lead: true, acc: "#ffcf5a" };
         return { k: "coat", acc: m.color || (m.group === "assistant" ? "#b9a3ff" : "#7fe0c8"), gog: m.group === "researcher" };
@@ -281,9 +287,22 @@
       floors.splice(0, floors.length, ...floors.filter(f => f.rooms.length));
       const rooms = floors.flatMap(f => f.rooms.map(r => Object.assign(r, { floorKey: f.key })));
       const memos = (Array.isArray(d.memos) ? d.memos : []).filter(m => m && m.from).map(m => Object.assign({ t: Date.parse(m.at) }, m)).filter(m => !isNaN(m.t)).sort((a, b) => b.t - a.t);
+      /* social credit: everyone starts at 100; only entries the court approved (or the Chairman decreed) count.
+         The court (review committee), the bureau itself and the Chairman are exempt. */
+      const credits = (Array.isArray(d.credits) ? d.credits : []).filter(e => e && e.id && e.agent).map(e => Object.assign({ t: Date.parse(e.at) || 0 }, e)).sort((a, b) => b.t - a.t);
+      const exempt = a => { const o = offById.get(a.office); return !!(o && (o.kind === "review" || o.kind === "credit")); };
+      const scores = new Map();
+      agents.forEach(a => { if (!exempt(a)) scores.set(a.id, { score: 100, week: 0, pending: 0 }); });
+      const wk = Date.now() - 7 * 864e5;
+      credits.forEach(e => {
+        const id = String(e.agent).split("/")[0], sc = scores.get(id); if (!sc) return;
+        if (e.status === "approved") { sc.score += +e.delta || 0; if (e.t >= wk) sc.week += +e.delta || 0; }
+        else if (e.status === "proposed") sc.pending++;
+      });
+      members.forEach(m => { const sc = m.agent && scores.get(m.agent.id); if (sc) { m.score = sc; m.star = m.lead && sc.score >= 150; m.warn = m.lead && sc.score < 60; } });
       const motions = (Array.isArray(d.motions) ? d.motions : []).filter(m => m && m.id).map(m => Object.assign({ t: Date.parse(m.at) || 0 }, m)).sort((a, b) => b.t - a.t || (b.no || 0) - (a.no || 0));
       const findings = (Array.isArray(d.findings) ? d.findings : []).filter(f => f && f.id).map(f => Object.assign({ t: Date.parse(f.at) || 0 }, f)).sort((a, b) => b.t - a.t);
-      return { rooms, floors, members: members.slice(0, 64), agents, chairA, chairM, memos, mins, motions, findings };
+      return { rooms, floors, members: members.slice(0, 64), agents, chairA, chairM, memos, mins, motions, findings, credits, scores };
     }
     /* ============================================================= layout */
     let L = null;                                   // layout: world size, rooms with geometry
@@ -382,6 +401,12 @@
         r.items.push({ kind: "flasks", x: fx0 * T, y: (fy0 + 1) * T, key: (fy0 + 2) * T + 15 });
         bx(fx0 + 1, fy1); bx(fx0 + 2, fy1); r.items.push({ kind: "scope", x: (fx0 + 1) * T, y: fy1 * T, w: 2 * T, key: fy1 * T + 13 });
         r.board.finds = true; r.board.w = 4 * T - 4;
+      }
+      if (r.kind === "credit") {                   // filing cabinets of evidence; the rankings board
+        bx(fx0, fy0 + 1); bx(fx0, fy0 + 2);
+        r.items.push({ kind: "cabinet", x: fx0 * T, y: (fy0 + 1) * T, key: (fy0 + 2) * T + 15 });
+        const cw = Math.min(14, r.w - 8);
+        r.board = { x: (r.X + Math.floor((r.w - cw) / 2)) * T, y: r.Y * T + 8, w: cw * T, h: 2 * T - 10, rank: true };
       }
       if (r.kind === "kumo") {                     // server racks; the board counts kumo PRs waiting for Hiro
         bx(fx0, fy0 + 1); bx(fx0, fy0 + 2); bx(fx1, fy0 + 1); bx(fx1, fy0 + 2);
@@ -715,7 +740,7 @@
       }
       // whiteboard / departures board
       const b = r.board;
-      if (b && (b.vote || b.census)) {              // vote / census board: dark tally board with a gold frame
+      if (b && (b.vote || b.census || b.rank)) {    // vote / census / rankings board: dark tally board with a gold frame
         R(s, b.x - 2, b.y - 2, b.w + 4, b.h + 4, "#e8b34a"); R(s, b.x - 1, b.y - 1, b.w + 2, b.h + 2, "#5a4318"); R(s, b.x, b.y, b.w, b.h, "#07090f");
         R(s, b.x + 2, b.y + b.h, b.w - 4, 2, "#5b6080");
       } else if (b && (b.finds || b.kumo)) {        // findings / kumo PR board: plain whiteboard, text in hi-res
@@ -1039,9 +1064,28 @@
           const b = r.board; ctx.font = font(Math.max(7, Math.min(10, 2.9 * cssScale))); ctx.fillStyle = "#3a4fb8"; ctx.fillText("PRs for you to review", (b.x + b.w / 2) * s, (b.y + 4) * s);
           ctx.font = font(Math.max(10, Math.min(16, 5 * cssScale)), 700); ctx.fillStyle = "#1d2a70"; ctx.fillText(String(L.kumoPRs || 0), (b.x + b.w / 2) * s, (b.y + 12) * s);
         }
+        if (r.board && r.board.rank) {
+          const b = r.board, fpx = Math.max(7, Math.min(10, 3 * cssScale));
+          const list = M.agents.filter(a => M.scores.has(a.id)).map(a => ({ n: (a.name || a.id).split(" · ")[0], s: M.scores.get(a.id).score })).sort((x, y) => y.s - x.s);
+          const top = list.slice(0, L.narrow ? 3 : 5), low = list.length > 6 ? list.slice(-2).reverse() : [];
+          ctx.save(); ctx.beginPath(); ctx.rect(b.x * s, b.y * s, b.w * s, b.h * s); ctx.clip();
+          ctx.textAlign = "left"; ctx.font = font(fpx, 700); ctx.fillStyle = "#e8b34a"; ctx.fillText(L.narrow ? "信用榜" : "信用榜 · SOCIAL CREDIT", (b.x + 3) * s, (b.y + 4) * s);
+          const pend = M.credits.filter(e => e.status === "proposed").length;
+          ctx.textAlign = "right"; ctx.font = font(fpx); ctx.fillStyle = "#8c90a8"; if (pend && !L.narrow) ctx.fillText(`${pend} before the court`, (b.x + b.w - 3) * s, (b.y + 4) * s);
+          const cells = top.map((e, i) => [`${i + 1}. ${e.n}`, e.s, "#5fd39a"]).concat(low.map(e => [e.n, e.s, e.s < 60 ? "#ec6a5a" : "#8c90a8"]));
+          const per = L.narrow ? 3 : Math.min(4, Math.ceil(cells.length / 2)), colW = (b.w - 6) / per;
+          cells.forEach(([n, v, col], i) => {
+            const cx0 = (b.x + 3 + (i % per) * colW) * s, cy0 = (b.y + 10 + Math.floor(i / per) * 6.5) * s;
+            ctx.textAlign = "left"; ctx.font = font(fpx, 700); ctx.fillStyle = col; const vs = String(v); ctx.fillText(vs, cx0, cy0);
+            const vw = ctx.measureText(vs).width; ctx.font = font(fpx); ctx.fillStyle = "#e9ecf6";
+            let label = " " + n; const room = colW * s - vw - 4 * dpr; while (label.length > 3 && ctx.measureText(label).width > room) label = label.slice(0, -2) + "…";
+            ctx.fillText(label, cx0 + vw, cy0);
+          });
+          ctx.restore(); ctx.textAlign = "center";
+        }
         if (r.board && r.board.census) {
           const b = r.board, c = L.census || {}, fpx = Math.max(7, Math.min(10, 3 * cssScale));
-          let cells = [["population", c.pop], ["agents", c.agents], ["ran today", c.ranToday], ["working now", c.working], ["PRs waiting", c.prs], ["memos today", c.memosToday], ["motions passed", c.passed], ["you accepted", c.accepted], ["findings on file", c.findings]];
+          let cells = [["population", c.pop], ["agents", c.agents], ["ran today", c.ranToday], ["working now", c.working], ["PRs waiting", c.prs], ["memos today", c.memosToday], ["motions passed", c.passed], ["you accepted", c.accepted], ["credits today", (c.credits > 0 ? "+" : "") + c.credits]];
           if (L.narrow) cells = [cells[0], cells[2], cells[4], cells[6]];   // phones: the four that matter most
           const perLine = L.narrow ? 2 : 5, lines = Math.ceil(cells.length / perLine);
           ctx.save(); ctx.beginPath(); ctx.rect(b.x * s, b.y * s, b.w * s, b.h * s); ctx.clip();
@@ -1105,7 +1149,8 @@
       ctx.font = font(fs);
       const placed = [];
       C.filter(k => k.x >= V.x0 && k.x <= V.x1 && k.y >= V.y0 && k.y <= V.y1 + 30).sort((a, b) => b.y - a.y).forEach(k => {
-        const x = k.x * s, th = (fs + 5) * dpr, tw = ctx.measureText(k.name).width + 10 * dpr;
+        const tag = (k.star ? "★ " : k.warn ? "⚠ " : "") + k.name;   // model worker (≥150) or under review (<60)
+        const x = k.x * s, th = (fs + 5) * dpr, tw = ctx.measureText(tag).width + 10 * dpr;
         let y = (k.y - 17 * (k.sz || 1) - (k.chair ? 3 : 0)) * s;
         for (let n = 0; n < 4; n++) {
           const hit = placed.find(q => Math.abs(q.x - x) < (q.w + tw) / 2 + 2 * dpr && Math.abs(q.y - y) < th + 1 * dpr);
@@ -1113,7 +1158,7 @@
         }
         placed.push({ x, y, w: tw });
         pill(x - tw / 2, y - th, tw, th, k.lead ? "rgba(11,14,31,.88)" : "rgba(11,14,31,.72)", k.work.on ? "rgba(95,211,154,.7)" : k.lead ? "rgba(255,180,58,.55)" : null);
-        ctx.fillStyle = k.lead ? "#ffe2ad" : "#d9dcef"; ctx.fillText(k.name, x, y - th / 2 + 0.5 * dpr);
+        ctx.fillStyle = k.star ? "#ffcf5a" : k.warn ? "#ec6a5a" : k.lead ? "#ffe2ad" : "#d9dcef"; ctx.fillText(tag, x, y - th / 2 + 0.5 * dpr);
         if (k.vote && !(k.act === "meet")) {        // each reviewer's vote on the latest motion
           const yes = k.vote === "yes", no = k.vote === "no", cx0 = x + tw / 2 + 6 * dpr, cy0 = y - th / 2, rr = 5.5 * dpr;
           ctx.beginPath(); ctx.arc(cx0, cy0, rr, 0, 6.29); ctx.fillStyle = yes ? "#1f5a3d" : no ? "#5a1f1f" : "#2b2d45"; ctx.fill();
@@ -1262,6 +1307,7 @@
           passed: M.motions.filter(m => m.result === "passed").length,
           accepted: M.motions.filter(m => ["accepted", "done", "handed-off", "build-failed"].includes(m.status)).length,
           findings: M.findings.length,
+          credits: M.credits.filter(e => e.status === "approved" && ymd(new Date(e.t)) === today).reduce((n, e) => n + (+e.delta || 0), 0),
         };
         L.voteRows = M.motions.filter(m => m.result).slice(0, 4);
         const last = L.voteRows[0];
@@ -1328,6 +1374,7 @@
         ${a.what ? `<p>${esc(a.what)}</p>` : ""}
         <dl><dt>status</dt><dd><i class="dot ${dot}"></i>${esc(st)}</dd>
         <dt>last run</dt><dd>${lastLine(a)}</dd>
+        ${k.score ? `<dt>social credit</dt><dd><b>${esc(k.score.score)}</b>${k.score.week ? ` <span class="${k.score.week > 0 ? "mo__ok" : "mo__no"}">${k.score.week > 0 ? "▲" : "▼"}${esc(Math.abs(k.score.week))} this week</span>` : ""}${k.lead ? "" : ` <span class="dim">· team score</span>`}${k.star ? ` <span class="dim">· model worker 劳动模范</span>` : k.warn ? ` <span class="mo__no">· under review</span>` : ""}</dd>` : (k.room && (k.room.kind === "review" || k.room.kind === "credit")) ? `<dt>social credit</dt><dd><span class="dim">exempt: ${k.room.kind === "review" ? "the court judges, it isn't judged" : "the bureau never scores itself"}</span></dd>` : ""}
         <dt>next run</dt><dd>${nx ? `in <b data-cd="${nx}">${esc(dur(nx - now()))}</b> <span class="dim">· ${esc(fmt(new Date(nx), { weekday: "short", hour: "2-digit", minute: "2-digit" }))}</span>` : `<span class="dim">none scheduled</span>`}</dd>
         ${k.seatKey ? (() => { const m = (L.voteRows || [])[0], v = m && m.votes && m.votes[k.seatKey]; return `<dt>last vote</dt><dd>${v ? `<b>${esc(String(v.v || "").toUpperCase())}</b> on #${esc(m.no || "?")} <span class="dim">· ${esc(v.why || "")}</span>` : `<span class="dim">hasn't voted yet</span>`}</dd>`; })() : ""}</dl>`);
       if (changed) paintMinis(card);
@@ -1373,8 +1420,20 @@
       }
       if (kind === "review") {
         const list = M.motions.slice(0, 20);
-        return `<h4>Motions <span class="bld__jp">议案</span></h4>${list.length ? `<div class="mo__list">${list.map(m => motionHTML(m, false)).join("")}</div>` : `<p class="dim mo__empty">No motions yet. The first vote is at 21:37.</p>`}
+        return labHTML("court") + `<h4>Motions <span class="bld__jp">议案</span></h4>${list.length ? `<div class="mo__list">${list.map(m => motionHTML(m, false)).join("")}</div>` : `<p class="dim mo__empty">No motions yet. The first vote is at 21:37.</p>`}
           <p class="dim mo__rule">Passes with 4 of 6. A 3–3 tie goes to the Lab Director; the Guardian can veto.</p>`;
+      }
+      if (kind === "credit" || kind === "court") {
+        const nm = id => { const a = M.agents.find(x => x.id === String(id).split("/")[0]); return a ? (a.name || a.id).split(" · ")[0] : id; };
+        const row = e => `<li><time>${e.t ? esc(fmt(new Date(e.t), { day: "numeric", month: "short" })) : ""}</time><span><b class="${(+e.delta || 0) >= 0 ? "mo__ok" : "mo__no"}">${(+e.delta || 0) >= 0 ? "+" : ""}${esc(e.delta)}</b> <b>${esc(nm(e.agent))}</b> <small>${esc(e.kind || "")}${e.status === "rejected" ? " · rejected by the court" : e.proposedBy === "chair" ? " · Chairman's decree" : ""}</small><em>${esc(e.reason || "")}</em>${srcHTML((e.evidence || []).filter(u => typeof u === "string").map(u => ({ url: u }))) ? `<span class="mo__src">${srcHTML((e.evidence || []).filter(u => typeof u === "string").map(u => ({ url: u })))}</span>` : ""}</span></li>`;
+        const pend = M.credits.filter(e => e.status === "proposed");
+        if (kind === "court") return pend.length ? `<h4>Credits before the court <span class="bld__jp">信用审理</span></h4><ol class="bld__log mo__finds">${pend.slice(0, 15).map(row).join("")}</ol>` : "";
+        const rank = M.agents.filter(a => M.scores.has(a.id)).map(a => Object.assign({ a }, M.scores.get(a.id))).sort((x, y) => y.score - x.score);
+        const done = M.credits.filter(e => e.status !== "proposed").slice(0, 20);
+        return `<h4>Rankings <span class="bld__jp">信用榜</span></h4><ol class="bld__log mo__finds">${rank.map((r, i) => `<li><time>${i + 1}</time><span><b class="${r.score >= 150 ? "mo__veto" : r.score < 60 ? "mo__no" : ""}">${esc(r.score)}</b> ${esc(r.a.name || r.a.id)}${r.week ? ` <small class="${r.week > 0 ? "mo__ok" : "mo__no"}">${r.week > 0 ? "▲" : "▼"}${esc(Math.abs(r.week))} this week</small>` : ""}${r.pending ? ` <small>· ${esc(r.pending)} before the court</small>` : ""}</span></li>`).join("")}</ol>
+          <p class="dim mo__rule">Everyone starts at 100. ★ model worker at 150+, ⚠ under review below 60; below 40 the bureau asks the lab for a replacement motion, and only you can stamp it. The court and the bureau are exempt.</p>
+          <h4>Before the court <span class="bld__jp">待审</span></h4>${pend.length ? `<ol class="bld__log mo__finds">${pend.slice(0, 20).map(row).join("")}</ol>` : `<p class="dim mo__empty">Nothing waiting. The bureau files at 04:07; the court sits at 21:37.</p>`}
+          <h4>Decisions <span class="bld__jp">裁定</span></h4>${done.length ? `<ol class="bld__log mo__finds">${done.map(row).join("")}</ol>` : `<p class="dim mo__empty">No decisions yet.</p>`}`;
       }
       if (kind === "research") {
         const by = id => { const k = C.find(c => c.id === id || (c.crew && c.crew.id === id) || c.id.endsWith("/" + id)); return k ? k.name : id; };

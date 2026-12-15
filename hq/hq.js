@@ -88,7 +88,7 @@
     const j = await r.json();
     return { sha: j.sha, data: JSON.parse(b64utf8(j.content)) };
   }
-  const LISTS = ["deadlines", "todos", "pipeline", "saved", "focus", "classes", "agentLog", "motions", "findings", "reviews", "credits"];
+  const LISTS = ["deadlines", "todos", "pipeline", "saved", "focus", "classes", "agentLog", "motions", "findings", "reviews", "credits", "inspections"];
   function merge(local, remote) {
     if (!local) return remote;
     const out = Object.assign({}, remote);

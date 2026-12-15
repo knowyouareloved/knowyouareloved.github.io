@@ -292,17 +292,28 @@
       const credits = (Array.isArray(d.credits) ? d.credits : []).filter(e => e && e.id && e.agent).map(e => Object.assign({ t: Date.parse(e.at) || 0 }, e)).sort((a, b) => b.t - a.t);
       const exempt = a => { const o = offById.get(a.office); return !!(o && (o.kind === "review" || o.kind === "credit")); };
       const scores = new Map();
-      agents.forEach(a => { if (!exempt(a)) scores.set(a.id, { score: 100, week: 0, pending: 0 }); });
-      const wk = Date.now() - 7 * 864e5;
+      agents.forEach(a => { if (!exempt(a)) scores.set(a.id, { score: 100, week: 0, pending: 0, veto: null }); });
+      const wk = Date.now() - 7 * 864e5, PEN = Date.now() - 30 * 864e5;
+      // credit restoration: a penalty stops counting after 30 days, or earlier once the court approves a
+      // "restoration" for it (the agent fixed the cause). A veto puts an agent under review until the court
+      // approves a "clearance" (two clean nights).
+      const ok = credits.filter(e => e.status === "approved");
+      const restored = new Set(ok.filter(e => e.kind === "restoration" && e.restores).map(e => e.restores));
+      const cleared = new Set(ok.filter(e => e.kind === "clearance" && e.clears).map(e => e.clears));
       credits.forEach(e => {
+        e.restored = restored.has(e.id); e.expired = (+e.delta || 0) < 0 && !e.restored && e.t < PEN; e.cleared = cleared.has(e.id);
         const id = String(e.agent).split("/")[0], sc = scores.get(id); if (!sc) return;
-        if (e.status === "approved") { sc.score += +e.delta || 0; if (e.t >= wk) sc.week += +e.delta || 0; }
-        else if (e.status === "proposed") sc.pending++;
+        if (e.status === "proposed") { sc.pending++; return; }
+        if (e.status !== "approved" || e.kind === "restoration" || e.kind === "clearance") return;
+        if (e.kind === "veto" && !e.cleared && !sc.veto) sc.veto = e;
+        const d = +e.delta || 0; if (d < 0 && (e.restored || e.expired)) return;
+        sc.score += d; if (e.t >= wk) sc.week += d;
       });
-      members.forEach(m => { const sc = m.agent && scores.get(m.agent.id); if (sc) { m.score = sc; m.star = m.lead && sc.score >= 150; m.warn = m.lead && sc.score < 60; } });
+      members.forEach(m => { const sc = m.agent && scores.get(m.agent.id); if (sc) { m.score = sc; m.star = m.lead && sc.score >= 150 && !sc.veto; m.warn = m.lead && (sc.score < 60 || !!sc.veto); } });
+      const inspections = (Array.isArray(d.inspections) ? d.inspections : []).filter(x => x && x.id).map(x => Object.assign({ t: Date.parse(x.at) || 0 }, x)).sort((a, b) => b.t - a.t);
       const motions = (Array.isArray(d.motions) ? d.motions : []).filter(m => m && m.id).map(m => Object.assign({ t: Date.parse(m.at) || 0 }, m)).sort((a, b) => b.t - a.t || (b.no || 0) - (a.no || 0));
       const findings = (Array.isArray(d.findings) ? d.findings : []).filter(f => f && f.id).map(f => Object.assign({ t: Date.parse(f.at) || 0 }, f)).sort((a, b) => b.t - a.t);
-      return { rooms, floors, members: members.slice(0, 64), agents, chairA, chairM, memos, mins, motions, findings, credits, scores };
+      return { rooms, floors, members: members.slice(0, 64), agents, chairA, chairM, memos, mins, motions, findings, credits, scores, inspections };
     }
     /* ============================================================= layout */
     let L = null;                                   // layout: world size, rooms with geometry
@@ -1374,7 +1385,7 @@
         ${a.what ? `<p>${esc(a.what)}</p>` : ""}
         <dl><dt>status</dt><dd><i class="dot ${dot}"></i>${esc(st)}</dd>
         <dt>last run</dt><dd>${lastLine(a)}</dd>
-        ${k.score ? `<dt>social credit</dt><dd><b>${esc(k.score.score)}</b>${k.score.week ? ` <span class="${k.score.week > 0 ? "mo__ok" : "mo__no"}">${k.score.week > 0 ? "▲" : "▼"}${esc(Math.abs(k.score.week))} this week</span>` : ""}${k.lead ? "" : ` <span class="dim">· team score</span>`}${k.star ? ` <span class="dim">· model worker 劳动模范</span>` : k.warn ? ` <span class="mo__no">· under review</span>` : ""}</dd>` : (k.room && (k.room.kind === "review" || k.room.kind === "credit")) ? `<dt>social credit</dt><dd><span class="dim">exempt: ${k.room.kind === "review" ? "the court judges, it isn't judged" : "the bureau never scores itself"}</span></dd>` : ""}
+        ${k.score ? `<dt>social credit</dt><dd><b>${esc(k.score.score)}</b>${k.score.week ? ` <span class="${k.score.week > 0 ? "mo__ok" : "mo__no"}">${k.score.week > 0 ? "▲" : "▼"}${esc(Math.abs(k.score.week))} this week</span>` : ""}${k.lead ? "" : ` <span class="dim">· team score</span>`}${k.star ? ` <span class="dim">· model worker 劳动模范</span>` : k.warn ? ` <span class="mo__no">· under review${k.score.veto ? " (veto)" : ""}</span>` : ""}</dd>` : (k.room && (k.room.kind === "review" || k.room.kind === "credit")) ? `<dt>social credit</dt><dd><span class="dim">exempt: ${k.room.kind === "review" ? "the court judges, it isn't judged" : "the bureau never scores itself"}</span></dd>` : ""}
         <dt>next run</dt><dd>${nx ? `in <b data-cd="${nx}">${esc(dur(nx - now()))}</b> <span class="dim">· ${esc(fmt(new Date(nx), { weekday: "short", hour: "2-digit", minute: "2-digit" }))}</span>` : `<span class="dim">none scheduled</span>`}</dd>
         ${k.seatKey ? (() => { const m = (L.voteRows || [])[0], v = m && m.votes && m.votes[k.seatKey]; return `<dt>last vote</dt><dd>${v ? `<b>${esc(String(v.v || "").toUpperCase())}</b> on #${esc(m.no || "?")} <span class="dim">· ${esc(v.why || "")}</span>` : `<span class="dim">hasn't voted yet</span>`}</dd>`; })() : ""}</dl>`);
       if (changed) paintMinis(card);
@@ -1426,13 +1437,14 @@
       }
       if (kind === "credit" || kind === "court") {
         const nm = id => { const a = M.agents.find(x => x.id === String(id).split("/")[0]); return a ? (a.name || a.id).split(" · ")[0] : id; };
-        const row = e => `<li><time>${e.t ? esc(fmt(new Date(e.t), { day: "numeric", month: "short" })) : ""}</time><span><b class="${(+e.delta || 0) >= 0 ? "mo__ok" : "mo__no"}">${(+e.delta || 0) >= 0 ? "+" : ""}${esc(e.delta)}</b> <b>${esc(nm(e.agent))}</b> <small>${esc(e.kind || "")}${e.status === "rejected" ? " · rejected by the court" : e.proposedBy === "chair" ? " · Chairman's decree" : ""}</small><em>${esc(e.reason || "")}</em>${srcHTML((e.evidence || []).filter(u => typeof u === "string").map(u => ({ url: u }))) ? `<span class="mo__src">${srcHTML((e.evidence || []).filter(u => typeof u === "string").map(u => ({ url: u })))}</span>` : ""}</span></li>`;
+        const row = e => `<li><time>${e.t ? esc(fmt(new Date(e.t), { day: "numeric", month: "short" })) : ""}</time><span><b class="${(+e.delta || 0) >= 0 ? "mo__ok" : "mo__no"}">${(+e.delta || 0) >= 0 ? "+" : ""}${esc(e.delta)}</b> <b>${esc(nm(e.agent))}</b> <small>${esc(e.kind || "")}${e.status === "rejected" ? " · rejected by the court" : e.proposedBy === "chair" ? " · Chairman's decree" : ""}${e.restored ? " · restored" : e.expired ? " · expired after 30 days" : ""}${e.kind === "veto" ? (e.cleared ? " · cleared" : " · veto in force") : ""}</small><em>${esc(e.reason || "")}</em>${srcHTML((e.evidence || []).filter(u => typeof u === "string").map(u => ({ url: u }))) ? `<span class="mo__src">${srcHTML((e.evidence || []).filter(u => typeof u === "string").map(u => ({ url: u })))}</span>` : ""}</span></li>`;
         const pend = M.credits.filter(e => e.status === "proposed");
         if (kind === "court") return pend.length ? `<h4>Credits before the court <span class="bld__jp">信用审理</span></h4><ol class="bld__log mo__finds">${pend.slice(0, 15).map(row).join("")}</ol>` : "";
         const rank = M.agents.filter(a => M.scores.has(a.id)).map(a => Object.assign({ a }, M.scores.get(a.id))).sort((x, y) => y.score - x.score);
         const done = M.credits.filter(e => e.status !== "proposed").slice(0, 20);
-        return `<h4>Rankings <span class="bld__jp">信用榜</span></h4><ol class="bld__log mo__finds">${rank.map((r, i) => `<li><time>${i + 1}</time><span><b class="${r.score >= 150 ? "mo__veto" : r.score < 60 ? "mo__no" : ""}">${esc(r.score)}</b> ${esc(r.a.name || r.a.id)}${r.week ? ` <small class="${r.week > 0 ? "mo__ok" : "mo__no"}">${r.week > 0 ? "▲" : "▼"}${esc(Math.abs(r.week))} this week</small>` : ""}${r.pending ? ` <small>· ${esc(r.pending)} before the court</small>` : ""}</span></li>`).join("")}</ol>
-          <p class="dim mo__rule">Everyone starts at 100. ★ model worker at 150+, ⚠ under review below 60; below 40 the bureau asks the lab for a replacement motion, and only you can stamp it. The court and the bureau are exempt.</p>
+        return `<h4>Rankings <span class="bld__jp">信用榜</span></h4><ol class="bld__log mo__finds">${rank.map((r, i) => `<li><time>${i + 1}</time><span><b class="${r.score >= 150 ? "mo__veto" : r.score < 60 ? "mo__no" : ""}">${esc(r.score)}</b> ${esc(r.a.name || r.a.id)}${r.week ? ` <small class="${r.week > 0 ? "mo__ok" : "mo__no"}">${r.week > 0 ? "▲" : "▼"}${esc(Math.abs(r.week))} this week</small>` : ""}${r.pending ? ` <small>· ${esc(r.pending)} before the court</small>` : ""}${r.veto ? ` <small class="mo__no">· ⚠ veto: ${esc(r.veto.reason || "")}</small>` : ""}</span></li>`).join("")}</ol>
+          <p class="dim mo__rule">Everyone starts at 100. ★ model worker at 150+, ⚠ under review below 60 or after a veto (cleared by two clean nights); below 40 the bureau asks the lab for a replacement motion, and only you can stamp it. Penalties expire after 30 days, or sooner once the cause is fixed. Dissent is never penalised; a warning that proved right earns +5. The court and the bureau are exempt.</p>
+          <h4>Inspection tours <span class="bld__jp">巡视</span></h4>${M.inspections.length ? `<ol class="bld__log mo__finds">${M.inspections.slice(0, 6).map(x => `<li><time>${x.t ? esc(fmt(new Date(x.t), { day: "numeric", month: "short" })) : ""}</time><span><b class="${x.verdict === "clean" ? "mo__ok" : "mo__no"}">${x.verdict === "clean" ? "clean" : "issues found"}</b> <b>${esc(x.officeName || x.office || "")}</b>${x.report ? `<em>${esc(x.report)}</em>` : ""}</span></li>`).join("")}</ol>` : `<p class="dim mo__empty">No inspection yet. Once a week, on a random night, the bureau audits one random office.</p>`}
           <h4>Before the court <span class="bld__jp">待审</span></h4>${pend.length ? `<ol class="bld__log mo__finds">${pend.slice(0, 20).map(row).join("")}</ol>` : `<p class="dim mo__empty">Nothing waiting. The bureau files at 04:07; the court sits at 21:37.</p>`}
           <h4>Decisions <span class="bld__jp">裁定</span></h4>${done.length ? `<ol class="bld__log mo__finds">${done.map(row).join("")}</ol>` : `<p class="dim mo__empty">No decisions yet.</p>`}`;
       }

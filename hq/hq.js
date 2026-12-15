@@ -878,8 +878,8 @@
       <div class="acts"><button class="btn-hq" type="submit">${esc((opts && opts.submit) || "Save")}</button>${extra ? extra.map((x, i) => `<button class="btn-hq btn-hq--ghost" type="button" data-x="${i}">${esc(x.label)}</button>`).join("") : ""}</div></form>`;
     $("#drForm").addEventListener("submit", e => { e.preventDefault(); const v = {}; fields.forEach(f => { if (f.type !== "info") v[f.k] = $("#f_" + f.k).value; }); onSave(v); closeDrawer(); });
     (extra || []).forEach((x, i) => $(`[data-x="${i}"]`, body).addEventListener("click", () => { x.fn(); closeDrawer(); }));
-    $("#scrim").classList.add("on"); $("#drawer").classList.add("on");
-    setTimeout(() => { const f = $("#drForm input, #drForm select, #drForm textarea"); if (f) f.focus(); }, 60);
+    $("#scrim").classList.add("on"); $("#drawer").classList.add("on"); $("#drawer").scrollTop = 0;
+    setTimeout(() => { const f = $("#drForm input, #drForm select, #drForm textarea"); if (f) f.focus({ preventScroll: true }); }, 60);
   }
   function closeDrawer() { $("#scrim").classList.remove("on"); $("#drawer").classList.remove("on"); }
   const KINDS = [["assignment", "Assignment"], ["exam", "Exam"], ["interview", "Interview"], ["deadline", "Deadline"], ["followup", "Follow-up"], ["kaze", "kaze"]];

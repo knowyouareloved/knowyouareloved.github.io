@@ -325,7 +325,7 @@ kbd { font: 600 11px/1 var(--ui); padding: 3px 6px; border-radius: 5px; border: 
 .drawer { position: fixed; z-index: 41; top: 0; right: 0; bottom: 0; width: min(460px, 100%); background: #0f1330; border-left: 1px solid var(--hq-line-2); padding: 22px; overflow-y: auto;
   transform: translateX(102%); transition: transform .35s cubic-bezier(.2,.7,.2,1); box-sizing: border-box; }
 .drawer.on { transform: none; }
-.drawer h2 { margin: 0 0 4px; font: 700 22px/1.2 var(--ui); letter-spacing: -.02em; }
+.drawer h2 { margin: 0 0 4px; padding-right: 40px; font: 700 22px/1.2 var(--ui); letter-spacing: -.02em; }
 .drawer .sub { color: var(--hq-dim); font-size: 13px; margin-bottom: 18px; }
 .drawer .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .drawer .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }

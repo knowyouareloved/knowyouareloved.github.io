@@ -1315,7 +1315,7 @@
       }
       C.forEach(k => { k.workCache = k.chair ? { on: false } : (work.get(k.agent.id) || { on: false }); k.work = k.workCache; });
       if (L) L.rooms.forEach(r => { r.live = r.members.some(m => (work.get(m.agent.id) || {}).on) || (r.kind === "committee" && L.meeting) || (r.kind === "review" && L.reviewing); });
-      if (L) L.squashed = (Array.isArray(D().agentLog) ? D().agentLog : []).filter(e => e && e.agent === "a_bugs" && /\bfix(ed)?\b/i.test(e.text || "") && !/^\s*\d+ pages/i.test(e.text || "")).length;
+      if (L) L.squashed = (Array.isArray(D().agentLog) ? D().agentLog : []).filter(e => e && e.agent === "a_bugs" && /\bfix(ed)?\b/i.test(e.text || "") && !/^\s*(\d+ pages|nightly patrol)/i.test(e.text || "")).length;
       // legend + next departure
       let next = null, nextA = null;
       M.agents.forEach(a => { const t = safeNext(a); if (t && (!next || t < next)) { next = t; nextA = a; } });

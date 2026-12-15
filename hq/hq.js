@@ -834,7 +834,7 @@
       <ul class="mo__votes">${Object.keys(votes).map(k => { const v = votes[k] || {}, vv = String(v.v || "").toLowerCase(); return `<li><b class="mo__v mo__v--${vv === "yes" ? "y" : vv === "no" ? "n" : "a"}">${vv === "yes" ? "✓" : vv === "no" ? "✗" : "–"}</b><span><b>${esc(NAMES[k] || k)}</b> ${esc(v.why || "")}</span></li>`; }).join("")}</ul>${src ? `<p class="mo__src">${src}</p>` : ""}</div>`;
     const waiting = m.status === "awaiting-chair";
     drawer(`Motion #${m.no || "?"}: ${m.title || ""}`, waiting ? "From the Policy Research Office · waiting for your stamp" : "Status: " + (m.status || ""), [{ k: "info", type: "info", html: info }].concat(waiting ? [{ k: "note", label: "Note to the lab (optional)", type: "textarea", v: "" }] : []),
-      v => { if (waiting) decideMotion(id, "accepted", v.note); }, waiting ? [{ label: "Reject", fn: () => decideMotion(id, "rejected", ($("#f_note") || {}).value || "") }] : null, { submit: waiting ? "批准 Accept" : "Close" });
+      v => { if (waiting) decideMotion(id, "accepted", v.note); }, waiting ? [{ label: "No", fn: () => decideMotion(id, "rejected", ($("#f_note") || {}).value || "") }] : null, { submit: waiting ? "Yes · 批准" : "Close" });
   }
 
   /* ====================================================== building (本部) */

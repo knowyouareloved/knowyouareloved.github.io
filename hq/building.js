@@ -1411,12 +1411,13 @@
         ${deb ? `<details class="mo__deb"><summary>Debate</summary><ul>${deb}</ul></details>` : ""}
         ${srcHTML(m.sources) ? `<p class="mo__src">${srcHTML(m.sources)}</p>` : ""}
         ${m.chairNote ? `<p class="dim">Your note: ${esc(m.chairNote)}</p>` : ""}${m.buildNote ? `<p class="dim">Build: ${esc(m.buildNote)}</p>` : ""}
-        </details>${buttons ? `<div class="mo__acts"><button type="button" class="btn-hq btn-hq--tiny" data-mo-act="accepted" data-id="${esc(m.id)}">批准 Accept</button><button type="button" class="btn-hq btn-hq--tiny btn-hq--ghost" data-mo-act="rejected" data-id="${esc(m.id)}">Reject</button></div>` : ""}`;
+        </details>${buttons ? `<div class="mo__acts"><button type="button" class="btn-hq btn-hq--tiny" data-mo-act="accepted" data-id="${esc(m.id)}">Yes · 批准</button><button type="button" class="btn-hq btn-hq--tiny btn-hq--ghost" data-mo-act="rejected" data-id="${esc(m.id)}">No</button></div>` : ""}`;
     }
     function labHTML(kind) {
       if (kind === "chair") {
-        const wait = M.motions.filter(m => m.status === "awaiting-chair");
-        return `<h4>Awaiting your stamp <span class="bld__jp">批准</span></h4>${wait.length ? `<div class="mo__list">${wait.map(m => `<div class="mo__wrap">${motionHTML(m, true)}</div>`).join("")}</div>` : `<p class="dim mo__empty">No motions waiting. The Review Committee votes at 21:37.</p>`}`;
+        const wait = M.motions.filter(m => m.status === "awaiting-chair"), past = M.motions.filter(m => m.status !== "awaiting-chair").slice(0, 40);
+        return `<h4>Waiting for your yes or no <span class="bld__jp">批准</span>${wait.length ? ` <span class="dim">· ${esc(wait.length)}</span>` : ""}</h4>${wait.length ? `${wait.length > 1 ? `<div class="mo__acts mo__all"><button type="button" class="btn-hq btn-hq--tiny btn-hq--ghost" data-mo-all="${esc(wait.length)}">Yes to all ${esc(wait.length)}</button></div>` : ""}<div class="mo__list">${wait.map(m => `<div class="mo__wrap">${motionHTML(m, true)}</div>`).join("")}</div>` : `<p class="dim mo__empty">Nothing waiting. The Review Committee votes at 21:37.</p>`}
+          ${past.length ? `<h4>All motions <span class="bld__jp">议案</span> <span class="dim">· ${esc(past.length)} decided</span></h4><div class="mo__list">${past.map(m => motionHTML(m, false)).join("")}</div>` : ""}`;
       }
       if (kind === "review") {
         const list = M.motions.slice(0, 20);
@@ -1550,6 +1551,8 @@
     });
     panel.addEventListener("toggle", e => { const d = e.target; if (d && d.dataset && d.dataset.mo) { if (d.open) openMo.add(d.dataset.mo); else openMo.delete(d.dataset.mo); } }, true);
     wrap.addEventListener("click", e => {
+      const ma = e.target.closest("[data-mo-all]");
+      if (ma) { const ids = M.motions.filter(m => m.status === "awaiting-chair").map(m => m.id); if (ids.length && H.decideMotion && confirm(`Say yes to all ${ids.length} waiting motions?`)) { ma.disabled = true; ids.forEach(id => H.decideMotion(id, "accepted")); } return; }
       const mb = e.target.closest("[data-mo-act]");
       if (mb) { if (H.decideMotion) { mb.disabled = true; H.decideMotion(mb.dataset.id, mb.dataset.moAct); } return; }
       const x = e.target.closest("[data-close]"); if (x) { if (x.dataset.close === "card") hideCard(); else closeRoom(); return; }

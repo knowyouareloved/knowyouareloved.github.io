@@ -802,6 +802,7 @@ body[data-view="today"] .topbar__title { visibility: hidden; }
 .mo__src, .mo__src a { color: var(--line); font-size: 12px; }
 .mo__src { display: block; margin-top: 6px; }
 .mo__acts { display: flex; gap: 8px; margin-top: 6px; }
+.mo__all { margin: 0 0 8px; }
 .mo__empty, .mo__rule { font-size: 12.5px; margin: 0; }
 .mo__rule { margin-top: 8px; }
 .mo__finds em { display: block; font-style: normal; color: var(--text-2); }

@@ -810,3 +810,16 @@ body[data-view="today"] .topbar__title { visibility: hidden; }
 .field--info { font-size: 13.5px; line-height: 1.5; }
 .mo-dr p { margin: 0 0 10px; }
 .mo-dr .mo__votes { margin-bottom: 10px; }
+
+/* Motions page: one row per motion, yes / no on the waiting ones */
+.mv { display: grid; gap: 10px; }
+.mv__row { display: grid; grid-template-columns: 1fr auto; gap: 12px 16px; align-items: start; padding: 14px; border-radius: 12px; border: 1px solid var(--hq-line); background: rgba(255,255,255,.025); }
+.mv__row.is-wait { border-color: var(--hq-line-2); }
+.mv__main { display: grid; grid-template-columns: auto 1fr; gap: 10px; min-width: 0; }
+.mv__no { color: var(--hq-dim); font-variant-numeric: tabular-nums; padding-top: 1px; }
+.mv__t { display: block; }
+.mv__main small { display: block; color: var(--hq-dim); margin-top: 3px; }
+.mv__main p { margin: 8px 0 0; color: var(--text-2); font-size: 13.5px; line-height: 1.5; }
+.mv__acts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.nav-n { margin-left: auto; min-width: 20px; padding: 2px 6px; border-radius: 999px; background: var(--line); color: #0b0d1c; font: 700 11px/16px var(--ui); text-align: center; }
+@media (max-width: 640px) { .mv__row { grid-template-columns: 1fr; } .mv__acts { justify-content: flex-start; } }

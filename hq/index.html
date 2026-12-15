@@ -10,10 +10,10 @@
 <meta name="theme-color" content="#070914">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='white' stroke='%23ec8a62' stroke-width='6'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/assets/site.css?v=202612092300">
-<link rel="stylesheet" href="/hq/hq.css?v=202612151330">
+<link rel="stylesheet" href="/hq/hq.css?v=202612151400">
 <script src="/assets/line.js?v=202612092300" defer></script>
-<script src="/hq/building.js?v=202612151330" defer></script>
-<script src="/hq/hq.js?v=202612151330" defer></script>
+<script src="/hq/building.js?v=202612151400" defer></script>
+<script src="/hq/hq.js?v=202612151400" defer></script>
 <script src="/assets/cursor.js?v=202612111106" defer></script>
 </head>
 <body class="hq" data-station="hq">
@@ -89,6 +89,7 @@
       <a href="#/internships" data-route="internships"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5V5.5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5.5v2M3.5 12.5h17"/></svg><span>Internships</span></a>
       <a href="#/agents" data-route="agents"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg><span>Agents</span></a>
       <a href="#/building" data-route="building"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V6.5L12 3l7 3.5V21"/><path d="M3 21h18M9 9h1.5M13.5 9H15M9 12.5h1.5M13.5 12.5H15M10.5 21v-4h3v4"/></svg><span>Building</span></a>
+      <a href="#/motions" data-route="motions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v5l3 3H6l3-3z"/><path d="M5 15h14v3H5zM4 21h16"/></svg><span>Motions</span><b class="nav-n" id="moNav" hidden></b></a>
     </div>
     <div class="side__foot">
       <span class="pill" id="sync" title="Sync with your private repo"><i class="dot idle"></i><span>connecting…</span></span>
@@ -235,6 +236,20 @@
         </div>
         <div class="bld__rooms" id="bldRooms" aria-label="Offices"></div>
         <p class="bld__hint dim">Top floor is the Chairman. Scroll down to go down the chain of command. Tap an animal for its post, an office for its crew, memos and log.</p>
+      </div>
+    </section>
+
+    <!-- ===================== MOTIONS -->
+    <section class="view" data-view="motions" aria-label="Motions" hidden>
+      <div class="grid">
+        <section class="panel span-12" aria-labelledby="h-mw">
+          <div class="ph"><h3 id="h-mw">Waiting for your yes or no</h3><span class="sp"></span><button type="button" class="btn-hq btn-hq--ghost btn-hq--tiny" id="moAll" hidden>Yes to all</button></div>
+          <div class="mv" id="moWait"></div>
+        </section>
+        <section class="panel span-12" aria-labelledby="h-mp">
+          <div class="ph"><h3 id="h-mp">All motions</h3><span class="sp"></span><span class="dim" id="moPastN"></span></div>
+          <div class="mv" id="moPast"></div>
+        </section>
       </div>
     </section>
 

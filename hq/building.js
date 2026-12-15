@@ -1506,7 +1506,7 @@
     function tap(e) {
       if (!L) return;
       const p = toWorld(e), k = hitCreature(p);
-      if (k && k.chair) { hideCard(); openRoom("chair", false); return; }  // the office panel is the Chairman's card: no pop-up over the yes/no buttons
+      if (k && k.chair) { hideCard(); location.hash = "#/motions"; return; }  // tapping yourself opens the Motions page (yes / no on every motion)
       if (k) { pinned = k; showCard(k); card.classList.add("is-pinned"); return; }
       hideCard();
       const r = hitRoom(p); if (r) openRoom(r.id); else closeRoom();

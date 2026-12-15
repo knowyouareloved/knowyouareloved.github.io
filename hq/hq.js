@@ -300,7 +300,7 @@
   function render() {
     if (!S.data) return;
     renderHello(); renderKPIs(); renderDepartures(); renderNeeds(); renderTodayClasses(); renderAgenda7(); renderTodos();
-    renderPipeline(); renderStudy(); renderSchool(); renderCalendar(); renderAgents(); renderSaved(); renderKaze();
+    renderPipeline(); renderStudy(); renderSchool(); renderCalendar(); renderAgents(); renderSaved(); renderKaze(); renderMotions();
     if (HQB) HQB.refresh();
     syncPill(S.dirty ? "pending" : S.saving ? "saving" : "ok");
   }
@@ -824,6 +824,28 @@
     toast(decision === "accepted" ? "批准. The ministers will build it." : "Rejected. The lab will remember.");
     save();
   }
+  // The Motions page: every motion, the waiting ones first with big Yes / No buttons.
+  const MO_STATUS = { accepted: "accepted · building soon", rejected: "you said no", done: "built", "build-failed": "build failed", "handed-off": "handed to a minister", archived: "failed in committee" };
+  const MO_AREA = { site: "website", hq: "HQ", kaze: "kaze", school: "school", careers: "careers", agents: "agents", life: "life", other: "other" };
+  function moRow(m, wait) {
+    const tl = m.tally || {}, res = String(m.result || "");
+    const verdict = res === "passed" ? `<span class="mo__ok">passed ${esc(tl.yes || 0)}–${esc(tl.no || 0)}</span>` : res === "vetoed" ? `<span class="mo__veto">vetoed</span>` : res ? `<span class="mo__no">failed ${esc(tl.yes || 0)}–${esc(tl.no || 0)}</span>` : "";
+    const meta = [verdict, m.area ? esc(MO_AREA[m.area] || m.area) : "", m.effort ? "effort " + esc(m.effort) : "", !wait && m.status ? esc(MO_STATUS[m.status] || m.status) : ""].filter(Boolean).join(" · ");
+    return `<article class="mv__row${wait ? " is-wait" : ""}" data-mv="${esc(m.id)}">
+      <div class="mv__main"><span class="mv__no">#${esc(m.no || "?")}</span><div><b class="mv__t">${esc(m.title || "motion")}</b><small>${meta}</small>${wait && m.proposal ? `<p>${esc(m.proposal)}</p>` : ""}${!wait && m.buildNote ? `<p class="dim">${esc(m.buildNote)}</p>` : ""}</div></div>
+      <div class="mv__acts">${wait ? `<button type="button" class="btn-hq btn-hq--tiny" data-mv-act="accepted" data-id="${esc(m.id)}">Yes · 批准</button><button type="button" class="btn-hq btn-hq--tiny btn-hq--ghost" data-mv-act="rejected" data-id="${esc(m.id)}">No</button>` : ""}<button type="button" class="btn-hq btn-hq--tiny btn-hq--ghost" data-mv-open="${esc(m.id)}">Details</button></div>
+    </article>`;
+  }
+  function renderMotions() {
+    const all = (D().motions || []).filter(m => m && m.id).slice().sort((a, b) => (b.no || 0) - (a.no || 0));
+    const wait = all.filter(m => m.status === "awaiting-chair"), past = all.filter(m => m.status !== "awaiting-chair");
+    const nav = $("#moNav"); if (nav) { nav.hidden = !wait.length; nav.textContent = wait.length; }
+    const box = $("#moWait"); if (!box) return;
+    box.innerHTML = wait.length ? wait.map(m => moRow(m, true)).join("") : `<p class="dim mo__empty">Nothing waiting. The Review Committee votes every evening at 21:37; what passes lands here.</p>`;
+    const allBtn = $("#moAll"); allBtn.hidden = wait.length < 2; allBtn.disabled = false; allBtn.textContent = `Yes to all ${wait.length}`;
+    $("#moPast").innerHTML = past.length ? past.map(m => moRow(m, false)).join("") : `<p class="dim mo__empty">Nothing decided yet.</p>`;
+    $("#moPastN").textContent = past.length ? `${past.length} decided` : "";
+  }
   function openMotion(id) {
     const m = (D().motions || []).find(x => x.id === id); if (!m) return;
     const tl = m.tally || {}, votes = m.votes && typeof m.votes === "object" ? m.votes : {};
@@ -841,7 +863,7 @@
   const HQB = window.HQBuilding ? window.HQBuilding({ $, esc, now, dur, ago, fmt, nextRun, zoned, ymd, reduce, D, S, needs: () => S.data ? needsItems().length : null, decideMotion, openMotion }) : null;
 
   /* ============================================================ routing */
-  const ROUTES = { today: ["Today", "発車案内 · TODAY"], calendar: ["Calendar", "時刻表 · CALENDAR"], school: ["School", "学業 · SCHOOL"], internships: ["Internships", "就活 · INTERNSHIPS"], agents: ["Agents", "運行管理 · AGENTS"], building: ["Building", "本部 · BUILDING"] };
+  const ROUTES = { today: ["Today", "発車案内 · TODAY"], calendar: ["Calendar", "時刻表 · CALENDAR"], school: ["School", "学業 · SCHOOL"], internships: ["Internships", "就活 · INTERNSHIPS"], agents: ["Agents", "運行管理 · AGENTS"], building: ["Building", "本部 · BUILDING"], motions: ["Motions", "批准 · MOTIONS"] };
   function route() {
     const r = (location.hash.match(/^#\/(\w+)/) || [])[1];
     const v = ROUTES[r] ? r : "today";
@@ -1014,7 +1036,12 @@
       if (e.key === "/") { e.preventDefault(); location.hash = "#/internships"; setTimeout(() => $("#pq").focus(), 30); }
       if (e.key === "L" && e.shiftKey) lock();
       if (e.key.toLowerCase() === "t") { e.preventDefault(); location.hash = "#/today"; setTimeout(() => $("#tin").focus(), 30); }
-      const R = ["today", "calendar", "school", "internships", "agents", "building"][+e.key - 1]; if (R) location.hash = "#/" + R;
+      const R = ["today", "calendar", "school", "internships", "agents", "building", "motions"][+e.key - 1]; if (R) location.hash = "#/" + R;
+    });
+    $("[data-view=\"motions\"]")?.addEventListener("click", e => {
+      const b = e.target.closest("[data-mv-act]"); if (b) { b.disabled = true; decideMotion(b.dataset.id, b.dataset.mvAct); return; }
+      const d = e.target.closest("[data-mv-open]"); if (d) { openMotion(d.dataset.mvOpen); return; }
+      if (e.target.closest("#moAll")) { const ids = (D().motions || []).filter(m => m && m.status === "awaiting-chair").map(m => m.id); if (ids.length && confirm(`Say yes to all ${ids.length} waiting motions?`)) { e.target.closest("#moAll").disabled = true; ids.forEach(id => decideMotion(id, "accepted")); } }
     });
     addEventListener("beforeunload", e => { if (S.dirty) { e.preventDefault(); e.returnValue = ""; } });
     document.addEventListener("visibilitychange", () => { if (!document.hidden && S.token) { poll(); loadGitHub(); } });

@@ -1417,7 +1417,7 @@
       return `<details class="mo" data-mo="${esc(m.id)}" ${openMo.has(m.id) ? "open" : ""}><summary><span class="mo__no">#${esc(m.no || "?")}</span><b>${esc(m.title || "motion")}</b><small>${verdict}${m.area ? ` · ${esc(AREA[m.area] || m.area)}` : ""}${m.effort ? ` · effort ${esc(m.effort)}` : ""}${m.status && m.status !== "awaiting-chair" ? ` · ${esc(STATUS[m.status] || m.status)}` : ""}</small></summary>
         ${m.requestedBy ? `<p class="dim">Capacity request from ${esc((M.agents.find(x => x.id === m.requestedBy) || {}).name || m.requestedBy)}</p>` : ""}
         ${m.proposal ? `<p>${esc(m.proposal)}</p>` : ""}${m.why ? `<p class="dim">Why: ${esc(m.why)}</p>` : ""}
-        ${m.veto ? `<p class="mo__veto">Guardian veto: ${esc(m.veto)}</p>` : ""}${m.tieBreak ? `<p class="dim">3–3 tie: the Lab Director voted ${esc(m.tieBreak)}.</p>` : ""}
+        ${m.veto ? `<p class="mo__veto">Guardian veto: ${esc(m.veto)}</p>` : ""}${m.tieBreak ? `<p class="dim">3–3 tie: the Lab Director voted ${esc(m.tieBreak.v || m.tieBreak)}.</p>` : ""}
         ${vs ? `<ul class="mo__votes">${vs}</ul>` : ""}
         ${deb ? `<details class="mo__deb"><summary>Debate</summary><ul>${deb}</ul></details>` : ""}
         ${srcHTML(m.sources) ? `<p class="mo__src">${srcHTML(m.sources)}</p>` : ""}

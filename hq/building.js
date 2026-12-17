@@ -1102,9 +1102,9 @@
           ctx.save(); ctx.beginPath(); ctx.rect(b.x * s, b.y * s, b.w * s, b.h * s); ctx.clip();
           ctx.textAlign = "left"; ctx.font = font(fpx, 700); ctx.fillStyle = "#e8b34a";
           ctx.fillText(L.narrow ? "CENSUS" : "人口普查 · CENSUS", (b.x + 3) * s, (b.y + 4) * s);
-          const colW = (b.w - 6) / perLine, lh = Math.min(7, (b.h - 10) / lines);
+          const colW = (b.w - 6) / perLine, y0 = L.narrow ? 11 : 10, lh = L.narrow ? 6.5 : Math.min(7, (b.h - 10) / lines);   // phones: wider rows, or the lines run into each other
           cells.forEach(([k, v], i) => {
-            const cx0 = (b.x + 3 + (i % perLine) * colW) * s, cy0 = (b.y + 10 + Math.floor(i / perLine) * lh) * s;
+            const cx0 = (b.x + 3 + (i % perLine) * colW) * s, cy0 = (b.y + y0 + Math.floor(i / perLine) * lh) * s;
             ctx.font = font(fpx, 700); ctx.fillStyle = "#ffffff"; const vs = v == null ? "–" : String(v); ctx.fillText(vs, cx0, cy0);
             const vw = ctx.measureText(vs).width; ctx.font = font(fpx); ctx.fillStyle = "#8c90a8"; ctx.fillText(" " + k, cx0 + vw, cy0);
           });

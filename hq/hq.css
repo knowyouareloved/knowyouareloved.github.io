@@ -430,6 +430,8 @@ kbd { font: 600 11px/1 var(--ui); padding: 3px 6px; border-radius: 5px; border: 
   background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--text); border-left: 3px solid var(--c); }
 .chipc.done { opacity: .45; text-decoration: line-through; }
 .more { font-size: 11px; color: var(--hq-dim); padding-left: 4px; }
+.mcell .dots { display: none; }
+.mcell .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--c); }
 @media (max-width: 760px) {
   .mcell { min-height: 58px; padding: 5px 4px; }
   .mcell .chipc { display: none; }
@@ -437,8 +439,6 @@ kbd { font: 600 11px/1 var(--ui); padding: 3px 6px; border-radius: 5px; border: 
   .mcell .more { display: none; }
   .cal-nav h2 { font-size: 19px; min-width: 7.5em; }
 }
-.mcell .dots { display: none; }
-.mcell .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--c); }
 /* week view */
 .wk { display: grid; grid-template-columns: 52px repeat(7, minmax(0, 1fr)); position: relative; }
 .wk .hd { position: sticky; top: 0; padding: 8px 6px; font: 700 12px/1.2 var(--ui); color: var(--text-2); text-align: center; background: rgba(15,19,44,.96); z-index: 2; border-bottom: 1px solid var(--hq-line); }

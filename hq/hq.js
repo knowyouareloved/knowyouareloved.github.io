@@ -88,7 +88,7 @@
     const j = await r.json();
     return { sha: j.sha, data: JSON.parse(b64utf8(j.content)) };
   }
-  const LISTS = ["deadlines", "todos", "pipeline", "saved", "focus", "classes", "agentLog", "motions", "findings", "reviews", "credits", "inspections"];
+  const LISTS = ["deadlines", "todos", "pipeline", "saved", "focus", "classes", "agentLog", "motions", "findings", "reviews", "credits", "inspections", "inbox"];
   function merge(local, remote) {
     if (!local) return remote;
     const out = Object.assign({}, remote);
@@ -222,12 +222,14 @@
     if (wait > 0) { msg.textContent = `Too many tries. Wait ${Math.ceil(wait / 1000)} s.`; return; }
     btn.disabled = true; btn.textContent = "Checking your pass…"; msg.textContent = "";
     try {
-      const key = await deriveKey($("#pw").value, unb64(v.salt), v.iter);
+      const pw = $("#pw").value;
+      const key = await deriveKey(pw, unb64(v.salt), v.iter);
       const sec = JSON.parse(await open(key, v));
       S.key = key; S.token = sec.token; S.repo = sec.repo;
       store.del(AKEY); $("#pw").value = "";
       const c = store.get(CKEY);
       if (c) { try { S.data = JSON.parse(await open(key, c)); S.sha = c.sha; S.dirty = !!c.dirty; } catch (x) { /* stale cache */ } }
+      if (v.src !== "shared") { btn.textContent = "Checking with GitHub…"; await healPass(pw); }
       enter();
     } catch (err) {
       store.set(AKEY, { n: att.n + 1, t: now() });
@@ -235,6 +237,21 @@
       msg.textContent = "Pass rejected. 改札を通れません。"; btn.disabled = false; btn.textContent = "Open the gate →";
       $("#pw").select();
     }
+  }
+  // A pass made on this device long ago may hold an old token GitHub no longer accepts (401) or that can't
+  // see the repo (404). If the shared pass opens with the same password and its token works, switch to it.
+  async function healPass(pw) {
+    try {
+      const r0 = await gh(`/repos/${S.repo}`); if (r0.status !== 401 && r0.status !== 404) return;
+      const r = await fetch("/hq/pass.json", { cache: "no-store" }); if (!r.ok) return;
+      const v2 = await r.json(); if (!okPass(v2)) return;
+      const k2 = await deriveKey(pw, unb64(v2.salt), v2.iter), sec2 = JSON.parse(await open(k2, v2));
+      const old = S.token; S.token = sec2.token;
+      const r1 = await gh(`/repos/${sec2.repo}`); if (!r1.ok) { S.token = old; return; }
+      store.set(VKEY, Object.assign({}, v2, { src: "shared" }));
+      S.key = k2; S.repo = sec2.repo; cache();
+      setTimeout(() => toast("This device had an old GitHub token. Switched to your shared pass."), 1200);
+    } catch (e) { /* keep the pass we have */ }
   }
   function enter() {
     const f = $("#flaps");
@@ -324,7 +341,7 @@
   function render() {
     if (!S.data) return;
     renderHello(); renderKPIs(); renderDepartures(); renderNeeds(); renderTodayClasses(); renderAgenda7(); renderTodos();
-    renderPipeline(); renderStudy(); renderSchool(); renderCalendar(); renderAgents(); renderSaved(); renderKaze(); renderMotions();
+    renderPipeline(); renderStudy(); renderSchool(); renderCalendar(); renderAgents(); renderSaved(); renderKaze(); renderMotions(); renderMail();
     if (HQB) HQB.refresh();
     syncPill(S.dirty ? "pending" : S.saving ? "saving" : "ok");
   }
@@ -875,6 +892,56 @@
     $("#moPast").innerHTML = past.length ? past.map(m => moRow(m, false)).join("") : `<p class="dim mo__empty">Nothing decided yet.</p>`;
     $("#moPastN").textContent = past.length ? `${past.length} decided` : "";
   }
+  /* ============================================ mail: Fumi the secretary's desk
+     The mailroom agent reads Outlook (it can't be embedded: Outlook refuses to load inside other pages) and
+     files a one-line digest of each email into hq.json `inbox` (private repo). This page shows that digest
+     like a mail client; "Open in Outlook" goes to the real email. */
+  const ML = { f: "all", q: "", sel: null };
+  const ML_TAG = { internship: "Internships", school: "School", admin: "Admin", other: "Other" };
+  const mailItems = () => (Array.isArray(D().inbox) ? D().inbox : []).filter(m => m && m.id).map(m => Object.assign({ t: Date.parse(m.at) || 0 }, m)).sort((a, b) => b.t - a.t);
+  const mlNeeds = m => (m.needs === "reply" || m.needs === "decision") && !m.done;
+  function mlWhen(t) { if (!t) return ""; const d = new Date(t), today = ymd(new Date(now())); return ymd(d) === today ? fmt(d, { hour: "2-digit", minute: "2-digit" }) : fmt(d, { day: "numeric", month: "short" }); }
+  function mlStatus(m) {
+    if (m.done) return ["ok", "answered"];
+    if (m.draft && m.needs === "reply") return ["info", "draft ready in Outlook"];
+    if (m.needs === "decision") return ["warn", "needs your decision"];
+    if (m.needs === "reply") return ["warn", "needs a reply"];
+    return ["", "no reply needed"];
+  }
+  function renderMail() {
+    const all = mailItems(), nav = $("#mlNav"), waiting = all.filter(mlNeeds).length;
+    if (nav) { nav.hidden = !waiting; nav.textContent = waiting; }
+    const list = $("#mlList"); if (!list) return;
+    const bb = (D().agents || []).find(a => a && a.id === "a_mail"), seenAt = bb && bb.last && Date.parse(bb.last.at);
+    $("#mlSeen").textContent = seenAt ? `your secretary · checked your inbox ${ago(seenAt)}` : "your secretary";
+    const counts = { all: all.length, needs: waiting }; Object.keys(ML_TAG).forEach(k => { counts[k] = all.filter(m => m.tag === k).length; });
+    $("#mlChips").innerHTML = [["all", "All"], ["needs", "Needs you"]].concat(Object.entries(ML_TAG)).filter(([k]) => k === "all" || k === "needs" || counts[k])
+      .map(([k, l]) => `<button type="button" role="tab" class="ml__chip" data-mlf="${k}" aria-selected="${ML.f === k}">${esc(l)} <span>${esc(counts[k])}</span></button>`).join("");
+    const q = ML.q.trim().toLowerCase();
+    const shown = all.filter(m => ML.f === "all" || (ML.f === "needs" ? mlNeeds(m) : m.tag === ML.f)).filter(m => !q || [m.from, m.org, m.subject, m.summary].join(" ").toLowerCase().includes(q));
+    list.innerHTML = shown.map(m => { const [c, st] = mlStatus(m); return `<button type="button" class="ml__row${m.unread ? " is-unread" : ""}${ML.sel === m.id ? " is-sel" : ""}" data-ml="${esc(m.id)}">
+      <i class="ml__dot" aria-hidden="true"></i><b class="ml__from">${esc(m.from || "unknown")}</b><span class="ml__subj">${esc(m.subject || "(no subject)")}<span class="dim"> — ${esc(m.summary || "")}</span></span>
+      <span class="ml__st ml__st--${c}">${esc(mlNeeds(m) || m.draft ? st : (ML_TAG[m.tag] || ""))}</span><time>${esc(mlWhen(m.t))}</time></button>`; }).join("")
+      || `<p class="dim mo__empty">${all.length ? "Nothing matches." : "No mail on the desk yet. Fumi files your inbox here every time the mailroom checks Outlook (08:13, 14:13, 20:13). She can only do that while your computer is on with the Claude app open."}</p>`;
+    const sel = all.find(m => m.id === ML.sel);
+    $("#mlRead").innerHTML = sel ? mlReadHTML(sel) : `<p class="dim ml__hint">${all.length ? "Pick an email to read Fumi's note on it." : ""}</p>`;
+  }
+  function mlReadHTML(m) {
+    const [c, st] = mlStatus(m), link = /^https:\/\/(outlook\.(cloud\.microsoft|office\.com|live\.com))\//.test(m.link || "") ? m.link : "https://outlook.cloud.microsoft/mail/";
+    return `<h3 class="ml__h">${esc(m.subject || "(no subject)")}</h3>
+      <p class="ml__meta"><b>${esc(m.from || "unknown")}</b>${m.org ? ` · ${esc(m.org)}` : ""}<br><span class="dim">${m.t ? esc(fmt(new Date(m.t), { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })) : ""}${ML_TAG[m.tag] ? " · " + esc(ML_TAG[m.tag]) : ""}</span></p>
+      <p class="ml__st ml__st--${c}">${esc(st)}</p>
+      <p class="ml__sum">${esc(m.summary || "")}</p>${m.ask ? `<p class="ml__ask"><b>Fumi:</b> ${esc(m.ask)}</p>` : ""}
+      <p class="ml__acts"><a class="btn-hq btn-hq--tiny" href="${esc(link)}" target="_blank" rel="noopener noreferrer">${m.link ? "Open this email in Outlook ↗" : "Open Outlook ↗"}</a></p>
+      <p class="dim ml__note">This is Fumi's one-line note, not the email itself. Replies are only ever drafts: nothing is sent without you.</p>`;
+  }
+  function openMail(id) {
+    const m = mailItems().find(x => x.id === id); if (!m) return;
+    ML.sel = id;
+    if (m.unread) { const x = (D().inbox || []).find(z => z.id === id); if (x) { x.unread = false; x.updated = iso(); save(); } }   // read on HQ only: Outlook stays as it is
+    if (matchMedia("(max-width: 900px)").matches) drawer("Mail", "From Fumi's desk", [{ k: "info", type: "info", html: mlReadHTML(m) }], () => { }, null, { submit: "Close" });
+    renderMail();
+  }
   function openMotion(id) {
     const m = (D().motions || []).find(x => x.id === id); if (!m) return;
     const tl = m.tally || {}, votes = m.votes && typeof m.votes === "object" ? m.votes : {};
@@ -892,7 +959,7 @@
   const HQB = window.HQBuilding ? window.HQBuilding({ $, esc, now, dur, ago, fmt, nextRun, zoned, ymd, reduce, D, S, needs: () => S.data ? needsItems().length : null, decideMotion, openMotion }) : null;
 
   /* ============================================================ routing */
-  const ROUTES = { today: ["Today", "発車案内 · TODAY"], calendar: ["Calendar", "時刻表 · CALENDAR"], school: ["School", "学業 · SCHOOL"], internships: ["Internships", "就活 · INTERNSHIPS"], agents: ["Agents", "運行管理 · AGENTS"], building: ["Building", "本部 · BUILDING"], motions: ["Motions", "批准 · MOTIONS"] };
+  const ROUTES = { today: ["Today", "発車案内 · TODAY"], calendar: ["Calendar", "時刻表 · CALENDAR"], school: ["School", "学業 · SCHOOL"], internships: ["Internships", "就活 · INTERNSHIPS"], agents: ["Agents", "運行管理 · AGENTS"], building: ["Building", "本部 · BUILDING"], motions: ["Motions", "批准 · MOTIONS"], mail: ["Mail", "郵便 · MAIL"] };
   function route() {
     const r = (location.hash.match(/^#\/(\w+)/) || [])[1];
     const v = ROUTES[r] ? r : "today";
@@ -1065,8 +1132,13 @@
       if (e.key === "/") { e.preventDefault(); location.hash = "#/internships"; setTimeout(() => $("#pq").focus(), 30); }
       if (e.key === "L" && e.shiftKey) lock();
       if (e.key.toLowerCase() === "t") { e.preventDefault(); location.hash = "#/today"; setTimeout(() => $("#tin").focus(), 30); }
-      const R = ["today", "calendar", "school", "internships", "agents", "building", "motions"][+e.key - 1]; if (R) location.hash = "#/" + R;
+      const R = ["today", "calendar", "school", "internships", "agents", "building", "motions", "mail"][+e.key - 1]; if (R) location.hash = "#/" + R;
     });
+    $("[data-view=\"mail\"]")?.addEventListener("click", e => {
+      const f = e.target.closest("[data-mlf]"); if (f) { ML.f = f.dataset.mlf; renderMail(); return; }
+      const r = e.target.closest("[data-ml]"); if (r) openMail(r.dataset.ml);
+    });
+    $("#mlQ")?.addEventListener("input", e => { ML.q = e.target.value; renderMail(); });
     $("[data-view=\"motions\"]")?.addEventListener("click", e => {
       const b = e.target.closest("[data-mv-act]"); if (b) { b.disabled = true; decideMotion(b.dataset.id, b.dataset.mvAct); return; }
       const d = e.target.closest("[data-mv-open]"); if (d) { openMotion(d.dataset.mvOpen); return; }

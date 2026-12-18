@@ -258,7 +258,11 @@
       const spOf = (a, i) => { const def = DEF_MAP[a.id] || []; return SPECIES.includes(a.creature) ? a.creature : (def[1] || SPECIES[hash(a.id || i) % 11]); };
       const members = [];
       const mem = (m) => { members.push(m); return m; };
+      // Fumi the secretary sits at the front of the Chairman's office; tapping her opens the Mail page
+      const sec = ch.secretary && typeof ch.secretary === "object" ? ch.secretary : {};
+      const secA = { id: "secretary", name: sec.name || "Fumi", title: "Secretary", titleZh: "秘书", what: "Keeps your inbox: every email, one line each" };
       const chairM = mem({ id: "chair", name: chairA.name, species: SPECIES.includes(ch.creature) ? ch.creature : "redpanda", role: chairA.title + " · " + chairA.titleZh, agent: chairA, lead: true, office: "chair", chair: true, homeKind: "chair", sz: 2, fit: { k: "gold" } });
+      mem({ id: "secretary", name: secA.name, species: SPECIES.includes(sec.creature) ? sec.creature : "crow", role: "Secretary · 秘书 · tap to open your mail", agent: secA, office: "chair", homeKind: "chair", secretary: true, sz: 1.2, fit: null });
       caps.forEach(a => { const mn = minOf(a); mem({ id: a.id, name: a.name || a.id, species: spOf(a), role: a.role || "", title: a.title, titleZh: a.titleZh, agent: a, lead: true, office: "committee", homeKind: mn ? kindOf(mn) : "other", captain: true, sz: sizeOf(a), fit: fitOf(a) }); });
       const deps = agents.filter(a => !isCap(a));
       deps.forEach(a => { if (a.noLead && labOf(a)) return; const mn = minOf(a), lo = labOf(a); mem({ id: a.id, name: a.name || a.id, species: spOf(a), role: a.role || "", title: a.title, titleZh: a.titleZh, agent: a, lead: true, office: lo ? lo.id : mn ? mn.id : "committee", homeKind: lo ? lo.kind : mn ? kindOf(mn) : "other", sz: sizeOf(a), fit: fitOf(a) }); });
@@ -387,6 +391,12 @@
         for (let i = 0; i < 3; i++) bx(sx + i, sy);
         r.items.push({ kind: "sofa", x: sx * T, y: sy * T, w: 3 * T, key: sy * T + 10 });
         r.trayAt = { x: (cx - 1) * T + 4, y: dy * T - 2 };
+        if (r.members.length > 1) {                // the secretary's desk: in front of the Chairman, to his right
+          const sdx = Math.min(fx1 - 1, cx + 2), sdy = Math.min(fy1 - 1, dy + 2);
+          bx(sdx, sdy); bx(sdx + 1, sdy);
+          const sd = { x: sdx * T + T, y: sdy * T + 7, ax: sdx, ay: sdy - 1, dx: sdx, dy: sdy, used: false };
+          r.desks.push(sd); r.items.push({ kind: "desk", x: sdx * T, y: sdy * T, key: sdy * T + 8, desk: sd, mail: true });
+        }
         return r;
       }
       if (r.kind === "committee" || r.kind === "review") {   // long table, seats, one desk each (review: + the vote board)
@@ -517,6 +527,7 @@
       const r = c.room, W = c.work;
       c.partner = null;
       if (reduce) { c.act = "sit"; return; }
+      if (c.secretary) return go(c, c.desk.ax, c.desk.ay, { act: "type", dur: 2 + Math.random() * 3, px: { x: c.desk.x, y: c.desk.y } });   // Fumi stays at her desk sorting mail, so she's always easy to tap
       if (c.seat && meetOn(r)) return go(c, c.seat.tx, c.seat.ty, { act: "meet", dur: 5 + Math.random() * 6, face: c.seat.face });
       if (W.on) {                                   // rush: desk ↔ whiteboard
         if (c.act === "type" && r.board && r.id !== "lobby") {
@@ -823,6 +834,7 @@
         R(c, x + 20, y - 1, 9, 6, "#c9ccd8"); R(c, x + 20, y + 4, 9, 1, "#8c90a8"); R(c, x + 24, y + 1, 1, 1, on ? "#ffb43a" : "#8c90a8");
         if (on) { c.globalAlpha = 0.28 + 0.1 * Math.sin(t * 9); R(c, x + 16, y + 3, 14, 4, "#8fb6ff"); c.globalAlpha = 1; }
         if (it.lab) { R(c, x + 7, y + 1, 2, 3, "#c9e8f2"); R(c, x + 6, y + 4, 4, 3, "#c9e8f2"); R(c, x + 7, y + 5, 2, 2, ["#5fd39a", "#ec8a62", "#b9a3ff"][Math.floor(x / T) % 3]); }   // flask
+        else if (it.mail) { R(c, x + 3, y + 3, 9, 5, "#f3ead2"); R(c, x + 3, y + 3, 9, 1, "#d8c9a0"); R(c, x + 4, y + 1, 9, 5, "#fff6dc"); R(c, x + 4, y + 1, 9, 1, "#e0cfa2"); R(c, x + 8, y + 3, 2, 2, "#d8322a"); }   // a stack of letters with a red seal
         else { R(c, x + 6, y + 5, 4, 3, "#e9ecf6"); R(c, x + 7, y + 6, 2, 1, "#ffb43a"); }   // mug
         return;
       }
@@ -1506,7 +1518,8 @@
     function tap(e) {
       if (!L) return;
       const p = toWorld(e), k = hitCreature(p);
-      if (k && k.chair) { hideCard(); location.hash = "#/motions"; return; }  // tapping yourself opens the Motions page (yes / no on every motion)
+      if (k && k.chair) { hideCard(); location.hash = "#/motions"; return; }
+      if (k && k.secretary) { hideCard(); location.hash = "#/mail"; return; }   // the secretary opens your mail  // tapping yourself opens the Motions page (yes / no on every motion)
       if (k) { pinned = k; showCard(k); card.classList.add("is-pinned"); return; }
       hideCard();
       const r = hitRoom(p); if (r) openRoom(r.id); else closeRoom();

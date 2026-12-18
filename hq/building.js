@@ -1307,7 +1307,7 @@
         const today = ymd(new Date());
         L.findsToday = M.findings.filter(f => f.t && ymd(new Date(f.t)) === today).length;
         L.findsAll = M.findings.length;
-        L.kumoPRs = Array.isArray(S0.kumo) ? S0.kumo.length : M.agents.filter(a => a.office === "kumo" && a.last && a.last.pr).length;
+        L.kumoPRs = H.S && Array.isArray(H.S.kumo) ? H.S.kumo.length : M.agents.filter(a => a.office === "kumo" && a.last && a.last.pr).length;
         const S0 = H.S || {};
         L.census = {
           pop: M.members.length, agents: M.agents.length,

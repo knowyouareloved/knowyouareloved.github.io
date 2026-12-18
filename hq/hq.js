@@ -135,7 +135,7 @@
     drawer("HQ can read but can't save", "Your decisions are kept on this device until GitHub accepts them.", [{ k: "info", type: "info", html: `
       <p>Your GitHub token is allowed to <b>read</b> the hq repo but not to <b>write</b> to it, so yes/no on motions, ticks and edits can't reach GitHub (it answers 404).</p>
       <ol class="ro-steps"><li>Open <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener noreferrer">GitHub → your fine-grained tokens ↗</a> and click the token you made for HQ.</li>
-      <li>Click <b>Edit</b>. Under <b>Repository access</b>, make sure these are selected: <b>hq</b>, kaze, tokyo-comps, spendscape, knowyouareloved.github.io.</li>
+      <li>Click <b>Edit</b>. Under <b>Repository access</b>, make sure these are selected: <b>hq</b>, kaze, kumo, tokyo-comps, spendscape, knowyouareloved.github.io.</li>
       <li>Under <b>Repository permissions</b> set <b>Contents → Read and write</b>. Also <b>Pull requests → Read</b> and <b>Actions → Read</b> (for the kaze and build panels).</li>
       <li>Click <b>Update</b>. The token stays the same, so your password and pass keep working.</li></ol>
       <p class="dim">Keep this tab open: HQ tries again every 2 minutes and saves everything you decided. If you close it, it saves the next time you unlock on this device.</p>` }],
@@ -284,6 +284,10 @@
       const days = [...log.matchAll(/\*\*day (\d+) · (\d{4}-\d{2}-\d{2})\*\*/g)].map(m => +m[1]);
       S.kaze = { done: new Set(days), max: days.length ? Math.max(...days) : 0 };
       S.prs = prs.map(p => ({ n: p.number, title: p.title, url: p.html_url, at: Date.parse(p.created_at) }));
+      // kumo's open PRs straight from GitHub, so HQ never waits for an agent to report them.
+      // null = the token can't read kumo: fall back to what the agents wrote into hq.json.
+      const kr = await gh("/repos/knowyouareloved/kumo/pulls?state=open&per_page=30");
+      S.kumo = kr.ok ? (await kr.json()).map(p => ({ n: p.number, title: p.title, url: p.html_url, at: Date.parse(p.created_at), ref: (p.head && p.head.ref) || "" })) : null;
       const runs = await Promise.all(REPOS.map(r => gh(`/repos/knowyouareloved/${r}/actions/runs?per_page=6`).then(x => x.ok ? x.json() : { workflow_runs: [] }).then(j => (j.workflow_runs || []).map(w => ({ repo: r, name: w.name, status: w.status, concl: w.conclusion, at: Date.parse(w.run_started_at || w.created_at), url: w.html_url, event: w.event })))));
       S.runs = runs.flat().sort((a, b) => b.at - a.at).slice(0, 8);
       render();
@@ -412,7 +416,12 @@
     });
     (D().todos || []).filter(t => !t.done && t.due && t.due <= today).forEach(t => out.push({ t: Date.parse(t.due + "T09:00:00"), title: t.text || t.title, sub: t.due < today ? "to-do · overdue since " + t.due : "to-do · due today", act: () => editTodo(t.id), tick: () => { t.done = true; t.updated = iso(); toast("Done. お疲れさま。"); save(); } }));
     (S.prs || []).forEach(p => out.push({ t: n, title: `Review kaze PR #${p.n}`, sub: p.title, href: p.url }));
-    (D().agents || []).filter(a => a && a.office === "kumo" && a.last && /^https:\/\/github\.com\/knowyouareloved\/kumo\/pull\/\d+$/.test(a.last.pr || "")).forEach(a => {
+    const kumoVerdict = url => { const rv = (D().reviews || []).filter(r => r && r.pr === url).sort((x, y) => (Date.parse(y.at) || 0) - (Date.parse(x.at) || 0))[0]; return rv ? (rv.verdict === "approve" ? "review desk: ✓ looks good" : "review desk: changes asked") : ""; };
+    if (Array.isArray(S.kumo)) S.kumo.forEach(p => {
+      const st = /^[a-e]\//.test(p.ref) ? p.ref[0] : "", ag = (D().agents || []).find(a => a && a.id === (st ? "a_kumo_" + st : "a_kumo_lead"));
+      out.push({ t: p.at || n, title: `Review kumo PR #${p.n}`, sub: [ag ? ag.name : "kumo", kumoVerdict(p.url) || p.title].filter(Boolean).join(" · "), href: p.url });
+    });
+    else (D().agents || []).filter(a => a && a.office === "kumo" && a.last && /^https:\/\/github\.com\/knowyouareloved\/kumo\/pull\/\d+$/.test(a.last.pr || "")).forEach(a => {
       const rv = (D().reviews || []).filter(r => r && r.pr === a.last.pr).sort((x, y) => (Date.parse(y.at) || 0) - (Date.parse(x.at) || 0))[0];
       const verdict = rv ? (rv.verdict === "approve" ? "review desk: ✓ looks good" : "review desk: changes asked") : "";
       out.push({ t: Date.parse(a.last.at) || n, title: `Review kumo PR #${a.last.pr.split("/").pop()}`, sub: [a.name, verdict || a.last.summary].filter(Boolean).join(" · "), href: a.last.pr });

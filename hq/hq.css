@@ -822,4 +822,6 @@ body[data-view="today"] .topbar__title { visibility: hidden; }
 .mv__main p { margin: 8px 0 0; color: var(--text-2); font-size: 13.5px; line-height: 1.5; }
 .mv__acts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .nav-n { margin-left: auto; min-width: 20px; padding: 2px 6px; border-radius: 999px; background: var(--line); color: #0b0d1c; font: 700 11px/16px var(--ui); text-align: center; }
-@media (max-width: 640px) { .mv__row { grid-template-columns: 1fr; } .mv__acts { justify-content: flex-start; } }
+@media (max-width: 640px) { .mv__row { grid-template-columns: 1fr; } .mv__acts { justify-content: flex-start; } }.ro-steps { margin: 10px 0; padding-left: 20px; display: grid; gap: 8px; }
+.ro-steps a, .field--info a { color: var(--accent, #e8b04a); }
+#sync { cursor: default; }

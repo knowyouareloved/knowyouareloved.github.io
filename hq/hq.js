@@ -113,21 +113,40 @@
       if (retry) throw new Error("conflict");
       S.etag = null; const rem = await pull(); S.data = merge(S.data, rem.data); S.sha = rem.sha; return push(true);
     }
+    // A token that can read hq.json but not write it gets 404 (fine-grained) or 403 (classic) here.
+    if (r.status === 403 || r.status === 404) { const e = new Error("GitHub said " + r.status + ": this token can't save"); e.readonly = true; throw e; }
     if (!r.ok) throw new Error("GitHub said " + r.status);
-    const j = await r.json(); S.sha = j.content.sha; S.etag = null; S.dirty = false; S.saving = false; S.lastSync = now();
+    const j = await r.json(); S.readonly = false; S.sha = j.content.sha; S.etag = null; S.dirty = false; S.saving = false; S.lastSync = now();
     cache(); syncPill("ok");
   }
   let saveT = 0;
   function save() {
-    S.dirty = true; syncPill("pending"); render();
-    clearTimeout(saveT); saveT = setTimeout(() => push().catch(e => { S.saving = false; syncPill("bad", e.message); toast("Couldn't save to GitHub. Retrying in 30 s.", true); saveT = setTimeout(save, 30000); }), 1200);
+    S.dirty = true; syncPill(S.readonly ? "readonly" : "pending"); render();
+    cache(); // keep unsaved changes (e.g. a motion decision) on this device until GitHub takes them
+    clearTimeout(saveT); saveT = setTimeout(() => push().catch(e => {
+      S.saving = false;
+      if (e.readonly) { syncPill("readonly"); if (!S.readonly) { S.readonly = true; showReadonly(); } saveT = setTimeout(save, 120000); return; }
+      syncPill("bad", e.message); toast("Couldn't save to GitHub. Retrying in 30 s.", true); saveT = setTimeout(save, 30000);
+    }), 1200);
   }
-  async function cache() { if (S.key && S.data) store.set(CKEY, Object.assign(await seal(S.key, JSON.stringify(S.data)), { sha: S.sha })); }
+  // Explains, once per visit, how to let the token write. Editing a token's permissions on GitHub
+  // keeps the same token, so the published pass keeps working and nothing has to be set up again.
+  function showReadonly() {
+    drawer("HQ can read but can't save", "Your decisions are kept on this device until GitHub accepts them.", [{ k: "info", type: "info", html: `
+      <p>Your GitHub token is allowed to <b>read</b> the hq repo but not to <b>write</b> to it, so yes/no on motions, ticks and edits can't reach GitHub (it answers 404).</p>
+      <ol class="ro-steps"><li>Open <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener noreferrer">GitHub → your fine-grained tokens ↗</a> and click the token you made for HQ.</li>
+      <li>Click <b>Edit</b>. Under <b>Repository access</b>, make sure these are selected: <b>hq</b>, kaze, tokyo-comps, spendscape, knowyouareloved.github.io.</li>
+      <li>Under <b>Repository permissions</b> set <b>Contents → Read and write</b>. Also <b>Pull requests → Read</b> and <b>Actions → Read</b> (for the kaze and build panels).</li>
+      <li>Click <b>Update</b>. The token stays the same, so your password and pass keep working.</li></ol>
+      <p class="dim">Keep this tab open: HQ tries again every 2 minutes and saves everything you decided. If you close it, it saves the next time you unlock on this device.</p>` }],
+      () => { save(); }, null, { submit: "I've fixed it, try now" });
+  }
+  async function cache() { if (S.key && S.data) store.set(CKEY, Object.assign(await seal(S.key, JSON.stringify(S.data)), { sha: S.sha, dirty: !!S.dirty })); }
   function syncPill(state, msg) {
     const p = $("#sync"); if (!p) return;
     const dot = p.querySelector(".dot"), t = p.querySelector("span");
-    dot.className = "dot " + ({ ok: "live", saving: "info", pending: "warn", bad: "bad", off: "idle" }[state] || "idle");
-    t.textContent = state === "ok" ? "synced" : state === "saving" ? "saving…" : state === "pending" ? "unsaved" : state === "bad" ? "sync error" : "offline";
+    dot.className = "dot " + ({ ok: "live", saving: "info", pending: "warn", bad: "bad", readonly: "bad", off: "idle" }[state] || "idle");
+    t.textContent = state === "readonly" ? "can't save" : state === "ok" ? "synced" : state === "saving" ? "saving…" : state === "pending" ? "unsaved" : state === "bad" ? "sync error" : "offline";
     p.title = msg || "Private repo: " + S.repo;
     $("#footSync").textContent = S.lastSync ? `Private repo ${S.repo} · last sync ${ago(S.lastSync)}` : `Private repo ${S.repo}`;
   }
@@ -208,7 +227,7 @@
       S.key = key; S.token = sec.token; S.repo = sec.repo;
       store.del(AKEY); $("#pw").value = "";
       const c = store.get(CKEY);
-      if (c) { try { S.data = JSON.parse(await open(key, c)); S.sha = c.sha; } catch (x) { /* stale cache */ } }
+      if (c) { try { S.data = JSON.parse(await open(key, c)); S.sha = c.sha; S.dirty = !!c.dirty; } catch (x) { /* stale cache */ } }
       enter();
     } catch (err) {
       store.set(AKEY, { n: att.n + 1, t: now() });
@@ -235,12 +254,13 @@
   /* -------------------------------------------------------------- boot/app */
   let booted = false;
   async function boot() {
-    if (!booted) { wire(); booted = true; }
+    if (!booted) { wire(); booted = true; const sp = $("#sync"); if (sp) sp.addEventListener("click", () => { if (S.readonly) showReadonly(); }); }
     if (S.data) render(); else syncPill("off");
     try {
       const got = await pull();
       if (got) { S.data = S.dirty ? merge(S.data, got.data) : got.data; S.sha = got.sha; }
       S.lastSync = now(); cache(); syncPill("ok"); render();
+      if (S.dirty) save(); // changes made last time that GitHub never took: send them now
     } catch (e) { syncPill("bad", e.message); toast(e.message, true); }
     loadGitHub();
     setInterval(poll, 90000);
@@ -249,8 +269,8 @@
     tick();
   }
   async function poll() {
-    if (!S.token || S.dirty || S.saving) return;
-    try { const got = await pull(); if (got && got.sha !== S.sha) { S.data = got.data; S.sha = got.sha; cache(); render(); toast("Updated from your repo"); } S.lastSync = now(); syncPill("ok"); } catch (e) { syncPill("bad", e.message); }
+    if (!S.token || S.saving || (S.dirty && !S.readonly)) return;
+    try { const got = await pull(); if (got && got.sha !== S.sha) { S.data = S.dirty ? merge(S.data, got.data) : got.data; S.sha = got.sha; cache(); render(); toast("Updated from your repo"); } S.lastSync = now(); syncPill("ok"); } catch (e) { syncPill("bad", e.message); }
   }
 
   /* GitHub activity: kaze progress, open PRs, recent Actions runs */
@@ -821,7 +841,7 @@
     Object.assign(m, { status: decision, decidedAt: at, decidedBy: "hiro", updated: at });
     if (note && note.trim()) m.chairNote = note.trim().slice(0, 400);
     (D().agentLog = D().agentLog || []).unshift({ id: "l_mo_" + Date.now().toString(36), at, agent: "chair", office: "chair", text: `${decision === "accepted" ? "Accepted" : "Rejected"} motion #${m.no || "?"}: ${m.title || ""}`, updated: at });
-    toast(decision === "accepted" ? "批准. The ministers will build it." : "Rejected. The lab will remember.");
+    toast(S.readonly ? "Kept on this device. It reaches the lab once your token can save." : decision === "accepted" ? "批准. The ministers will build it." : "Rejected. The lab will remember.");
     save();
   }
   // The Motions page: every motion, the waiting ones first with big Yes / No buttons.

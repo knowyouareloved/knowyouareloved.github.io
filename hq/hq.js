@@ -332,6 +332,27 @@
     }
     return null;
   }
+  // scheduled times of a cron agent between two instants (motion #1: missed-run check)
+  function runsBetween(c, from, to) {
+    const out = [];
+    for (let t = from - 864e5; t <= to + 864e5; t += 864e5) {
+      const [y, mo, dd] = ymd(new Date(t)).split("-").map(Number);
+      if (!c.days.includes(new Date(Date.UTC(y, mo - 1, dd)).getUTCDay())) continue;
+      [[c.h, c.m]].concat((Array.isArray(c.also) ? c.also : []).map(x => String(x).split(":").map(Number)).filter(x => x.length === 2 && !isNaN(x[0]) && !isNaN(x[1])))
+        .forEach(([h, m]) => { const r = zoned(y, mo, dd, h, m, c.tz || TZ); if (r > from && r <= to && !out.includes(r)) out.push(r); });
+    }
+    return out.sort((a, b) => a - b);
+  }
+  // "late": the last run ended in an error, or a scheduled run is more than 2 h overdue since last.at.
+  // Agents that never ran, one-off and on-call agents are skipped. Returns the time it became late, or 0.
+  const GRACE = 2 * 36e5;
+  function lateSince(a) {
+    if (!a || a.kind === "once" || !a.cron || !Array.isArray(a.cron.days) || !a.last) return 0;
+    const at = Date.parse(a.last.at); if (isNaN(at)) return 0;
+    if (a.last.status === "error") return at;
+    const due = runsBetween(a.cron, at + 15 * 6e4, now() - GRACE)[0];   // 15 min slack for a run that logs in before its slot
+    return due ? due + GRACE : 0;
+  }
   const savedRows = () => (D().saved || []).map(s => s.id === "s_kaze" && S.kaze ? Object.assign({}, s, { count: S.kaze.done.size }) : s);
   const savedMin = () => savedRows().reduce((a, s) => a + (+s.count || 0) * (+s.perMin || 0), 0);
   const KAZE0 = zoned(2026, 12, 6, 0, 0, TZ);
@@ -444,6 +465,8 @@
       out.push({ t: Date.parse(a.last.at) || n, title: `Review kumo PR #${a.last.pr.split("/").pop()}`, sub: [a.name, verdict || a.last.summary].filter(Boolean).join(" · "), href: a.last.pr });
     });
     (D().motions || []).filter(m => m && m.status === "awaiting-chair").forEach(m => { const tl = m.tally || {}; out.push({ t: Date.parse(m.at) || n, title: `Motion #${m.no || "?"}: ${m.title || "from the lab"}`, sub: [`lab · passed ${tl.yes || 0}–${tl.no || 0}`, m.area, m.effort ? "effort " + m.effort : ""].filter(Boolean).join(" · "), act: () => openMotion(m.id) }); });
+    const late = (D().agents || []).filter(a => { const l = lateSince(a); return l && n - l > 864e5; });
+    if (late.length) out.push({ t: Math.min(...late.map(lateSince)), title: late.length === 1 ? `${late[0].name} is late` : `${late.length} agents are late`, sub: late.map(a => a.name).join(", ") + " · no run for over a day, or the last one failed", act: () => { location.hash = "#/agents"; } });
     (D().pipeline || []).filter(p => (p.stage === "progress" || p.stage === "interview") && /draft|send|book|follow up|write|submit/i.test(p.next || "") && !/\b(wait|waiting|submitted|applied)\b/i.test(p.next || "") && !out.some(o => norm(o.title).includes(norm(p.firm)))).slice(0, 3)
       .forEach(p => out.push({ t: n, title: p.firm, sub: p.next, act: () => editFirm(p.id) }));
     return out.sort((a, b) => a.t - b.t);
@@ -569,7 +592,8 @@
       const onCall = a.kind === "oncall";
       const period = a.kind === "once" || !(a.cron && Array.isArray(a.cron.days)) ? 7 * 864e5 : (a.cron.days.length === 7 ? 864e5 : 7 * 864e5);
       const pct = t ? Math.max(2, 100 - (t - now()) / period * 100) : onCall ? 0 : 100;
-      return `<div class="agent"><div class="agent__top"><i class="dot ${t ? "idle" : "info"}"></i><b>${esc(a.name)}</b></div>${a.title ? `<small class="agent__title">${esc(a.title)}${a.titleZh ? " · " + esc(a.titleZh) : ""}</small>` : ""}
+      const late = lateSince(a), why = !late ? "" : a.last.status === "error" ? "the last run ended in an error" : "missed a scheduled run · last report " + ago(Date.parse(a.last.at));
+      return `<div class="agent"><div class="agent__top"><i class="dot ${t ? "idle" : "info"}"></i><b>${esc(a.name)}</b>${late ? `<small class="chip" title="${esc(why)}">late</small>` : ""}</div>${a.title ? `<small class="agent__title">${esc(a.title)}${a.titleZh ? " · " + esc(a.titleZh) : ""}</small>` : ""}
         <div class="nextrun" data-cd="${t || ""}">${t ? dur(t - now()) : onCall ? "on call" : "done"}<small>${t ? "until next run · " + esc(fmt(new Date(t), { weekday: "short", hour: "2-digit", minute: "2-digit" })) : onCall ? "works when Hiro opens the chat" : ""}</small></div>
         <div class="bar"><i style="width:${pct}%"></i></div><p>${esc(a.what)}</p></div>`;
     };

@@ -86,7 +86,14 @@
     if (!r.ok) throw new Error(r.status === 404 ? "hq.json not found in " + S.repo : "GitHub said " + r.status);
     S.etag = r.headers.get("ETag");
     const j = await r.json();
-    return { sha: j.sha, data: JSON.parse(b64utf8(j.content)) };
+    let content = j.content;
+    // GitHub stops inlining files over 1 MB (content "", encoding "none"); the blob API serves up to 100 MB.
+    if (!content || j.encoding === "none") {
+      const b = await gh(`/repos/${S.repo}/git/blobs/${j.sha}`);
+      if (!b.ok) throw new Error("GitHub said " + b.status + " (hq.json blob)");
+      content = (await b.json()).content;
+    }
+    return { sha: j.sha, data: JSON.parse(b64utf8(content)) };
   }
   const LISTS = ["deadlines", "todos", "pipeline", "saved", "focus", "classes", "agentLog", "motions", "findings", "reviews", "credits", "inspections", "inbox"];
   function merge(local, remote) {
@@ -278,7 +285,11 @@
       if (got) { S.data = S.dirty ? merge(S.data, got.data) : got.data; S.sha = got.sha; }
       S.lastSync = now(); cache(); syncPill("ok"); render();
       if (S.dirty) save(); // changes made last time that GitHub never took: send them now
-    } catch (e) { syncPill("bad", e.message); toast(e.message, true); }
+    } catch (e) {
+      // Say plainly that what's on screen is this device's old copy, not the repo.
+      const when = S.data && S.data.updated ? " (saved " + String(S.data.updated).slice(0, 16).replace("T", " ") + ")" : "";
+      syncPill("bad", e.message); toast(`Couldn't read HQ from GitHub: ${e.message}. You're seeing this device's copy${when}.`, true);
+    }
     loadGitHub();
     setInterval(poll, 90000);
     setInterval(loadGitHub, 120000);

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- generated from the about/ station template (phase 2B). edit content, keep the chrome identical. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rumu · Projects · Hiroyuki Sen</title>
+<meta name="description" content="Case study: rumu, a private texting coach being built in five sections. The first is live: a web app that reads WhatsApp and LINE exports on your device and shows the numbers, safety first.">
+<meta property="og:title" content="rumu · Projects · Hiroyuki Sen">
+<meta property="og:description" content="Case study: rumu, a private texting coach being built in five sections. The first is live: a web app that reads WhatsApp and LINE exports on your device and shows the numbers, safety first.">
+<meta property="og:url" content="https://hiroyukisen.com/projects/rumu/">
+<meta name="theme-color" content="#0b0e1f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='white' stroke='%23ec8a62' stroke-width='6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/scroll.css">
+<script src="/assets/skyline.js" defer></script>
+<script src="/assets/line.js" defer></script>
+<script src="/assets/scroll.js" defer></script>
+<script src="/assets/cursor.js?v=202612111106" defer></script>
+</head>
+<body class="station" data-station="projects">
+<div class="sx-progress" aria-hidden="true"><i></i></div>
+<a class="skip" href="#content">Skip to content</a>
+
+<header class="linebar">
+  <a class="linebar__brand" href="/" aria-label="Hiroyuki Sen, home">
+    <span class="roundel" aria-hidden="true">HS</span>
+    <span><b>Hiroyuki Sen</b><small>ヒロユキ・セン</small></span>
+  </a>
+  <nav aria-label="Line map">
+    <ol class="linemap linemap--bonus" id="linemap">
+      <li><a class="stn" href="/about/"><span class="stn__code">HS01</span><span class="stn__en">About</span><span class="stn__ja kana">自己紹介</span></a></li>
+      <li><a class="stn" href="/experience/"><span class="stn__code">HS02</span><span class="stn__en">Experience</span><span class="stn__ja kana">経歴</span></a></li>
+      <li><a class="stn" href="/projects/" aria-current="page"><span class="stn__code">HS03</span><span class="stn__en">Projects</span><span class="stn__ja kana">制作</span></a></li>
+      <li><a class="stn" href="/photography/"><span class="stn__code">HS04</span><span class="stn__en">Photography</span><span class="stn__ja kana">写真</span></a></li>
+      <li><a class="stn" href="/contact/"><span class="stn__code">HS05</span><span class="stn__en">Contact</span><span class="stn__ja kana">連絡</span></a></li>
+      <li class="linemap__bonus"><a class="stn stn--bonus" href="/arcade/" data-label="Arcade" aria-label="Arcade, bonus stop: play the pixel street"><span class="stn__code">HS∞</span><span class="stn__en">Arcade</span><span class="stn__ja kana">ゲーム</span></a></li>
+    </ol>
+  </nav>
+  <button class="linebar__menu" aria-controls="linemap" aria-expanded="false">☰ Line map</button>
+</header>
+
+<div class="band">
+  <canvas class="band__sky" aria-hidden="true"></canvas>
+  <div class="sign" aria-label="Station HS03-3, rumu">
+    <a class="sign__prev" href="/projects/spendscape/"><small>← from</small><b>spendscape</b></a>
+    <div class="sign__main">
+      <span class="sign__code">HS<br>03·3</span>
+      <span class="sign__ja kana" lang="ja" aria-hidden="true">既読</span>
+      <span class="sign__en">rumu</span>
+    </div>
+    <a class="sign__next" href="/projects/coursework/"><small>next →</small><b>coursework</b></a>
+    <span class="sign__bar" aria-hidden="true"></span>
+  </div>
+</div>
+
+<main class="platform" id="content">
+<p class="case-hero__kicker"><span>HS03-3 · data tool</span></p>
+<h1>rumu</h1>
+<p class="platform__lead">"rizz up, money up": a private texting coach that knows your actual chat. it's being built in five sections and the first is live: open a whatsapp or LINE export and get an honest read of it, numbers first, on your own device.</p>
+<div class="case-hero__links"><a class="btn btn--line" href="https://hiroyukisen.com/rumu/">open the app ↗</a><a class="btn btn--ghost" href="https://github.com/knowyouareloved/rumu" rel="noopener">code on GitHub ↗</a></div>
+<div class="statrow"><div class="stat"><b>1 of 5</b><span>sections live: the foundation</span></div><div class="stat"><b>18</b><span>test chats where the new core matches the python tool byte for byte</span></div><div class="stat"><b>EN · ES · JA</b><span>in the interface and in the analysis</span></div><div class="stat"><b>0</b><span>requests that carry chat content</span></div></div>
+
+<section class="block" aria-labelledby="problem">
+  <h2 class="block__title" id="problem">The problem</h2>
+  <p>paid "ai reads your texts" apps send your most private conversations to someone else's server and hand back a vibe. i wanted the opposite: numbers first, opinions last, and a chat that stays on your device.</p>
+<p>rumu started as a python command-line tool that did the counting well but asked you to open a terminal. so i'm rebuilding it as an app you can put on a phone.</p>
+</section>
+
+<section class="block" aria-labelledby="built">
+  <h2 class="block__title" id="built">What I built</h2>
+  <ul class="lede-list"><li><b>a typescript core</b> that parses the chat, computes the statistics and finds the safety topics. it has no way to reach the network, and it is checked byte for byte against the original python tool.</li><li><b>an installable web app</b> in react: import a whatsapp or LINE export by file, drag and drop or paste, or open the built-in sample chat. it works offline.</li><li><b>the overview</b>: share of voice, typical reply time for each person, who starts conversations, longest streak and silence, busiest day and late-night share.</li><li><b>a safety card</b> above every number when the chat mentions consent, control, self-harm, gambling or drugs. it never jokes and never quotes messages.</li><li><b>two hand-drawn SVG charts</b>, per month and per hour, each with a table alternative.</li><li><b>delete everything</b> in one step, after which storage is empty.</li></ul>
+</section>
+
+<section class="block" aria-labelledby="how">
+  <h2 class="block__title" id="how">How it works</h2>
+  <div class="route-wrap"><p class="route-wrap__title">ROUTE · CHAT EXPORT → OVERVIEW</p><ol class="route"><li class="route__stop"><span class="route__code">STOP 01</span><span class="route__name">open</span><span class="route__detail">read the .txt or .zip export on the device. a zip's declared size is checked before it is unpacked.</span></li><li class="route__stop"><span class="route__code">STOP 02</span><span class="route__name">parse</span><span class="route__detail">turn whatsapp or LINE text into messages, in a web worker so the phone doesn't freeze. if the worker can't start, the same code runs on the page.</span></li><li class="route__stop"><span class="route__code">STOP 03</span><span class="route__name">count</span><span class="route__detail">compute the statistics and look for safety topics in english, spanish and japanese.</span></li><li class="route__stop"><span class="route__code">STOP 04</span><span class="route__name">store</span><span class="route__detail">pack the messages into columns and keep them in the browser's own database, IndexedDB.</span><span class="route__xfer">no transfer: there is no server to send the chat to</span></li><li class="route__stop route__stop--end"><span class="route__code">STOP 05</span><span class="route__name">show</span><span class="route__detail">safety topics first, then the numbers and the charts.</span></li></ol></div>
+</section>
+
+<section class="block" aria-labelledby="decisions">
+  <h2 class="block__title" id="decisions">Decisions &amp; trade-offs</h2>
+  <div class="decisions"><div class="decision"><h3>keep the python tool as the oracle</h3><p>a rewrite that "looks right" drifts. the python tool is frozen in the repo and writes golden files for 18 chats; the typescript core has to reproduce them byte for byte, and ci regenerates them so nobody can edit them by hand. the cost was reproducing python's rounding, sort order and regular expressions in javascript.</p></div><div class="decision"><h3>privacy is a test, not a promise</h3><p>a browser test imports, analyses, reloads and deletes a chat, and fails if the app makes any request to another origin or anything but a plain GET for its own files. the page also tells the browser to refuse requests to other origins.</p></div><div class="decision"><h3>safety comes first, and stays simple</h3><p>the check only matches words, so it can be wrong, and the card says so. it shows counts and dates, never message text, and it can't be dismissed.</p></div><div class="decision"><h3>three languages from the start</h3><p>english, spanish and japanese cover the interface and what the analysis recognises. every string lives in one document, and a test fails if the app drifts from it.</p></div><div class="decision"><h3>no chart library, no UI kit</h3><p>two charts and a dozen components don't need them, and each would be more code handling private data that nobody on the project had read.</p></div></div>
+</section>
+
+<section class="block" aria-labelledby="stack">
+  <h2 class="block__title" id="stack">Stack</h2>
+  <div class="chips"><span class="chip">TypeScript</span><span class="chip">React</span><span class="chip">Vite</span><span class="chip">Web Workers</span><span class="chip">IndexedDB</span><span class="chip">service worker</span><span class="chip">SVG</span><span class="chip">Python (reference)</span><span class="chip">Playwright</span><span class="chip">GitHub Actions</span><span class="chip">GitHub Pages</span></div>
+</section>
+
+<section class="block" aria-labelledby="next">
+  <h2 class="block__title" id="next">The roadmap</h2>
+  <p>five sections, in order. only the first exists today.</p>
+  <ul class="lede-list"><li><b>1 · foundation, done</b>: the core, the app, import, overview, safety, offline.</li><li><b>2 · the full report, being built</b>: a written narrative from a language model, checked against the numbers before it is shown.</li><li><b>3 · the reply helper, planned</b>: paste what they sent, get three replies in your own voice.</li><li><b>4 · product, planned</b>: more chat sources, onboarding, history.</li><li><b>5 · shipping, planned</b>: the iOS app.</li></ul>
+  <p>one known gap: the LINE parser is written from published descriptions of the format and tested on synthetic files. it hasn't met a real export yet.</p>
+</section>
+
+<nav class="pnav" aria-label="Other projects"><a class="pnav__prev" href="/projects/spendscape/" data-ride><small>← previous project</small><b>spendscape</b></a><a class="pnav__next" href="/projects/tokyo-comps/" data-ride><small>next project →</small><b>tokyo comps</b></a><a class="pnav__all" href="/projects/" data-ride><small>back to</small><b>HS03 · all projects</b></a></nav>
+</main>
+
+<nav class="ridebar" aria-label="Previous and next station">
+  <a class="ridebar__prev" href="/experience/"><small>← <kbd>←</kbd> back to</small><b>HS02 Experience</b></a>
+  <a class="ridebar__next" href="/photography/"><small>next stop <kbd>→</kbd> →</small><b>HS04 Photography</b></a>
+</nav>
+
+<footer class="site-foot">
+  <span>© 2026 Hiroyuki Sen</span>
+  <a href="mailto:senhiroyuki99@gmail.com">senhiroyuki99@gmail.com</a>
+  <a href="https://linkedin.com/in/hiroyukisen">LinkedIn</a>
+  <a href="https://github.com/knowyouareloved">GitHub</a>
+  <a href="https://unsplash.com/@hiroyukisenn">Unsplash</a>
+  <a href="/arcade/">arcade</a>
+</footer>
+
+<div class="doors" aria-hidden="true"><i></i><i></i></div>
+</body>
+</html>

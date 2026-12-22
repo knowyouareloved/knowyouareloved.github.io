@@ -9,6 +9,7 @@
 (function () {
   "use strict";
   var root = document.documentElement;
+  window.hsArrival = true; // the head script lifts the cover by itself if this never runs
   if (!root.classList.contains("arriving")) {
     var el0 = document.querySelector(".arrival"); if (el0) el0.remove();
     return;

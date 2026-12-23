@@ -637,10 +637,10 @@
   function renderKaze() {
     const today = kazeToday(), done = S.kaze ? S.kaze.done : new Set();
     $("#days").innerHTML = [...Array(60)].map((_, i) => `<i class="${done.has(i + 1) ? "done" : ""} ${i + 1 === today ? "today" : ""}" title="day ${i + 1}${done.has(i + 1) ? " · done" : ""}"></i>`).join("");
-    const P = S.prs;
+    const P = S.prs, ka = (D().agents || []).find(a => a.id === "a_kaze"), next = ka && nextRun(ka);
     $("#prs").innerHTML = P == null ? `<div class="empty">Loading pull requests…</div>` : P.length
       ? P.map(p => `<a class="need" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer"><span class="need__ic">風</span><span><b>PR #${p.n} · ${esc(p.title)}</b><small>opened ${ago(p.at)} · review it and merge (your 20 minutes)</small></span><span class="go">↗</span></a>`).join("")
-      : `<div class="empty">No pull requests waiting. Next build at 18:43.</div>`;
+      : `<div class="empty">No pull requests waiting.${next ? " Next build at " + esc(fmt(new Date(next), { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })) + "." : ""}</div>`;
   }
 
   /* ======================================================= dates + events */

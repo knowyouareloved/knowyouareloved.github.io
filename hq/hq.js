@@ -959,7 +959,7 @@
     list.innerHTML = shown.map(m => { const [c, st] = mlStatus(m); return `<button type="button" class="ml__row${m.unread ? " is-unread" : ""}${ML.sel === m.id ? " is-sel" : ""}" data-ml="${esc(m.id)}">
       <i class="ml__dot" aria-hidden="true"></i><b class="ml__from">${esc(m.from || "unknown")}</b><span class="ml__subj">${esc(m.subject || "(no subject)")}<span class="dim"> — ${esc(m.summary || "")}</span></span>
       <span class="ml__st ml__st--${c}">${esc(mlNeeds(m) || m.draft ? st : (ML_TAG[m.tag] || ""))}</span><time>${esc(mlWhen(m.t))}</time></button>`; }).join("")
-      || `<p class="dim mo__empty">${all.length ? "Nothing matches." : "No mail on the desk yet. Fumi files your inbox here every time the mailroom checks Outlook (08:13, 14:13, 20:13). She can only do that while your computer is on with the Claude app open."}</p>`;
+      || `<p class="dim mo__empty">${all.length ? "Nothing matches." : "No mail on the desk yet. Fumi files your inbox here every time the mailroom checks Outlook (08:13, 14:13, 20:13). She can only do that while your computer is on with the desktop app open."}</p>`;
     const sel = all.find(m => m.id === ML.sel);
     $("#mlRead").innerHTML = sel ? mlReadHTML(sel) : `<p class="dim ml__hint">${all.length ? "Pick an email to read Fumi's note on it." : ""}</p>`;
   }

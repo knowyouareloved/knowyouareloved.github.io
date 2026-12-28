@@ -26,6 +26,8 @@
   const TZ = "Europe/Madrid";
   const fmt = (d, o) => new Intl.DateTimeFormat("en-GB", Object.assign({ timeZone: TZ }, o)).format(d);
   const ymd = d => fmt(d, { year: "numeric", month: "2-digit", day: "2-digit" }).split("/").reverse().join("-");
+  // "2026-12-13" -> "13 Dec", the one way dates are written in rows
+  const shortDay = k => /^\d{4}-\d{2}-\d{2}/.test(k || "") ? fmt(new Date(k.slice(0, 10) + "T12:00:00Z"), { day: "numeric", month: "short" }) : String(k || "");
   function dur(ms, long) {
     const neg = ms < 0; ms = Math.abs(ms);
     const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4);
@@ -123,7 +125,7 @@
     // A token that can read hq.json but not write it gets 404 (fine-grained) or 403 (classic) here.
     if (r.status === 403 || r.status === 404) { const e = new Error("GitHub said " + r.status + ": this token can't save"); e.readonly = true; throw e; }
     if (!r.ok) throw new Error("GitHub said " + r.status);
-    const j = await r.json(); S.readonly = false; S.sha = j.content.sha; S.etag = null; S.dirty = false; S.saving = false; S.lastSync = now();
+    const j = await r.json(); S.readonly = false; S.sha = j.content.sha; S.etag = null; S.dirty = false; S.saving = false; S.bad = ""; S.lastSync = now();
     cache(); syncPill("ok");
   }
   let saveT = 0;
@@ -152,10 +154,10 @@
   function syncPill(state, msg) {
     const p = $("#sync"); if (!p) return;
     const dot = p.querySelector(".dot"), t = p.querySelector("span");
-    dot.className = "dot " + ({ ok: "live", saving: "info", pending: "warn", bad: "bad", readonly: "bad", off: "idle" }[state] || "idle");
+    dot.className = "dot " + ({ ok: "live", saving: "info", pending: "idle", bad: "bad", readonly: "bad", off: "idle" }[state] || "idle");
     t.textContent = state === "readonly" ? "can't save" : state === "ok" ? "synced" : state === "saving" ? "saving…" : state === "pending" ? "unsaved" : state === "bad" ? "sync error" : "offline";
     p.title = msg || "Private repo: " + S.repo;
-    $("#footSync").textContent = S.lastSync ? `Private repo ${S.repo} · last sync ${ago(S.lastSync)}` : `Private repo ${S.repo}`;
+    $("#footSync").textContent = S.lastSync ? `last sync ${ago(S.lastSync)} · ${S.repo}` : S.repo;
   }
 
   /* ---------------------------------------------------------- shared pass */
@@ -241,7 +243,7 @@
     } catch (err) {
       store.set(AKEY, { n: att.n + 1, t: now() });
       card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
-      msg.textContent = "wrong password."; btn.disabled = false; btn.textContent = "unlock";
+      msg.textContent = "Wrong password."; btn.disabled = false; btn.textContent = "unlock";
       $("#pw").select();
     }
   }
@@ -283,12 +285,12 @@
     try {
       const got = await pull();
       if (got) { S.data = S.dirty ? merge(S.data, got.data) : got.data; S.sha = got.sha; }
-      S.lastSync = now(); cache(); syncPill("ok"); render();
+      S.lastSync = now(); S.bad = ""; cache(); syncPill("ok"); render();
       if (S.dirty) save(); // changes made last time that GitHub never took: send them now
     } catch (e) {
       // Say plainly that what's on screen is this device's old copy, not the repo.
       const when = S.data && S.data.updated ? " (saved " + String(S.data.updated).slice(0, 16).replace("T", " ") + ")" : "";
-      syncPill("bad", e.message); toast(`Couldn't read HQ from GitHub: ${e.message}. You're seeing this device's copy${when}.`, true);
+      S.bad = e.message; syncPill("bad", e.message); toast(`Couldn't read HQ from GitHub: ${e.message}. You're seeing this device's copy${when}.`, true);
     }
     loadGitHub();
     setInterval(poll, 90000);
@@ -298,7 +300,7 @@
   }
   async function poll() {
     if (!S.token || S.saving || (S.dirty && !S.readonly)) return;
-    try { const got = await pull(); if (got && got.sha !== S.sha) { S.data = S.dirty ? merge(S.data, got.data) : got.data; S.sha = got.sha; cache(); render(); toast("Updated from your repo"); } S.lastSync = now(); syncPill("ok"); } catch (e) { syncPill("bad", e.message); }
+    try { const got = await pull(); S.bad = ""; if (got && got.sha !== S.sha) { S.data = S.dirty ? merge(S.data, got.data) : got.data; S.sha = got.sha; cache(); render(); toast("Updated from your repo"); } S.lastSync = now(); syncPill("ok"); } catch (e) { S.bad = e.message; syncPill("bad", e.message); }
   }
 
   /* GitHub activity: kaze progress, open PRs, recent Actions runs */
@@ -374,15 +376,15 @@
   /* --------------------------------------------------------------- render */
   function render() {
     if (!S.data) return;
-    renderHello(); renderKPIs(); renderDepartures(); renderNeeds(); renderTodayClasses(); renderAgenda7(); renderTodos();
+    renderHello(); renderKPIs(); renderNeeds(); renderTodayClasses(); renderTodos();
     renderPipeline(); renderStudy(); renderSchool(); renderCalendar(); renderAgents(); renderSaved(); renderKaze(); renderMotions(); renderMail();
     if (HQB) HQB.refresh();
-    syncPill(S.dirty ? "pending" : S.saving ? "saving" : "ok");
+    syncPill(S.dirty ? "pending" : S.saving ? "saving" : S.bad ? "bad" : "ok", S.bad);   // S.bad: why GitHub could not be read, until it can
   }
   function renderHello() {
     const h = +fmt(new Date(), { hour: "numeric", hourCycle: "h23" });
-    const g = h < 5 ? "Still up" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
-    $("#greet").innerHTML = `${g}, <em>Hiro.</em>`;
+    const g = h < 5 ? "still up" : h < 12 ? "good morning" : h < 18 ? "good afternoon" : "good evening";
+    $("#greet").innerHTML = `${g}, hiro.`;
     const up = upcoming().filter(d => d.t > now());
     const next = up[0];
     const open = (D().todos || []).filter(t => !t.done).length;
@@ -397,61 +399,10 @@
     const P = D().pipeline || [];
     const iv = P.filter(p => p.stage === "interview").length, pr = P.filter(p => p.stage === "progress").length;
     $("#kLive").textContent = iv + pr;
-    $("#kLiveSub").textContent = `${iv} at interview · ${pr} in progress · ${P.length} contacted`;
     const wk = events().filter(e => !e.done && counts(e) && e.t > now() && e.t - now() < 7 * 864e5);
-    const nAss = wk.filter(e => e.kind === "assignment").length, nEx = wk.filter(e => e.kind === "exam").length;
     $("#kWeek").textContent = wk.length;
-    $("#kWeekSub").textContent = wk.length ? `${nAss} assignment${nAss === 1 ? "" : "s"} · ${nEx} exam${nEx === 1 ? "" : "s"} · ${wk.length - nAss - nEx} other` : "a quiet week";
     const kd = S.kaze ? S.kaze.max : 0;
     $("#kKaze").textContent = `day ${kd}/60`;
-    $("#kKazeSub").textContent = S.prs ? (S.prs.length ? `${S.prs.length} PR${S.prs.length > 1 ? "s" : ""} waiting for you` : "nothing waiting for review") : "loading…";
-    $("#kKazeBar").style.width = (kd / 60 * 100) + "%";
-  }
-
-  /* departures: split-flap board */
-  const FLAP = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789:·";
-  const PHONE = () => matchMedia("(max-width: 640px)").matches;
-  function flaps(text, cls, n) {
-    const t = String(text).toUpperCase().slice(0, n).padEnd(n, " ");
-    return `<span class="flaps ${cls || ""}" data-final="${esc(t)}">${[...t].map(c => `<span>${c === " " ? "&nbsp;" : esc(c)}</span>`).join("")}</span>`;
-  }
-  let flapped = new Set();
-  function animateFlaps(root) {
-    if (reduce) return;
-    $$(".flaps", root).forEach(f => {
-      const key = f.dataset.final; if (flapped.has(key)) return; flapped.add(key);
-      [...f.children].forEach((sp, i) => {
-        const fin = sp.textContent; if (fin.trim() === "") return;
-        let k = 0; const steps = 3 + (i % 5);
-        const it = setInterval(() => {
-          sp.classList.remove("flip"); void sp.offsetWidth; sp.classList.add("flip");
-          sp.textContent = ++k >= steps ? fin : FLAP[(Math.random() * FLAP.length) | 0];
-          if (k >= steps) clearInterval(it);
-        }, 70 + i * 6);
-      });
-    });
-  }
-  function status(t) {
-    const d = t - now();
-    if (d < 0) return `<span class="st gone">past</span>`;
-    if (d < 3 * 36e5) return `<span class="st boarding">now</span>`;
-    if (d < 24 * 36e5) return `<span class="st soon">today</span>`;
-    if (d < 48 * 36e5) return `<span class="st soon">tomorrow</span>`;
-    return `<span class="st ontime">later</span>`;
-  }
-  function whenLabel(d) {
-    const day = fmt(new Date(d.t), { weekday: "short", day: "2-digit" });
-    const tm = d.allDay ? "--:--" : fmt(new Date(d.t), { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-    return PHONE() ? day.split(" ")[1] + " " + tm : day + " " + tm;
-  }
-  function renderDepartures() {
-    const rows = upcoming().slice(0, 8);
-    const tb = $("#depBody"); if (!tb) return;
-    tb.innerHTML = rows.length ? rows.map(d => `<tr class="row" data-dep="${esc(d.id)}" tabindex="0" title="${esc(d.note || "")}">
-      <td>${flaps(whenLabel(d), "", PHONE() ? 8 : 12)}</td><td>${flaps(d.title, "dest", PHONE() ? 9 : innerWidth < 1280 ? 11 : innerWidth < 1640 ? 14 : 20)}</td><td><span class="kind ${esc(d.kind)}">${esc(d.kind)}</span></td>
-      <td class="mono" style="white-space:nowrap" data-cd="${d.t}">${dur(d.t - now(), true)}</td><td>${status(d.t)}</td></tr>`).join("")
-      : `<tr><td colspan="5" class="empty">Nothing on the board. Add an exam or interview.</td></tr>`;
-    animateFlaps(tb);
   }
 
   /* needs you: only necessities, collapsible */
@@ -465,7 +416,7 @@
       const when = left < 0 ? `overdue · was due ${fmt(new Date(d.t), { weekday: "short", day: "numeric", month: "short" })}` : `${d.kind} · in ${dur(left)}`;
       out.push({ t: d.t, title: d.title, sub: [when, d.course].filter(Boolean).join(" · "), act: () => editDeadline(d.id), tick: () => { const x = (D().deadlines || []).find(z => z.id === d.id); if (!x) return; Object.assign(x, { done: true, doneAt: iso(), doneBy: "hiro", updated: iso() }); toast("Ticked off. お疲れさま。"); save(); } });
     });
-    (D().todos || []).filter(t => !t.done && t.due && t.due <= today).forEach(t => out.push({ t: Date.parse(t.due + "T09:00:00"), title: t.text || t.title, sub: t.due < today ? "to-do · overdue since " + t.due : "to-do · due today", act: () => editTodo(t.id), tick: () => { t.done = true; t.updated = iso(); toast("Done. お疲れさま。"); save(); } }));
+    (D().todos || []).filter(t => !t.done && t.due && t.due <= today).forEach(t => out.push({ t: Date.parse(t.due + "T09:00:00"), title: t.text || t.title, sub: t.due < today ? "to-do · overdue since " + shortDay(t.due) : "to-do · due today", act: () => editTodo(t.id), tick: () => { t.done = true; t.updated = iso(); toast("Done. お疲れさま。"); save(); } }));
     (S.prs || []).forEach(p => out.push({ t: n, title: `Review kaze PR #${p.n}`, sub: p.title, href: p.url }));
     const kumoVerdict = url => { const rv = (D().reviews || []).filter(r => r && r.pr === url).sort((x, y) => (Date.parse(y.at) || 0) - (Date.parse(x.at) || 0))[0]; return rv ? (rv.verdict === "approve" ? "review desk: ✓ looks good" : "review desk: changes asked") : ""; };
     if (Array.isArray(S.kumo)) S.kumo.forEach(p => {
@@ -490,7 +441,7 @@
     if (!box) return;
     const open = needsOpen(out.length);
     if (btn) {
-      btn.innerHTML = out.length ? `Needs you <span class="needs__n">· ${out.length}</span><span class="chev" aria-hidden="true">›</span>` : `Nothing needs you right now.`;
+      btn.innerHTML = out.length ? `Needs you <span class="needs__n">${out.length}</span><span class="chev" aria-hidden="true">›</span>` : `Nothing needs you right now.`;
       btn.setAttribute("aria-expanded", String(open)); btn.disabled = !out.length; btn.classList.toggle("is-calm", !out.length);
     }
     box.hidden = !open;
@@ -503,8 +454,8 @@
   }
 
   /* pipeline */
-  const STAGES = [["interview", "Interview"], ["progress", "In progress"], ["replied", "Replied"], ["sent", "Sent"], ["offer", "Offer"], ["closed", "Closed"]];
-  const STAGE_NAME = Object.fromEntries([...STAGES, ["draft", "Draft"]]);
+  const STAGES = [["interview", "interview"], ["progress", "in progress"], ["replied", "replied"], ["sent", "sent"], ["offer", "offer"], ["closed", "closed"]];
+  const STAGE_NAME = Object.fromEntries([...STAGES, ["draft", "draft"]]);
   let pView = null, pQuery = "", pCity = "";
   function renderPipeline() {
     const P = D().pipeline || [];
@@ -518,8 +469,8 @@
     if (pView || q) {
       const list = P.filter(p => match(p) && (!pView || p.stage === pView || (pView === "sent" && p.stage === "draft"))).sort((a, b) => (b.last || "").localeCompare(a.last || ""));
       kb.style.gridTemplateColumns = "1fr";
-      kb.innerHTML = `<div class="col" style="max-height:none"><h3><span>${pView ? STAGE_NAME[pView] : "Search results"}</span><span>${list.length}</span></h3><div class="list-compact">${list.map(p =>
-        `<button type="button" data-firm="${esc(p.id)}"><span><b style="font-weight:600">${esc(p.firm)}</b> <span class="dim">· ${esc(p.next || p.notes || "")}</span></span><span class="chip">${esc(STAGE_NAME[p.stage] || p.stage)}</span><span class="dim">${esc(p.city)} · ${esc((p.last || "").slice(5))}</span></button>`).join("") || '<div class="empty">No firms match.</div>'}</div></div>`;
+      kb.innerHTML = `<div class="col" style="max-height:none"><h3><span>${pView ? STAGE_NAME[pView] : "search results"}</span><span>${list.length}</span></h3><div class="list-compact">${list.map(p =>
+        `<button type="button" data-firm="${esc(p.id)}"><span><b>${esc(p.firm)}</b> <span class="dim">· ${esc(p.next || p.notes || "")}</span></span><span>${pView ? "" : esc(STAGE_NAME[p.stage] || p.stage)}</span><span class="dim">${esc([p.city, shortDay(p.last)].filter(Boolean).join(" · "))}</span></button>`).join("") || '<div class="empty">No firms match.</div>'}</div></div>`;
     } else {
       const cols = ["interview", "progress", "replied", "offer"];
       kb.style.gridTemplateColumns = "";
@@ -527,7 +478,7 @@
         const items = P.filter(p => (p.stage === s || (s === "offer" && p.stage === "draft")) && match(p)).sort((a, b) => (b.last || "").localeCompare(a.last || ""));
         return `<div class="col" data-col="${s}"><h3><span>${STAGE_NAME[s]}${s === "offer" ? " · draft" : ""}</span><span>${items.length}</span></h3>${items.map(p => `
           <div class="card-p ${s === "interview" ? "hot" : ""}" draggable="true" data-firm="${esc(p.id)}" tabindex="0">
-            <b>${esc(p.firm)}</b><div class="meta"><span class="chip">${esc(p.city)}</span><span>${esc(p.channel)}</span><span>${esc((p.last || "").slice(5))}</span></div>
+            <b>${esc(p.firm)}</b><div class="meta">${esc([p.city, p.channel, shortDay(p.last)].filter(Boolean).join(" · "))}</div>
             ${p.next || p.notes ? `<div class="nx">${esc(p.next || p.notes)}</div>` : ""}</div>`).join("") || `<div class="empty">${s === "offer" ? "Your first offer lands here." : "Nothing here."}</div>`}</div>`;
       }).join("");
       // drag & drop between stages
@@ -591,7 +542,7 @@
   function renderStudy() {
     const T = termsInfo(), cur = currentTerm(T);
     const ex = (D().deadlines || []).filter(d => d.kind === "exam" && !d.done).map(d => Object.assign({ t: Date.parse(d.at) }, d)).filter(d => d.t > now() - 864e5 && (!cur || deadlineTerm(d, T) === cur.key)).sort((a, b) => a.t - b.t);
-    $("#exams").innerHTML = ex.slice(0, 6).map(d => `<div class="exam" data-dep="${esc(d.id)}" tabindex="0"><span><b>${esc(d.title)}</b><br><small class="dim">${esc(fmt(new Date(d.t), { weekday: "long", day: "numeric", month: "long" }))}${d.allDay ? " · time not set" : " · " + fmt(new Date(d.t), { hour: "2-digit", minute: "2-digit" })}</small></span><span class="cd" data-cd="${d.t}">${dur(d.t - now())}</span></div>`).join("") || `<div class="empty">No exams left this term.</div>`;
+    $("#exams").innerHTML = ex.slice(0, 6).map(d => `<div class="exam${d.t - now() < 7 * 864e5 ? " soon" : ""}" data-dep="${esc(d.id)}" tabindex="0"><span><b>${esc(d.title)}</b><br><small class="dim">${esc(fmt(new Date(d.t), { weekday: "long", day: "numeric", month: "long" }))}${d.allDay ? " · time not set" : " · " + fmt(new Date(d.t), { hour: "2-digit", minute: "2-digit" })}</small></span><span class="cd" data-cd="${d.t}">${dur(d.t - now())}</span></div>`).join("") || `<div class="empty">No exams left this term.</div>`;
     $$("#exams [data-dep]").forEach(el => el.addEventListener("click", () => editDeadline(el.dataset.dep)));
   }
 
@@ -606,15 +557,15 @@
       const period = a.kind === "once" || !(a.cron && Array.isArray(a.cron.days)) ? 7 * 864e5 : (a.cron.days.length === 7 ? 864e5 : 7 * 864e5);
       const pct = t ? Math.max(2, 100 - (t - now()) / period * 100) : onCall ? 0 : 100;
       const late = lateSince(a), why = !late ? "" : a.last.status === "error" ? "the last run ended in an error" : "missed a scheduled run · last report " + ago(Date.parse(a.last.at));
-      return `<div class="agent"><div class="agent__top"><i class="dot ${t ? "idle" : "info"}"></i><b>${esc(a.name)}</b>${late ? `<small class="chip" title="${esc(why)}">late</small>` : ""}</div>${a.title ? `<small class="agent__title">${esc(a.title)}${a.titleZh ? " · " + esc(a.titleZh) : ""}</small>` : ""}
-        <div class="nextrun" data-cd="${t || ""}">${t ? dur(t - now()) : onCall ? "on call" : "done"}<small>${t ? "until next run · " + esc(fmt(new Date(t), { weekday: "short", hour: "2-digit", minute: "2-digit" })) : onCall ? "works when Hiro opens the chat" : ""}</small></div>
+      return `<div class="agent"><div class="agent__top"><i class="dot ${t ? "idle" : "info"}"></i><b>${esc(a.name)}</b>${late ? `<small class="agent__late" title="${esc(why)}">late</small>` : ""}</div>${a.title ? `<small class="agent__title">${esc(a.title)}${a.titleZh ? " · " + esc(a.titleZh) : ""}</small>` : ""}
+        <div class="nextrun" data-cd="${t || ""}">${t ? dur(t - now()) : onCall ? "on call" : "done"}<small>${t ? "until next run · " + esc(fmt(new Date(t), { weekday: "short", hour: "2-digit", minute: "2-digit" })) : onCall ? "when you open the chat" : ""}</small></div>
         <div class="bar"><i style="width:${pct}%"></i></div><p>${esc(a.what)}</p></div>`;
     };
     $("#agents").innerHTML = groups.map(([en, zh, list]) => `<h3 class="agroup">${esc(en)} <span class="dim">${esc(zh)} · ${list.length}</span></h3>` + list.map(card).join("")).join("") || `<div class="empty">No agents yet.</div>`;
     const R = S.runs || [];
     const running = R.filter(r => r.status !== "completed").length;
     $("#agLive").innerHTML = `<i class="dot ${running ? "live" : "idle"}"></i><span>${running ? running + " running now" : "all quiet"}</span>`;
-    $("#runs").innerHTML = R.length ? `<small class="dim" style="padding:0 10px">Recent GitHub jobs</small>` + R.map(r => {
+    $("#runs").innerHTML = R.length ? `<h4 class="runs__h">recent github jobs</h4>` + R.map(r => {
       const st = r.status !== "completed" ? "live" : r.concl === "success" ? "" : r.concl === "failure" ? "bad" : "idle";
       return `<a class="run" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer"><i class="dot ${st}"></i><span>${esc(r.name)} <span class="dim">· ${esc(r.repo)}</span></span><small>${r.status !== "completed" ? "running" : esc(r.concl || "")} · ${ago(r.at)}</small></a>`;
     }).join("") : "";
@@ -631,7 +582,7 @@
       shownSaved = target;
     } else $("#svBig").innerHTML = `${target.toLocaleString("en")}<small>hours</small>`;
     $("#svEq").textContent = `≈ ${Math.round(h / 8)} working days of 8 hours, or ${(h / 24).toFixed(1)} days nonstop.`;
-    $("#svList").innerHTML = rows.map(s => `<div class="sv" data-sv="${esc(s.id)}" tabindex="0"><div class="l"><span>${esc(s.what)}</span><span>${Math.round(s.count * s.perMin / 60)} h</span></div><div class="bar"><i style="width:${s.count * s.perMin / mx * 100}%"></i></div><small>${esc(s.note || "")}</small></div>`).join("");
+    $("#svList").innerHTML = rows.map(s => `<div class="sv" data-sv="${esc(s.id)}" tabindex="0"><div class="l"><span>${esc(s.what)}</span><span>${Math.round(s.count * s.perMin / 60).toLocaleString("en")} h</span></div><div class="bar"><i style="width:${s.count * s.perMin / mx * 100}%"></i></div><small>${esc(s.note || "")}</small></div>`).join("");
     $$("#svList [data-sv]").forEach(el => el.addEventListener("click", () => editSaved(el.dataset.sv)));
   }
 
@@ -641,7 +592,7 @@
     $("#days").innerHTML = [...Array(60)].map((_, i) => `<i class="${done.has(i + 1) ? "done" : ""} ${i + 1 === today ? "today" : ""}" title="day ${i + 1}${done.has(i + 1) ? " · done" : ""}"></i>`).join("");
     const P = S.prs, ka = (D().agents || []).find(a => a.id === "a_kaze"), next = ka && nextRun(ka);
     $("#prs").innerHTML = P == null ? `<div class="empty">Loading pull requests…</div>` : P.length
-      ? P.map(p => `<a class="need" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer"><span class="need__ic">風</span><span><b>PR #${p.n} · ${esc(p.title)}</b><small>opened ${ago(p.at)} · review it and merge (your 20 minutes)</small></span><span class="go">↗</span></a>`).join("")
+      ? P.map(p => `<a class="need" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer"><span><b>PR #${p.n} · ${esc(p.title)}</b><small>opened ${ago(p.at)} · review it and merge (your 20 minutes)</small></span><span class="go">↗</span></a>`).join("")
       : `<div class="empty">No pull requests waiting.${next ? " Next build at " + esc(fmt(new Date(next), { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })) + "." : ""}</div>`;
   }
 
@@ -695,18 +646,6 @@
     box.innerHTML = L.map(c => `<div class="tclass ${now() >= c.t && now() < c.tEnd ? "now" : now() >= c.tEnd ? "past" : ""}" style="--c:${esc(c.c)}">
       <div class="tm">${esc(c.start)}<small>${esc(c.end)}</small></div><i></i><div><b>${esc(c.course)}</b><small>${esc(c.room || "")}</small></div></div>`).join("");
   }
-  function renderAgenda7() {
-    if (!$("#agenda7")) return;
-    const k0 = todayK(), E = events().filter(e => !e.done);
-    $("#agenda7").innerHTML = [...Array(7)].map((_, i) => {
-      const k = addDays(k0, i), ev = E.filter(e => e.day === k).sort((a, b) => a.t - b.t), cl = classesOn(k).length;
-      return `<div class="a7 ${i === 0 ? "today" : ""}" data-day="${k}" tabindex="0"><h4>${i === 0 ? "Today" : esc(dayLabel(k, { weekday: "short" }))}<b>${+k.slice(8)}</b></h4>
-        ${ev.slice(0, 3).map(e => `<span class="ev" ${evAttrs(e)} title="${esc(e.title)}">${esc(e.title)}</span>`).join("")}${ev.length > 3 ? `<span class="more">+${ev.length - 3} more</span>` : ""}
-        ${cl ? `<span class="cls">${cl} class${cl > 1 ? "es" : ""}</span>` : ""}</div>`;
-    }).join("");
-    $$("#agenda7 [data-day]").forEach(el => { const go = () => { CAL.sel = el.dataset.day; CAL.cursor = el.dataset.day.slice(0, 8) + "01"; location.hash = "#/calendar"; }; el.addEventListener("click", go); el.addEventListener("keydown", e => { if (e.key === "Enter") go(); }); });
-  }
-
   /* ========================================================== calendar */
   const CAL = { view: "month", cursor: null, sel: null, kinds: new Set(Object.keys(KCOL)), courses: null };
   function calVisible(e) {
@@ -798,11 +737,10 @@
   function renderCalSide(E) {
     const k = CAL.sel || todayK(), ev = E.filter(e => e.day === k).sort((a, b) => (b.allDay - a.allDay) || a.t - b.t);
     const cls = CAL.kinds.has("class") ? classesOn(k) : [];
-    $("#calSide").innerHTML = `<h3>${esc(dayLabel(k, { weekday: "long", day: "numeric", month: "long" }))}</h3><div class="sub">${ev.length} item${ev.length === 1 ? "" : "s"}${cls.length ? ` · ${cls.length} class${cls.length > 1 ? "es" : ""}` : ""}</div>
+    $("#calSide").innerHTML = `<h3>${esc(dayLabel(k, { weekday: "long", day: "numeric", month: "long" }))}</h3><div class="sub">${ev.length || cls.length ? [ev.length ? `${ev.length} item${ev.length === 1 ? "" : "s"}` : "", cls.length ? `${cls.length} class${cls.length > 1 ? "es" : ""}` : ""].filter(Boolean).join(" · ") : "a free day"}</div>
       ${cls.map(c => `<div class="sitem" style="--c:${esc(c.c)}"><i></i><span><b>${esc(c.course)}</b><small>${esc(c.start)}–${esc(c.end)}${c.room ? " · " + esc(c.room) : ""}</small></span></div>`).join("")}
       ${ev.map(e => `<div class="sitem" data-ev="${esc(e.id)}" style="--c:${esc(e.c)}" tabindex="0"><i></i><span><b>${esc(e.title)}</b><small>${esc(timeOf(e))} · ${esc(e.kind)}${e.course ? " · " + esc(e.course) : ""}${e.weight ? " · " + esc(e.weight) : ""}${e.note ? "<br>" + esc(e.note) : ""}${safeLink(e.link) ? `<br><a href="${esc(e.link)}" target="_blank" rel="noopener noreferrer">open ↗</a>` : ""}</small></span></div>`).join("")}
-      ${!ev.length && !cls.length ? '<div class="empty">A free day.</div>' : ""}
-      <button class="btn-hq btn-hq--ghost btn-hq--full" type="button" id="calAdd">+ add on this day</button>`;
+      <button class="btn-hq btn-hq--ghost btn-hq--tiny" type="button" id="calAdd">+ add on this day</button>`;
     $$("#calSide [data-ev]").forEach(el => el.addEventListener("click", e => { if (e.target.tagName !== "A") editDeadline(el.dataset.ev); }));
     $("#calAdd").addEventListener("click", () => { const [y, m, d] = parseYmd(k); editDeadline(null, { at: new Date(zoned(y, m, d, 9, 0, TZ)).toISOString() }); });
   }
@@ -854,10 +792,10 @@
       const na = mine.find(e => e.kind === "assignment"), nx = mine.find(e => e.kind === "exam");
       const url = safeLink(c.url);
       return `<div class="course" data-course="${esc(c.name)}" style="--c:${esc(c.color || KCOL.class)}" tabindex="0">
-        <div class="ctop"><span class="code">${esc([c.code, c.term].filter(Boolean).join(" · ") || "course")}</span><span class="count">${mine.length} upcoming</span></div>
+        <div class="ctop"><span class="code">${esc(c.code || "course")}</span>${mine.length ? `<span class="count">${mine.length} coming up</span>` : ""}</div>
         <h4>${esc(c.name)}</h4>
-        <div class="row"><span>Next assignment</span><span>${na ? esc(na.title) + "<br><small class=\"dim\">" + esc(dayLabel(na.day, { day: "numeric", month: "short" })) + "</small>" : "—"}</span></div>
-        <div class="row"><span>Next exam</span><span>${nx ? `<span class="cd" data-cd="${nx.t}">${dur(nx.t - now())}</span>` : "—"}</span></div>
+        <div class="row"><span>next assignment</span><span>${na ? esc(na.title) + "<br><small class=\"dim\">" + esc(dayLabel(na.day, { day: "numeric", month: "short" })) + "</small>" : "—"}</span></div>
+        <div class="row"><span>next exam</span><span>${nx ? `<span class="cd" data-cd="${nx.t}">${dur(nx.t - now())}</span>` : "—"}</span></div>
         ${url ? `<a class="bb" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Blackboard ↗</a>` : ""}</div>`;
     }).join("") || `<div class="empty">Courses appear here once they're added from Blackboard.</div>`;
     $$("#courses [data-course]").forEach(el => el.addEventListener("click", e => {
@@ -866,14 +804,14 @@
     }));
     // timetable
     const C = (D().classes || []).filter(c => inCourse(c.course)), tk = todayK();
-    let ref = tk, label = "This week";
+    let ref = tk, label = "this week";
     const wkA = mondayOf(tk), wkB = addDays(wkA, 6);
     if (!C.some(c => (!c.from || c.from <= wkB) && (!c.to || c.to >= wkA))) {
       const fut = C.filter(c => c.from && c.from > tk).map(c => c.from).sort()[0];
       const past = C.filter(c => c.to && c.to < tk).map(c => c.to).sort().pop();
-      if (fut) { ref = fut; label = `Week of ${dayLabel(mondayOf(fut), { day: "numeric", month: "short" })} (term starts)`; }
-      else if (past) { ref = past; label = `Last week of term (${dayLabel(mondayOf(past), { day: "numeric", month: "short" })})`; }
-      else label = C.length ? "No classes this week" : "";
+      if (fut) { ref = fut; label = `week of ${dayLabel(mondayOf(fut), { day: "numeric", month: "short" })} (term starts)`; }
+      else if (past) { ref = past; label = `last week of term (${dayLabel(mondayOf(past), { day: "numeric", month: "short" })})`; }
+      else label = C.length ? "no classes this week" : "";
     }
     $("#ttLabel").textContent = label;
     const ws = mondayOf(ref), days = [0, 1, 2, 3, 4, 5].map(i => addDays(ws, i));
@@ -884,7 +822,7 @@
       const H0 = Math.min(...occ.flat().map(c => Math.floor(hm(c.start) / 60))), H1 = Math.max(...occ.flat().map(c => Math.ceil(hm(c.end) / 60))), PX = 38;
       $("#timetable").innerHTML = `<div class="tt" style="--tdays:${dd.length}"><div class="hd"></div>${dd.map(k => `<div class="hd ${k === tk ? "today" : ""}">${esc(dayLabel(k, { weekday: "short" }))}</div>`).join("")}
         <div class="hours">${[...Array(H1 - H0)].map((_, i) => `<div>${String(H0 + i).padStart(2, "0")}</div>`).join("")}</div>
-        ${occ.map(L => `<div class="col7" style="height:${(H1 - H0) * PX}px">${L.map(c => `<div class="blk" style="--c:${esc(c.c)};top:${(hm(c.start) - H0 * 60) / 60 * PX}px;height:${Math.max(20, (hm(c.end) - hm(c.start)) / 60 * PX - 2)}px" title="${esc(c.course + " " + c.start + "–" + c.end)}"><b>${esc((meta(c.course) || {}).code || c.course)}</b><small>${esc(c.start)}${c.room ? " · " + esc(c.room) : ""}</small></div>`).join("")}</div>`).join("")}</div>`;
+        ${occ.map(L => `<div class="col7" style="height:${(H1 - H0) * PX}px">${L.map(c => `<div class="blk" style="--c:${esc(c.c)};top:${(hm(c.start) - H0 * 60) / 60 * PX}px;height:${Math.max(20, (hm(c.end) - hm(c.start)) / 60 * PX - 2)}px" title="${esc(c.course + " " + c.start + "–" + c.end + (c.room ? " · " + c.room : ""))}"><b>${esc((meta(c.course) || {}).code || c.course)}</b><small>${esc(c.start)}${c.room ? " · " + esc(c.room) : ""}</small></div>`).join("")}</div>`).join("")}</div>`;
     }
     // coming up: assignments + exams
     const up = E.filter(e => (e.kind === "assignment" || e.kind === "exam") && counts(e)).sort((a, b) => a.t - b.t).slice(0, 40);
@@ -909,7 +847,7 @@
   }
   // The Motions page: every motion, the waiting ones first with big Yes / No buttons.
   const MO_STATUS = { accepted: "accepted · building soon", rejected: "you said no", done: "built", "build-failed": "build failed", "handed-off": "handed to a minister", archived: "failed in committee" };
-  const MO_AREA = { site: "website", hq: "HQ", kaze: "kaze", school: "school", careers: "careers", agents: "agents", life: "life", other: "other" };
+  const MO_AREA = { site: "website", hq: "hq", kaze: "kaze", school: "school", careers: "careers", agents: "agents", life: "life", other: "other" };
   function moRow(m, wait) {
     const tl = m.tally || {}, res = String(m.result || "");
     const verdict = res === "passed" ? `<span class="mo__ok">passed ${esc(tl.yes || 0)}–${esc(tl.no || 0)}</span>` : res === "vetoed" ? `<span class="mo__veto">vetoed</span>` : res ? `<span class="mo__no">failed ${esc(tl.yes || 0)}–${esc(tl.no || 0)}</span>` : "";
@@ -934,7 +872,7 @@
      files a one-line digest of each email into hq.json `inbox` (private repo). This page shows that digest
      like a mail client; "Open in Outlook" goes to the real email. */
   const ML = { f: "all", q: "", sel: null };
-  const ML_TAG = { internship: "Internships", school: "School", admin: "Admin", other: "Other" };
+  const ML_TAG = { internship: "internships", school: "school", admin: "admin", other: "other" };
   const mailItems = () => (Array.isArray(D().inbox) ? D().inbox : []).filter(m => m && m.id).map(m => Object.assign({ t: Date.parse(m.at) || 0 }, m)).sort((a, b) => b.t - a.t);
   const mlNeeds = m => (m.needs === "reply" || m.needs === "decision") && !m.done;
   function mlWhen(t) { if (!t) return ""; const d = new Date(t), today = ymd(new Date(now())); return ymd(d) === today ? fmt(d, { hour: "2-digit", minute: "2-digit" }) : fmt(d, { day: "numeric", month: "short" }); }
@@ -952,11 +890,11 @@
     const bb = (D().agents || []).find(a => a && a.id === "a_mail"), seenAt = bb && bb.last && Date.parse(bb.last.at);
     $("#mlSeen").textContent = seenAt ? `your secretary · checked your inbox ${ago(seenAt)}` : "your secretary";
     const counts = { all: all.length, needs: waiting }; Object.keys(ML_TAG).forEach(k => { counts[k] = all.filter(m => m.tag === k).length; });
-    $("#mlChips").innerHTML = [["all", "All"], ["needs", "Needs you"]].concat(Object.entries(ML_TAG)).filter(([k]) => k === "all" || k === "needs" || counts[k])
+    $("#mlChips").innerHTML = [["all", "all"], ["needs", "needs you"]].concat(Object.entries(ML_TAG)).filter(([k]) => k === "all" || k === "needs" || counts[k])
       .map(([k, l]) => `<button type="button" role="tab" class="ml__chip" data-mlf="${k}" aria-selected="${ML.f === k}">${esc(l)} <span>${esc(counts[k])}</span></button>`).join("");
     const q = ML.q.trim().toLowerCase();
     const shown = all.filter(m => ML.f === "all" || (ML.f === "needs" ? mlNeeds(m) : m.tag === ML.f)).filter(m => !q || [m.from, m.org, m.subject, m.summary].join(" ").toLowerCase().includes(q));
-    list.innerHTML = shown.map(m => { const [c, st] = mlStatus(m); return `<button type="button" class="ml__row${m.unread ? " is-unread" : ""}${ML.sel === m.id ? " is-sel" : ""}" data-ml="${esc(m.id)}">
+    list.innerHTML = shown.map(m => { const [c, st] = mlStatus(m); return `<button type="button" class="ml__row${m.unread ? " is-unread" : ""}${mlNeeds(m) ? " is-needs" : ""}${ML.sel === m.id ? " is-sel" : ""}" data-ml="${esc(m.id)}">
       <i class="ml__dot" aria-hidden="true"></i><b class="ml__from">${esc(m.from || "unknown")}</b><span class="ml__subj">${esc(m.subject || "(no subject)")}<span class="dim"> — ${esc(m.summary || "")}</span></span>
       <span class="ml__st ml__st--${c}">${esc(mlNeeds(m) || m.draft ? st : (ML_TAG[m.tag] || ""))}</span><time>${esc(mlWhen(m.t))}</time></button>`; }).join("")
       || `<p class="dim mo__empty">${all.length ? "Nothing matches." : "No mail on the desk yet. Fumi files your inbox here every time the mailroom checks Outlook (08:13, 14:13, 20:13). She can only do that while your computer is on with the desktop app open."}</p>`;
@@ -976,7 +914,7 @@
     const m = mailItems().find(x => x.id === id); if (!m) return;
     ML.sel = id;
     if (m.unread) { const x = (D().inbox || []).find(z => z.id === id); if (x) { x.unread = false; x.updated = iso(); save(); } }   // read on HQ only: Outlook stays as it is
-    if (matchMedia("(max-width: 900px)").matches) drawer("Mail", "From Fumi's desk", [{ k: "info", type: "info", html: mlReadHTML(m) }], () => { }, null, { submit: "Close" });
+    if (matchMedia("(max-width: 900px)").matches) drawer("mail", "from Fumi's desk", [{ k: "info", type: "info", html: mlReadHTML(m) }], () => { }, null, { submit: "Close" });
     renderMail();
   }
   function openMotion(id) {
@@ -985,10 +923,10 @@
     const NAMES = { skeptic: "Skeptic", risk: "Risk-taker", optimist: "Optimist", minimalist: "Minimalist", guardian: "Guardian", futurist: "Futurist" };
     const src = (m.sources || []).filter(x => x && /^https?:\/\//.test(x.url || "")).slice(0, 4).map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.title || x.url)} ↗</a>`).join("<br>");
     const info = `<div class="mo-dr"><p>${esc(m.proposal || "")}</p>${m.why ? `<p class="dim">Why: ${esc(m.why)}</p>` : ""}
-      <p class="dim">${m.result === "failed" ? "Failed" : m.result === "vetoed" ? "Vetoed" : "Passed"} ${esc(tl.yes || 0)}–${esc(tl.no || 0)}${tl.abstain ? `, ${esc(tl.abstain)} abstained` : ""}${m.tieBreak ? " (tie broken by the Lab Director)" : ""} · ${esc(m.area || "")}${m.effort ? " · effort " + esc(m.effort) : ""}</p>
+      <p class="dim">${m.result === "failed" ? "failed" : m.result === "vetoed" ? "vetoed" : "passed"} ${esc(tl.yes || 0)}–${esc(tl.no || 0)}${tl.abstain ? `, ${esc(tl.abstain)} abstained` : ""}${m.tieBreak ? " (tie broken by the Lab Director)" : ""} · ${esc(m.area || "")}${m.effort ? " · effort " + esc(m.effort) : ""}</p>
       <ul class="mo__votes">${Object.keys(votes).map(k => { const v = votes[k] || {}, vv = String(v.v || "").toLowerCase(); return `<li><b class="mo__v mo__v--${vv === "yes" ? "y" : vv === "no" ? "n" : "a"}">${vv === "yes" ? "✓" : vv === "no" ? "✗" : "–"}</b><span><b>${esc(NAMES[k] || k)}</b> ${esc(v.why || "")}</span></li>`; }).join("")}</ul>${src ? `<p class="mo__src">${src}</p>` : ""}</div>`;
     const waiting = m.status === "awaiting-chair";
-    drawer(`Motion #${m.no || "?"}: ${m.title || ""}`, waiting ? "From the Policy Research Office · waiting for your stamp" : "Status: " + (m.status || ""), [{ k: "info", type: "info", html: info }].concat(waiting ? [{ k: "note", label: "Note to the lab (optional)", type: "textarea", v: "" }] : []),
+    drawer(`motion #${m.no || "?"}: ${m.title || ""}`, waiting ? "from the Policy Research Office · waiting for your stamp" : "status: " + (m.status || ""), [{ k: "info", type: "info", html: info }].concat(waiting ? [{ k: "note", label: "Note to the lab (optional)", type: "textarea", v: "" }] : []),
       v => { if (waiting) decideMotion(id, "accepted", v.note); }, waiting ? [{ label: "No", fn: () => decideMotion(id, "rejected", ($("#f_note") || {}).value || "") }] : null, { submit: waiting ? "Yes · 批准" : "Close" });
   }
 
@@ -1027,7 +965,7 @@
     const body = $("#drBody");
     body.innerHTML = `<h2 id="drTitle">${esc(title)}</h2><div class="sub">${esc(sub || "")}</div><form id="drForm">${fields.map(f => f.type === "info" ? `<div class="field field--info">${f.html}</div>` : `
       <div class="field"><label for="f_${f.k}">${esc(f.label)}</label>${f.type === "select"
-        ? `<select id="f_${f.k}">${f.options.map(o => `<option value="${esc(o[0])}" ${o[0] === f.v ? "selected" : ""}>${esc(o[1])}</option>`).join("")}</select>`
+        ? `<select id="f_${f.k}">${(!f.v || f.options.some(o => o[0] === f.v) ? f.options : [[f.v, f.v], ...f.options]).map(o => `<option value="${esc(o[0])}" ${o[0] === f.v ? "selected" : ""}>${esc(o[1])}</option>`).join("")}</select>`
         : f.type === "textarea" ? `<textarea id="f_${f.k}">${esc(f.v || "")}</textarea>`
         : `<input id="f_${f.k}" type="${f.type || "text"}" value="${esc(f.v == null ? "" : f.v)}" ${f.step ? `step="${f.step}"` : ""} ${f.list ? `list="dl_${f.k}"` : ""} ${f.ph ? `placeholder="${esc(f.ph)}"` : ""}>${f.list ? `<datalist id="dl_${f.k}">${f.list.map(o => `<option value="${esc(o)}"></option>`).join("")}</datalist>` : ""}`}${f.help ? `<small>${esc(f.help)}</small>` : ""}</div>`).join("")}
       <div class="acts"><button class="btn-hq" type="submit">${esc((opts && opts.submit) || "Save")}</button>${extra ? extra.map((x, i) => `<button class="btn-hq btn-hq--ghost" type="button" data-x="${i}">${esc(x.label)}</button>`).join("") : ""}</div></form>`;
@@ -1037,13 +975,13 @@
     setTimeout(() => { const f = $("#drForm input, #drForm select, #drForm textarea"); if (f) f.focus({ preventScroll: true }); }, 60);
   }
   function closeDrawer() { $("#scrim").classList.remove("on"); $("#drawer").classList.remove("on"); }
-  const KINDS = [["assignment", "Assignment"], ["exam", "Exam"], ["interview", "Interview"], ["deadline", "Deadline"], ["followup", "Follow-up"], ["kaze", "kaze"]];
+  const KINDS = [["assignment", "assignment"], ["exam", "exam"], ["interview", "interview"], ["deadline", "deadline"], ["followup", "follow-up"], ["kaze", "kaze"]];
   function localParts(t) { const d = new Date(t); return [ymd(d), fmt(d, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })]; }
   function editDeadline(id, preset) {
     const L = D().deadlines = D().deadlines || [];
     const d = L.find(x => x.id === id) || Object.assign({ id: uid("d"), title: "", at: new Date(now() + 864e5).toISOString(), kind: "deadline", note: "", allDay: false }, preset || {});
     const [date, time] = localParts(Date.parse(d.at));
-    drawer(L.includes(d) ? "Edit date" : "New date", "Times are Madrid time.", [
+    drawer(L.includes(d) ? "edit date" : "new date", "Times are Madrid time.", [
       { k: "title", label: "What", v: d.title }, { k: "kind", label: "Type", type: "select", options: KINDS, v: d.kind },
       { k: "course", label: "Course (optional)", v: d.course || "", list: courseList().map(c => c.name) },
       { k: "date", label: "Date", type: "date", v: date }, { k: "time", label: "Time (leave empty if not known yet)", type: "time", v: d.allDay ? "" : time },
@@ -1057,15 +995,15 @@
       if (!L.includes(d)) L.push(d);
       if (d.kind === "exam" && !d.course) { const c = d.title.replace(/ (final|midterm|exam).*$/i, ""); D().courses = [...new Set([...(D().courses || []), c])]; }
       if (d.course) D().courses = [...new Set([...(D().courses || []), d.course])];
-      flapped.clear(); save();
+      save();
     }, L.includes(d) ? [{ label: "Mark done", fn: () => { d.done = true; d.updated = iso(); save(); } }, { label: "Delete", fn: () => { D().deadlines = L.filter(x => x !== d); (D().deleted = D().deleted || []).push(d.id); save(); } }] : null);
   }
   function editFirm(id) {
     const L = D().pipeline = D().pipeline || [];
     const p = L.find(x => x.id === id) || { id: uid("p"), firm: "", stage: "sent", channel: "Email", city: "Tokyo", contact: "", last: ymd(new Date()), next: "", notes: "" };
     const mail = /@/.test(p.contact) ? p.contact.split(/[\s/]+/).find(s => s.includes("@")) : "";
-    drawer(p.firm || "New firm", `${p.channel || ""} · last activity ${p.last || "—"}`, [
-      { k: "firm", label: "Firm", v: p.firm }, { k: "stage", label: "Stage", type: "select", options: [...STAGES, ["draft", "Draft ready"]], v: p.stage },
+    drawer(p.firm || "new firm", `${p.channel || ""} · last activity ${shortDay(p.last) || "—"}`, [
+      { k: "firm", label: "Firm", v: p.firm }, { k: "stage", label: "Stage", type: "select", options: [...STAGES, ["draft", "draft ready"]], v: p.stage },
       { k: "city", label: "City", v: p.city }, { k: "contact", label: "Contact", v: p.contact },
       { k: "next", label: "Next step", type: "textarea", v: p.next }, { k: "notes", label: "Notes", type: "textarea", v: p.notes },
     ], v => {
@@ -1082,11 +1020,12 @@
   }
   function editTodo(id) {
     const t = (D().todos || []).find(x => x.id === id); if (!t) return;
-    drawer("Edit to-do", "", [
+    drawer("edit to-do", "", [
       { k: "text", label: "To-do", type: "textarea", v: t.text },
       { k: "tag", label: "Tag", type: "select", options: TAGS.slice(1).map(x => [x, x]), v: t.tag },
       { k: "due", label: "Due", type: "date", v: t.due },
-    ], v => { Object.assign(t, { text: v.text.trim() || t.text, tag: v.tag, due: v.due, updated: iso() }); save(); });
+    ], v => { Object.assign(t, { text: v.text.trim() || t.text, tag: v.tag, due: v.due, updated: iso() }); save(); },
+      [{ label: "Delete", fn: () => { D().todos = (D().todos || []).filter(x => x !== t); (D().deleted = D().deleted || []).push(t.id); save(); } }]);
   }
   function editSaved(id) {
     const s = (D().saved || []).find(x => x.id === id); if (!s) return;
@@ -1103,32 +1042,28 @@
   function palClose() { $("#pal").classList.remove("on"); if (!$("#drawer").classList.contains("on")) $("#scrim").classList.remove("on"); }
   function palFill(q) {
     const ql = q.trim().toLowerCase(), cmds = [
-      ["Add a to-do", "command", () => { palClose(); $("#tin").focus(); }],
-      ["Add an exam", "command", () => { palClose(); editDeadline(null, { kind: "exam" }); }],
-      ["Add an interview / deadline", "command", () => { palClose(); editDeadline(null, { kind: "interview" }); }],
-      ["Go to Today", "jump", () => { palClose(); location.hash = "#/today"; }],
-      ["Go to Calendar", "jump", () => { palClose(); location.hash = "#/calendar"; }],
-      ["Go to School", "jump", () => { palClose(); location.hash = "#/school"; }],
-      ["Go to Internships", "jump", () => { palClose(); location.hash = "#/internships"; }],
-      ["Go to Agents", "jump", () => { palClose(); location.hash = "#/agents"; }], ["Go to Building", "jump", () => { palClose(); location.hash = "#/building"; }],
-      ["Add an assignment", "command", () => { palClose(); editDeadline(null, { kind: "assignment" }); }],
-      ["Sync now", "command", () => { palClose(); poll(); loadGitHub(); }],
-      ["Lock the office", "command", lock],
-      ["Publish pass (every device: password only)", "command", () => { palClose(); publishPass(); }],
+      ["add a to-do", "add", () => { palClose(); location.hash = "#/today"; setTimeout(() => $("#tin").focus(), 30); }],
+      ["add an exam", "add", () => { palClose(); editDeadline(null, { kind: "exam" }); }],
+      ["add an assignment", "add", () => { palClose(); editDeadline(null, { kind: "assignment" }); }],
+      ["add an interview or deadline", "add", () => { palClose(); editDeadline(null, { kind: "interview" }); }],
+      ...Object.keys(ROUTES).map((v, i) => [v, `go · ${i + 1}`, () => { palClose(); location.hash = "#/" + v; }]),
+      ["sync now", "do", () => { palClose(); poll(); loadGitHub(); }],
+      ["publish pass (every device: password only)", "do", () => { palClose(); publishPass(); }],
+      ["lock the office", "do", lock],
     ];
     let items = [];
-    if (q.startsWith("+") && q.length > 1) items.push([`Add to-do: “${q.slice(1).trim()}”`, "to-do", () => { addTodo(q.slice(1)); palClose(); }]);
-    items.push(...cmds.filter(c => !ql || c[0].toLowerCase().includes(ql)));
+    if (q.startsWith("+") && q.length > 1) items.push([`add to-do: “${q.slice(1).trim()}”`, "to-do", () => { addTodo(q.slice(1)); palClose(); }]);
+    items.push(...cmds.filter(c => !ql || `${c[1]} ${c[0]}`.toLowerCase().includes(ql)));
     if (ql) {
       (D().pipeline || []).filter(p => (p.firm + " " + (p.next || "")).toLowerCase().includes(ql)).slice(0, 8).forEach(p => items.push([p.firm, STAGE_NAME[p.stage] || p.stage, () => { palClose(); editFirm(p.id); }]));
       (D().todos || []).filter(t => !t.done && t.text.toLowerCase().includes(ql)).slice(0, 4).forEach(t => items.push([t.text, "to-do", () => { palClose(); editTodo(t.id); }]));
       (D().deadlines || []).filter(d => d.title.toLowerCase().includes(ql)).slice(0, 4).forEach(d => items.push([d.title, d.kind, () => { palClose(); editDeadline(d.id); }]));
     }
-    palItems = items.slice(0, 12); palSel = 0;
+    palItems = items.slice(0, 16); palSel = 0;
     $("#palList").innerHTML = palItems.map((it, i) => `<li class="${i === 0 ? "sel" : ""}" data-i="${i}"><span>${esc(it[0])}</span><small>${esc(it[1])}</small></li>`).join("") || `<li><span class="dim">Nothing found. Start with + to add “${esc(q)}” as a to-do.</span></li>`;
     $$("#palList li[data-i]").forEach(li => li.addEventListener("click", () => palItems[+li.dataset.i][2]()));
   }
-  function addTodo(raw) { const p = parseTodo(raw); if (!p.text) return; (D().todos = D().todos || []).push(Object.assign({ id: uid("t"), done: false, created: iso(), updated: iso() }, p)); save(); toast(`Added${p.due ? " · due " + p.due : ""} · #${p.tag}`); }
+  function addTodo(raw) { const p = parseTodo(raw); if (!p.text) return; (D().todos = D().todos || []).push(Object.assign({ id: uid("t"), done: false, created: iso(), updated: iso() }, p)); save(); toast(`Added${p.due ? " · due " + shortDay(p.due) : ""} · #${p.tag}`); }
 
   /* ----------------------------------------------------------------- wire */
   const IDLE = 20 * 6e4; let lastAct = now();
@@ -1138,7 +1073,6 @@
     $("#openPal").addEventListener("click", palOpen);
     $("#scrim").addEventListener("click", () => { closeDrawer(); palClose(); });
     $("#drClose").addEventListener("click", closeDrawer);
-    $("#addDep")?.addEventListener("click", () => editDeadline(null));
     $("#addExam").addEventListener("click", () => editDeadline(null, { kind: "exam" }));
     $("#addFirm").addEventListener("click", () => editFirm(null));
     $("#addAssign").addEventListener("click", () => editDeadline(null, { kind: "assignment" }));
@@ -1147,8 +1081,6 @@
     $("#calToday").addEventListener("click", () => { CAL.sel = todayK(); CAL.cursor = todayK().slice(0, 8) + "01"; renderCalendar(); });
     $$(".seg [data-cv]").forEach(b => b.addEventListener("click", () => { CAL.view = b.dataset.cv; renderCalendar(); }));
     addEventListener("hashchange", route); route();
-    $("#depBody")?.addEventListener("click", e => { const r = e.target.closest("[data-dep]"); if (r) editDeadline(r.dataset.dep); });
-    $("#depBody")?.addEventListener("keydown", e => { const r = e.target.closest("[data-dep]"); if (r && e.key === "Enter") editDeadline(r.dataset.dep); });
     $("#needsToggle")?.addEventListener("click", () => { const b = $("#needsToggle"), open = b.getAttribute("aria-expanded") !== "true"; try { localStorage.setItem(NKEY, open ? "1" : "0"); } catch (e) { } renderNeeds(); });
     $("#tform").addEventListener("submit", e => { e.preventDefault(); const v = $("#tin").value; if (v.trim()) { addTodo(v); $("#tin").value = ""; } });
     $("#pq").addEventListener("input", e => { pQuery = e.target.value; renderPipeline(); });
@@ -1166,6 +1098,7 @@
       const t = e.target; if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if ($("#pal").classList.contains("on") || $("#drawer").classList.contains("on")) return;
+      if (e.key === "Enter" && t && t.matches && t.matches(".exam, .course, .sitem, .sv")) { t.click(); return; }   // rows you can Tab to but that only listen for a click
       if (e.key === "/") { e.preventDefault(); location.hash = "#/internships"; setTimeout(() => $("#pq").focus(), 30); }
       if (e.key === "L" && e.shiftKey) lock();
       if (e.key.toLowerCase() === "t") { e.preventDefault(); location.hash = "#/today"; setTimeout(() => $("#tin").focus(), 30); }

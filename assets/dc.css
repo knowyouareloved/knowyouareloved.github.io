@@ -81,6 +81,10 @@ main:focus-visible { outline: none; }          /* only ever focused by the skip 
   font-size: 15px; line-height: 24px; position: relative; z-index: 10;
 }
 .top__name { justify-self: start; font-weight: 500; padding: 6px 0; white-space: nowrap; }
+.top__name::before {                            /* the mark: an H made of two rack posts and one lit unit (= /favicon.svg) */
+  content: ""; display: inline-block; width: 15px; height: 15px; margin-right: 11px; vertical-align: -2px;
+  background: linear-gradient(var(--ink), var(--ink)) 0 0 / 3px 100% no-repeat, linear-gradient(var(--ink), var(--ink)) 100% 0 / 3px 100% no-repeat, linear-gradient(var(--led), var(--led)) 5px 5px / 5px 4px no-repeat;
+}
 .top__nav { display: flex; gap: 26px; }
 .top__nav a { position: relative; padding: 6px 0; color: var(--ink-2); }
 .top__nav a:hover { color: var(--ink); }

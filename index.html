@@ -13,18 +13,22 @@
 <meta property="og:image:alt" content="a dark hall of storage racks drawn in thin lines, one aisle lit. hiroyuki sen: i build data pipelines and machine learning, mostly for energy and climate.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a0c0f">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='2' fill='%230a0c0f'/%3E%3Cpath d='M6 7h20v18H6zM6 13h20M6 19h20' fill='none' stroke='%2398a1ad' stroke-width='2'/%3E%3Crect x='20' y='20.5' width='3.5' height='3.5' fill='%23ffb43a'/%3E%3C/svg%3E">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <script>try{if(localStorage.getItem("hs.lights")==="on")document.documentElement.dataset.lights="on"}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+JP:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/dc.css?v=1">
+<link rel="stylesheet" href="/assets/dc.css?v=202612281200">
 <style>
   /* home only: one screen, the hall behind everything, text in the space the camera leaves free */
   .top { position: absolute; top: 0; right: 0; width: auto; display: block; }   /* no name and no menu up here: the h1 and the aisles are both */
   .hall { flex: 1 0 auto; display: flex; flex-direction: column; padding: 0 var(--gutter); cursor: pointer; }
   .hall > canvas { position: fixed; left: 0; top: 0; max-width: none; z-index: 0; display: block; touch-action: pan-y; }
+  .hall > canvas, .hall__view { -webkit-tap-highlight-color: transparent; }
   .hall__spot { position: fixed; left: 0; top: 0; z-index: 1; display: none; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
-  .foot { z-index: 2; position: relative; }
+  .foot { z-index: 2; position: relative; pointer-events: none; }   /* its empty middle lies over the word "contact" and the racks: let those have the clicks */
+  .foot a { pointer-events: auto; }
 
   .hall__who { position: relative; z-index: 2; width: fit-content; max-width: 460px; padding-top: clamp(24px, 4vh, 48px); cursor: auto; }
   .hall__line { margin-top: 18px; font-size: 19px; line-height: 1.5; }
@@ -77,8 +81,13 @@
     .hall__aisles { order: 3; border-bottom: 1px solid var(--line); }
     .hall__motto { order: 4; padding-top: 12px; }
   }
+  @media (max-width: 350px) { .hall__who h1 { font-size: 28px; line-height: 1.3; } }   /* leaves room for the two switches */
+  /* the quiet door to /hq/: a 5px lamp after the motto, with a finger-sized hit area */
+  .hall__hq { position: relative; display: inline-block; width: 5px; height: 5px; margin-left: 14px; background: var(--ink-3); vertical-align: middle; }
+  .hall__hq::after { content: ""; position: absolute; inset: -12px; }
+  .hall__hq:hover, .hall__hq:focus-visible { background: var(--led); }
 </style>
-<script src="/assets/dc.js?v=1" defer></script><script src="/assets/hall.js?v=1" defer></script><script src="/assets/cursor.js?v=202612280300" defer></script>
+<script src="/assets/dc.js?v=202612281200" defer></script><script src="/assets/hall.js?v=202612281200" defer></script><script src="/assets/cursor.js?v=202612280300" defer></script>
 </head>
 <body data-aisle="home">
 <a class="skip" href="#content">skip to content</a>
@@ -108,7 +117,7 @@
 
   <div class="hall__small">
     <p class="hall__hint">open any rack</p>
-    <p class="hall__motto">know you are loved. know it, own it.</p>
+    <p class="hall__motto">know you are loved. know it, own it.<a class="hall__hq" href="/hq/" aria-label="hq, staff only"></a></p>
   </div>
 </main>
 

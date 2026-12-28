@@ -261,6 +261,8 @@
     var save = sway; sway = { x: 0, y: 0 };
     var x0 = phone ? vw * 0.07 : Math.max(170, vw * 0.12), y0 = phone ? box.top + window.scrollY + box.height * 0.5 : vh * (tall ? 0.5 : 0.6);
     var span, i, j, a, e, p, lo, hi, over, low = !phone && vh < 520;
+    var words = document.createRange(), lines = [];
+    if (phone) { words.selectNodeContents(stage.querySelector(".hall__who")); lines = [].slice.call(words.getClientRects()); }
     if (low) { x0 = box.right + 40; y0 = vh * 0.52; }   // a phone on its side: the hall stands to the right of the text
     for (span = phone ? 0.62 : low ? 0.32 : 0.50; span > 0.25; span -= 0.01) {
       if (!phone && s.pitch > 0.25) s.pitch -= 0.006;   // a low window gets a lower camera
@@ -271,7 +273,18 @@
         if (!a || !e || e[0] - a[0] > vw * span) lo = s.dist; else hi = s.dist;
       }
       s.cx = (x0 - a[0]) / vw; s.cy = (y0 - a[1]) / vh;
-      if (phone || low) break;
+      if (low) break;
+      if (phone) {                                  // wider than a phone (a small tablet): shrink until no rack stands in the words
+        aim(s);
+        if (lines.some(function (l) {
+          for (i = 0; i <= 5; i++) for (j = 0; j <= PER_ROW; j++) {
+            p = i < 5 ? project(i * PITCH - D / 2, H, j * W) : project(legacy.x0, legacy.h, legacy.z1);
+            if (p && p[0] < l.right + 6 && p[1] < l.bottom + window.scrollY + 2) return true;
+          }
+          return false;
+        })) continue;
+        break;
+      }
       aim(s); over = 0;                             // how far row A reaches into the text
       for (j = 0; j <= PER_ROW; j++) {
         p = project(-D / 2, H, j * W);
@@ -650,7 +663,7 @@
 
   /* ------------------------------------------------------------ clock */
   var raf = 0, timer = 0, last = 0, visible = true, pace = 16, wasBusy = false;
-  function wake() { if (!raf && visible && !document.hidden) { clearTimeout(timer); raf = requestAnimationFrame(frame); } }
+  function wake() { if (cam && !raf && visible && !document.hidden) { clearTimeout(timer); raf = requestAnimationFrame(frame); } }
   function pause() { cancelAnimationFrame(raf); raf = 0; clearTimeout(timer); }
   function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
 
@@ -715,7 +728,7 @@
   function skip() { if (mode === "open" && anim && anim.ms > 400) anim = { from: cam, t0: 0, ms: 320 }; }
 
   document.addEventListener("pointermove", function (e) {
-    if (e.pointerType === "touch") return;
+    if (e.pointerType === "touch" || !cam) return;
     sway.tx = (e.clientX / vw - 0.5) * 2; sway.ty = (e.clientY / vh - 0.5) * 2;
     var over = onHall(e);
     pointer = over ? { x: e.clientX, y: e.clientY } : null;
@@ -734,6 +747,7 @@
   var pressed = null;
   document.addEventListener("pointerdown", function (e) { pressed = { x: e.clientX, y: e.clientY }; skip(); }, { passive: true });
   function clicked(e) {
+    if (!cam) return;
     if (e.defaultPrevented || !onHall(e) || (e.button !== 0 && e.button !== 1)) return;
     if (pressed && Math.hypot(e.clientX - pressed.x, e.clientY - pressed.y) > 12) return;   // that was a drag
     var fresh = e.button === 1 || e.metaKey || e.ctrlKey || e.shiftKey;
@@ -749,6 +763,8 @@
     setHover(h); enter(h);
   }
   document.addEventListener("click", clicked);
+  // iOS Safari makes no click at all from a tap on something that has no listener of its own (document does not count)
+  [canvas, stage.querySelector(".hall__view")].forEach(function (n) { if (n) n.addEventListener("click", function () {}); });
   document.addEventListener("auxclick", function (e) { if (e.button === 1) clicked(e); });
 
   // links that point at an aisle: light it on hover and focus, zoom on a plain click
@@ -769,7 +785,7 @@
   // the ⌘K menu and keys 1-5 ask before they navigate: zoom first, then go
   document.addEventListener("dc:go", function (e) {
     var d = e.detail && e.detail.rack, h = null;
-    if (!d || still || mode === "fly" || mode === "gone" || (phone && window.scrollY > vh * 0.5)) return;
+    if (!d || !cam || still || mode === "fly" || mode === "gone" || (phone && window.scrollY > vh * 0.5)) return;
     racks.forEach(function (r) { if (!h && r.src === d) h = { r: r, item: true }; });
     AISLES.forEach(function (s, i) { if (!h && s.href === d.href) h = { r: rows[i][0], item: false }; });
     if (h) { e.preventDefault(); setHover(null); enter(h); }
@@ -782,7 +798,7 @@
 
   // wheel and trackpad pinch lean in towards the pointer; far enough in, you are in the rack
   function lean(d, x, y) {
-    if (mode !== "rest" || still) return;
+    if (!cam || mode !== "rest" || still) return;
     if (!wheelNow && !wheelTo) {
       var h = d > 0 && pick(x, y);
       if (!h) return;
@@ -793,7 +809,7 @@
     wake();
   }
   document.addEventListener("wheel", function (e) {
-    if (menuOpen() || (root.scrollHeight > innerHeight + 2 && !e.ctrlKey)) return;    // the page can scroll: leave it alone
+    if (still || menuOpen() || (root.scrollHeight > innerHeight + 2 && !e.ctrlKey)) return;    // the page can scroll: leave it alone
     e.preventDefault(); skip();
     var d = -e.deltaY * (e.deltaMode ? 20 : 1);
     lean(Math.max(-0.09, Math.min(0.09, d * (e.ctrlKey ? 0.006 : 0.00075))), e.clientX, e.clientY);
@@ -817,6 +833,8 @@
   function size(e) {
     if (e && e.type === "resize" && phone && root.clientWidth === vw) return;   // only the address bar moved
     vw = root.clientWidth; vh = window.innerHeight; phone = vw < 760;
+    // a phone turned upright still has the wide canvas in it: the browser zooms out to fit that, and innerHeight grows with it
+    if (window.innerWidth > vw + 40) vh = Math.round(vh * vw / window.innerWidth);
     dpr = Math.min(2, window.devicePixelRatio || 1); hair = phone && dpr > 1 ? 0.65 : 1;
     fit();
     canvas.style.width = vw + "px"; canvas.style.height = vh + "px";
@@ -863,6 +881,13 @@
       }
     };
   }
-  // deferred scripts run in order, so dc.js has already set DC.racks
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+  // deferred scripts run in order, so dc.js has already set DC.racks. Safari runs them before the stylesheets
+  // apply, and everything here is measured from the page: wait for dc.css (body is a flex column), or for load
+  function begin() {
+    if (cam) return;
+    if (document.readyState === "complete" || getComputedStyle(document.body).display === "flex") start();
+    else requestAnimationFrame(begin);
+  }
+  addEventListener("load", begin);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", begin); else begin();
 })();

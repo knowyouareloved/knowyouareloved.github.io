@@ -1,4 +1,4 @@
-/* 駅長室 · station master's office — hiroyukisen.com/hq
+/* hq — hiroyukisen.com/hq
    ---------------------------------------------------------------------------
    SECURITY MODEL
    - This page is public and holds no private data. Everything private lives
@@ -218,7 +218,7 @@
       enter();
       setTimeout(() => toast("New pass made. Press ⌘K → Publish pass so every device only needs your password."), 1600);
     } catch (err) {
-      S.token = null; msg.textContent = err.message; btn.disabled = false; btn.textContent = "Lock it in →";
+      S.token = null; msg.textContent = err.message; btn.disabled = false; btn.textContent = "make my pass";
     }
   }
   async function unlock(e) {
@@ -241,7 +241,7 @@
     } catch (err) {
       store.set(AKEY, { n: att.n + 1, t: now() });
       card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
-      msg.textContent = "Pass rejected. 改札を通れません。"; btn.disabled = false; btn.textContent = "Open the gate →";
+      msg.textContent = "wrong password."; btn.disabled = false; btn.textContent = "unlock";
       $("#pw").select();
     }
   }
@@ -366,7 +366,7 @@
     const g = graceOf(a), due = runsBetween(a.cron, at + 15 * 6e4, now() - g)[0];   // 15 min slack for a run that logs in before its slot
     return due ? due + g : 0;
   }
-  const savedRows = () => (D().saved || []).map(s => s.id === "s_kaze" && S.kaze ? Object.assign({}, s, { count: S.kaze.done.size }) : s);
+  const savedRows = () => D().saved || [];
   const savedMin = () => savedRows().reduce((a, s) => a + (+s.count || 0) * (+s.perMin || 0), 0);
   const KAZE0 = zoned(2026, 12, 6, 0, 0, TZ);
   const kazeToday = () => Math.floor((now() - KAZE0) / 864e5) + 1;
@@ -388,7 +388,7 @@
     const open = (D().todos || []).filter(t => !t.done).length;
     const live = (D().pipeline || []).filter(p => p.stage === "interview").length;
     $("#brief").textContent = next
-      ? `Next departure: ${next.title}, in ${dur(next.t - now())}. ${open} to-dos open, ${live} interview processes running.`
+      ? `Next up: ${next.title}, in ${dur(next.t - now())}. ${open} to-dos open, ${live} interview processes running.`
       : `Nothing scheduled. ${open} to-dos open.`;
   }
   function renderKPIs() {
@@ -433,11 +433,11 @@
   }
   function status(t) {
     const d = t - now();
-    if (d < 0) return `<span class="st gone">DEPARTED</span>`;
-    if (d < 3 * 36e5) return `<span class="st boarding">BOARDING</span>`;
-    if (d < 24 * 36e5) return `<span class="st soon">TODAY</span>`;
-    if (d < 48 * 36e5) return `<span class="st soon">TOMORROW</span>`;
-    return `<span class="st ontime">ON TIME</span>`;
+    if (d < 0) return `<span class="st gone">past</span>`;
+    if (d < 3 * 36e5) return `<span class="st boarding">now</span>`;
+    if (d < 24 * 36e5) return `<span class="st soon">today</span>`;
+    if (d < 48 * 36e5) return `<span class="st soon">tomorrow</span>`;
+    return `<span class="st ontime">later</span>`;
   }
   function whenLabel(d) {
     const day = fmt(new Date(d.t), { weekday: "short", day: "2-digit" });
@@ -449,7 +449,7 @@
     const tb = $("#depBody"); if (!tb) return;
     tb.innerHTML = rows.length ? rows.map(d => `<tr class="row" data-dep="${esc(d.id)}" tabindex="0" title="${esc(d.note || "")}">
       <td>${flaps(whenLabel(d), "", PHONE() ? 8 : 12)}</td><td>${flaps(d.title, "dest", PHONE() ? 9 : innerWidth < 1280 ? 11 : innerWidth < 1640 ? 14 : 20)}</td><td><span class="kind ${esc(d.kind)}">${esc(d.kind)}</span></td>
-      <td class="mono" style="color:#f2d48c;white-space:nowrap" data-cd="${d.t}">${dur(d.t - now(), true)}</td><td>${status(d.t)}</td></tr>`).join("")
+      <td class="mono" style="white-space:nowrap" data-cd="${d.t}">${dur(d.t - now(), true)}</td><td>${status(d.t)}</td></tr>`).join("")
       : `<tr><td colspan="5" class="empty">Nothing on the board. Add an exam or interview.</td></tr>`;
     animateFlaps(tb);
   }
@@ -646,7 +646,7 @@
   }
 
   /* ======================================================= dates + events */
-  const KCOL = { exam: "#ff8a7a", assignment: "#ffc766", interview: "#7be3ad", deadline: "#f2b36b", kaze: "#c4a4e4", followup: "#8fb6ff", class: "#9aa3b5" };
+  const KCOL = { exam: "var(--k-exam)", assignment: "var(--k-assignment)", interview: "var(--k-interview)", deadline: "var(--k-deadline)", kaze: "var(--k-kaze)", followup: "var(--k-followup)", class: "var(--k-class)" };
   const KLABEL = { exam: "Exams", assignment: "Assignments", interview: "Interviews", deadline: "Deadlines", kaze: "kaze", followup: "Follow-ups", class: "Classes" };
   const MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   const parseYmd = k => k.split("-").map(Number);
@@ -996,15 +996,15 @@
   const HQB = window.HQBuilding ? window.HQBuilding({ $, esc, now, dur, ago, fmt, nextRun, zoned, ymd, reduce, D, S, needs: () => S.data ? needsItems().length : null, decideMotion, openMotion }) : null;
 
   /* ============================================================ routing */
-  const ROUTES = { today: ["Today", "発車案内 · TODAY"], calendar: ["Calendar", "時刻表 · CALENDAR"], school: ["School", "学業 · SCHOOL"], internships: ["Internships", "就活 · INTERNSHIPS"], agents: ["Agents", "運行管理 · AGENTS"], building: ["Building", "本部 · BUILDING"], motions: ["Motions", "批准 · MOTIONS"], mail: ["Mail", "郵便 · MAIL"] };
+  const ROUTES = { today: ["Today"], calendar: ["Calendar"], school: ["School"], internships: ["Internships"], agents: ["Agents"], building: ["Building"], motions: ["Motions"], mail: ["Mail"] };
   function route() {
     const r = (location.hash.match(/^#\/(\w+)/) || [])[1];
     const v = ROUTES[r] ? r : "today";
     $$(".view").forEach(s => { s.hidden = s.dataset.view !== v; });
     document.body.dataset.view = v;
     $$("[data-route]").forEach(a => { if (a.dataset.route === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
-    $("#vTitle").textContent = ROUTES[v][0]; $("#vKicker").textContent = ROUTES[v][1];
-    document.title = `${ROUTES[v][0]} · 駅長室`;
+    $("#vTitle").textContent = ROUTES[v][0]; 
+    document.title = `${ROUTES[v][0]} · hq`;
     if (S.data) { if (v === "calendar") renderCalendar(); if (v === "school") renderSchool(); }
     if (HQB) HQB.setActive(v === "building");
     window.scrollTo({ top: 0 });
@@ -1043,7 +1043,7 @@
     const L = D().deadlines = D().deadlines || [];
     const d = L.find(x => x.id === id) || Object.assign({ id: uid("d"), title: "", at: new Date(now() + 864e5).toISOString(), kind: "deadline", note: "", allDay: false }, preset || {});
     const [date, time] = localParts(Date.parse(d.at));
-    drawer(L.includes(d) ? "Edit departure" : "New departure", "Times are Madrid time.", [
+    drawer(L.includes(d) ? "Edit date" : "New date", "Times are Madrid time.", [
       { k: "title", label: "What", v: d.title }, { k: "kind", label: "Type", type: "select", options: KINDS, v: d.kind },
       { k: "course", label: "Course (optional)", v: d.course || "", list: courseList().map(c => c.name) },
       { k: "date", label: "Date", type: "date", v: date }, { k: "time", label: "Time (leave empty if not known yet)", type: "time", v: d.allDay ? "" : time },
@@ -1091,7 +1091,7 @@
   function editSaved(id) {
     const s = (D().saved || []).find(x => x.id === id); if (!s) return;
     drawer(s.what, "An estimate: how many times × how long each would take by hand.", [
-      { k: "what", label: "What", v: s.what }, { k: "count", label: "How many", type: "number", v: s.count, help: s.id === "s_kaze" ? "Counted automatically from kaze's LOG." : "" },
+      { k: "what", label: "What", v: s.what }, { k: "count", label: "How many", type: "number", v: s.count },
       { k: "perMin", label: "Minutes each, by hand", type: "number", v: s.perMin }, { k: "note", label: "Note", v: s.note },
     ], v => { Object.assign(s, { what: v.what, count: +v.count || 0, perMin: +v.perMin || 0, note: v.note, updated: iso() }); save(); },
       [{ label: "Delete", fn: () => { D().saved = D().saved.filter(x => x !== s); (D().deleted = D().deleted || []).push(s.id); save(); } }]);

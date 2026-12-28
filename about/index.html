@@ -1,63 +1,37 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<!-- ======================================================================
-     STATION TEMPLATE (copy this file for every inner page)
-     1. set <title>, description, og:url
-     2. set <body data-station="…">
-<div class="sx-progress" aria-hidden="true"><i></i></div>  (home | about | experience | projects |
-        photography | contact — see LINE.stations in /assets/line.js)
-     3. edit the .sign (code / kanji / english / prev / next)
-     4. write content inside <main class="platform">
-     5. set the .ridebar prev/next links
-     The linebar markup is identical on every page; line.js marks the current
-     station. Page-specific CSS goes in a <style> block here, using tokens
-     from /assets/site.css.
-     ====================================================================== -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>About · Hiroyuki Sen</title>
-<meta name="description" content="About Hiroyuki Sen: Tokyo-born, half Chinese, dual-degree student in business administration and data &amp; business analytics at IE University, Madrid. Aspiring big data engineer focused on machine learning.">
-<meta property="og:title" content="About · Hiroyuki Sen">
-<meta property="og:description" content="Aspiring big data engineer focused on machine learning. Tokyo-born, half Chinese, dual-degree student in business administration and data &amp; business analytics at IE University, Madrid.">
+<title>about · hiroyuki sen</title>
+<meta name="description" content="born and raised in tokyo, half chinese, studying in madrid. i build data pipelines and machine learning, mostly for energy and climate.">
+<meta property="og:title" content="about · hiroyuki sen">
+<meta property="og:description" content="born and raised in tokyo, half chinese, studying in madrid. i build data pipelines and machine learning, mostly for energy and climate.">
 <meta property="og:url" content="https://hiroyukisen.com/about/">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://hiroyukisen.com/assets/og.png">
-<meta property="og:image:alt" content="Hiroyuki Sen: data engineering × machine learning">
-<meta name="theme-color" content="#0b0e1f">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='white' stroke='%23ec8a62' stroke-width='6'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="/assets/site.css">
-<link rel="stylesheet" href="/assets/scroll.css">
+<meta property="og:image" content="https://hiroyukisen.com/assets/og.png?v=2">
+<meta property="og:image:alt" content="a dark hall of storage racks drawn in thin lines, one aisle lit. hiroyuki sen: i build data pipelines and machine learning, mostly for energy and climate.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a0c0f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='2' fill='%230a0c0f'/%3E%3Cpath d='M6 7h20v18H6zM6 13h20M6 19h20' fill='none' stroke='%2398a1ad' stroke-width='2'/%3E%3Crect x='20' y='20.5' width='3.5' height='3.5' fill='%23ffb43a'/%3E%3C/svg%3E">
+<script>try{if(localStorage.getItem("hs.lights")==="on")document.documentElement.dataset.lights="on"}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+JP:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/dc.css?v=1">
 <style>
-  .intro { display: grid; grid-template-columns: 1fr auto; gap: 28px; align-items: start; }
-  .portrait {
-    width: 150px; aspect-ratio: 1; position: relative;
-    transform: rotate(2deg);
-  }
-  .portrait::before { /* offset block in the line's dusk pixels */
-    content: ""; position: absolute; inset: 0; transform: translate(8px, 8px); border-radius: 18px;
-    background: var(--px); image-rendering: pixelated; z-index: 0;
-  }
-  .portrait img {
-    position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover;
-    border: 4px solid #fff; border-radius: 18px; box-shadow: 0 14px 30px rgba(0,0,0,.4);
-  }
-  .goal {
-    margin-top: 26px; padding: 18px 20px; border-radius: var(--radius);
-    background: linear-gradient(135deg, rgba(255,180,58,.14), rgba(255,180,58,.04));
-    border: 1px solid rgba(255,180,58,.35);
-  }
-  .goal b { color: var(--led); }
-  .langs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
-  .lang { border-top: 1px solid var(--hair, rgba(255,255,255,.08)); padding: 12px 0; }
-  .lang b { display: block; font-size: 17px; }
-  .lang span { color: var(--text-2); font-size: 14px; }
-  @media (max-width: 560px) { .intro { grid-template-columns: 1fr; } .portrait { width: 120px; order: -1; } }
+.split { margin-top: 36px; }
+.split > img { width: 132px; aspect-ratio: 1; object-fit: cover; margin-bottom: 30px; }
+.words > p + p { margin-top: 1em; }
+@media (min-width: 1080px) { .split { margin-top: 48px; } .split > img { width: 200px; margin: 7px 0 0; } }
+@media (max-width: 480px) {   /* one word each: no need to stack them */
+  #languages .kv { grid-template-columns: minmax(0, 1fr) auto; }
+  #languages .kv > div > * { padding: 10px 0; }
+  #languages .kv > div:not(:first-child) dd { border-top: 1px solid var(--line); }
+}
 </style>
-<script src="/assets/skyline.js" defer></script>
-<script src="/assets/line.js" defer></script>
-<script src="/assets/scroll.js" defer></script>
-<script src="/assets/cursor.js?v=202612111106" defer></script>
+<script src="/assets/dc.js?v=1" defer></script>
+<script src="/assets/cursor.js?v=202612280300" defer></script>
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -66,134 +40,74 @@
  "mainEntity": {
   "@type": "Person",
   "name": "Hiroyuki Sen",
-  "description": "Tokyo-born, half Chinese, dual-degree student in business administration and data & business analytics at IE University, Madrid. Aspiring big data engineer focused on machine learning.",
+  "description": "Builds data pipelines and machine learning, mostly for energy and climate. Born and raised in Tokyo, studying at IE University in Madrid.",
   "url": "https://hiroyukisen.com/about/",
-  "sameAs": [
-   "https://github.com/knowyouareloved",
-   "https://linkedin.com/in/hiroyukisen"
-  ]
+  "sameAs": ["https://github.com/knowyouareloved", "https://linkedin.com/in/hiroyukisen", "https://unsplash.com/@hiroyukisenn"]
  }
 }
 </script>
 </head>
-<body class="station" data-station="about">
-<a class="skip" href="#content">Skip to content</a>
-
-<!-- ===== linebar (same on every page) ===== -->
-<header class="linebar">
-  <a class="linebar__brand" href="/" aria-label="Hiroyuki Sen, home">
-    <span class="roundel" aria-hidden="true">HS</span>
-    <span><b>Hiroyuki Sen</b><small>ヒロユキ・セン</small></span>
-  </a>
-  <nav aria-label="Line map">
-    <ol class="linemap linemap--bonus" id="linemap">
-      <li><a class="stn" href="/about/"><span class="stn__code">HS01</span><span class="stn__en">About</span><span class="stn__ja kana">自己紹介</span></a></li>
-      <li><a class="stn" href="/experience/"><span class="stn__code">HS02</span><span class="stn__en">Experience</span><span class="stn__ja kana">経歴</span></a></li>
-      <li><a class="stn" href="/projects/"><span class="stn__code">HS03</span><span class="stn__en">Projects</span><span class="stn__ja kana">制作</span></a></li>
-      <li><a class="stn" href="/photography/"><span class="stn__code">HS04</span><span class="stn__en">Photography</span><span class="stn__ja kana">写真</span></a></li>
-      <li><a class="stn" href="/contact/"><span class="stn__code">HS05</span><span class="stn__en">Contact</span><span class="stn__ja kana">連絡</span></a></li>
-      <li class="linemap__bonus"><a class="stn stn--bonus" href="/arcade/" data-label="Arcade" aria-label="Arcade, bonus stop: play the pixel street"><span class="stn__code">HS∞</span><span class="stn__en">Arcade</span><span class="stn__ja kana">ゲーム</span></a></li>
-    </ol>
-  </nav>
-  <button class="linebar__menu" aria-controls="linemap" aria-expanded="false">☰ Line map</button>
+<body data-aisle="a">
+<a class="skip" href="#content">skip to content</a>
+<header class="top">
+  <a class="top__name" href="/">hiroyuki sen</a>
+  <nav class="top__nav" aria-label="Main"><a href="/about/">about</a><a href="/experience/">experience</a><a href="/projects/">projects</a><a href="/photography/">photography</a><a href="/contact/">contact</a></nav>
+  <div class="top__tools"><button class="top__k" type="button" data-cmdk aria-label="Open command menu"><kbd>⌘K</kbd></button><button class="top__lights" type="button" data-lights-toggle aria-pressed="false">lights on</button></div>
 </header>
-
-<!-- ===== band: moving skyline + station sign ===== -->
-<div class="band">
-  <canvas class="band__sky" aria-hidden="true"></canvas>
-  <div class="sign" aria-label="Station HS01, About">
-    <a class="sign__prev" href="/"><small>← from</small><b>Home</b></a>
-    <div class="sign__main">
-      <span class="sign__code">HS<br>01</span>
-      <span class="sign__ja kana" lang="ja" aria-hidden="true">自己紹介</span>
-      <span class="sign__en">About</span>
-    </div>
-    <a class="sign__next" href="/experience/"><small>next →</small><b>Experience</b></a>
-    <span class="sign__bar" aria-hidden="true"></span>
-  </div>
+<main id="content" class="page">
+<h1>hi, i'm hiro.</h1>
+<p class="lede">i was born and raised in tokyo, and i'm half chinese. i spent twelve years at an all-boys christian international school (and honestly, i loved it) before moving to madrid to study at <a class="out" href="https://www.ie.edu/university/">IE University</a>, where i'm now doing a dual degree in business administration and data &amp; business analytics.</p>
+<div class="split">
+<img src="/assets/hiro.jpg" alt="hiro in the mountains, making a peace sign" width="320" height="320">
+<div class="words">
+  <p>outside of that, i love nature. like, really love it. my favourite thing in the world is an overnight hike: no signal, no notifications, just a little off-grid moment. ifykyk.</p>
+  <p>these days it can feel like everything is a transaction. i think that's exactly why passion matters, because it's the one part of the work you can't fake. for me, it comes from art. photography taught me to slow down and actually look at things, and i try to bring that same attention to the numbers, the models and the tools i build.</p>
+  <p>i study data analytics, but the part i enjoy most is the engineering underneath it: getting messy data from many sources into one clean place, and building machine learning on top that still works when the data gets big. i'm not leaving data for pure computer science. i want to be the data person who can also build the system.</p>
+  <p>now i'm building <a href="/kaze/">kaze</a>: a daily pipeline and forecasting model for when and why japan switches off solar power it can't use. energy and climate are where i like to point these skills. caring about nature is easy. making the data say something true about it is the part i want to&nbsp;be&nbsp;good&nbsp;at.</p>
+  <p><b>know you are loved.</b> know it, own it.</p>
+</div>
 </div>
 
-<!-- ===== content ===== -->
-<main class="platform" id="content">
-  <div class="intro">
-    <div>
-      <h1>hi, i'm hiro.</h1>
-      <p class="platform__lead">i was born and raised in tokyo, and i'm half chinese. i spent twelve years at an all-boys christian international school (and honestly, i loved it) before moving to madrid to study at IE University, where i'm now doing a dual degree in business administration and data &amp; business analytics.</p>
-      <p>outside of that, i love nature. like, really love it. my favourite thing in the world is an overnight hike: no signal, no notifications, just a little off-grid moment. ifykyk.</p>
-      <p>these days it can feel like everything is a transaction. i think that's exactly why passion matters, because it's the one part of the work you can't fake. for me, it comes from art. photography taught me to slow down and actually look at things, and i try to bring that same attention to everything else: the numbers, the models, the tools i build. when the work comes from somewhere real, it stops feeling like work.</p>
-      <p>that's also where my direction comes from. i study data analytics, but the part i enjoy most is the engineering underneath it: getting messy data from many sources into one clean place, and building machine learning on top that still works when the data gets big. so that's where i'm heading: big data engineering, with a focus on ML. i'm not leaving data for pure computer science. i want to be the data person who can also build the system. i'd rather be the person who can actually read the data than the one guessing about it. now i'm building <a href="/kaze/">kaze</a>: a daily pipeline and forecasting model for when and why japan switches off solar power it can't use. energy and climate are where i like to point these skills. caring about nature is easy. making the data say something true about it is the part i want to be good at.</p>
-    </div>
-    <div class="portrait"><img src="/assets/hiro.jpg" alt="Hiro in the mountains, making a peace sign" width="320" height="320"></div>
-  </div>
+<section class="sec" id="education">
+  <h2>education <span class="mono" aria-hidden="true">A2</span></h2>
+  <dl class="kv">
+    <div><dt>2024 – 2029</dt><dd><a class="out" href="https://www.ie.edu/university/">IE University</a>, madrid<br><span class="soft">Bachelor in Business Administration + Bachelor in Data and Business Analytics (dual degree), finishing june 2029</span></dd></div>
+    <div><dt>2012 – 2024</dt><dd><a class="out" href="https://www.smis.ac.jp/">St. Mary's International School</a>, tokyo<br><span class="soft">International Baccalaureate Diploma</span></dd></div>
+  </dl>
+</section>
 
-  <div class="goal">
-    <b>know you are loved.</b> know it, own it.
-  </div>
+<section class="sec" id="languages">
+  <h2>languages <span class="mono" aria-hidden="true">A3</span></h2>
+  <dl class="kv">
+    <div><dt>english</dt><dd>fluent</dd></div>
+    <div><dt>japanese</dt><dd>fluent</dd></div>
+    <div><dt>mandarin &amp; shanghainese</dt><dd>basic</dd></div>
+    <div><dt>spanish</dt><dd>learning</dd></div>
+  </dl>
+</section>
 
-  <section class="block" aria-labelledby="edu">
-    <h2 class="block__title" id="edu">Education</h2>
-    <ol class="timeline">
-      <li class="stop">
-        <div class="stop__when">sep 2024 – jun 2029 (expected)</div>
-        <div class="stop__what">IE University, Madrid</div>
-        <div class="stop__where">Bachelor in Business Administration + Bachelor in Data and Business Analytics (dual degree)</div>
-      </li>
-      <li class="stop">
-        <div class="stop__when">2012 – 2024</div>
-        <div class="stop__what">St. Mary's International School, Tokyo</div>
-        <div class="stop__where">International Baccalaureate Diploma</div>
-      </li>
-    </ol>
-  </section>
+<section class="sec" id="toolbox">
+  <h2>toolbox <span class="mono" aria-hidden="true">A4</span></h2>
+  <dl class="kv">
+    <div><dt>code</dt><dd>Python, R, JavaScript, SQL</dd></div>
+    <div><dt>data</dt><dd><a class="out" href="https://duckdb.org/">DuckDB</a>, Parquet, <a class="out" href="https://www.mongodb.com/">MongoDB</a>, <a class="out" href="https://neo4j.com/">Neo4j</a>, <a class="out" href="https://redis.io/">Redis</a>, Excel</dd></div>
+    <div><dt>systems</dt><dd>Linux, Docker, Git, GitHub Actions, pytest</dd></div>
+    <div><dt>images</dt><dd>Lightroom, Photoshop, Illustrator</dd></div>
+  </dl>
+</section>
 
-  <section class="block" aria-labelledby="langs">
-    <h2 class="block__title" id="langs">Languages</h2>
-    <div class="langs">
-      <div class="lang"><b>English</b><span>fluent</span></div>
-      <div class="lang"><b>Japanese</b><span>fluent</span></div>
-      <div class="lang"><b>Mandarin &amp; Shanghainese</b><span>basic</span></div>
-      <div class="lang"><b>Spanish</b><span>learning</span></div>
-    </div>
-  </section>
-
-  <section class="block" aria-labelledby="quick">
-    <h2 class="block__title" id="quick">Quick facts</h2>
-    <dl class="facts">
-      <dt>From</dt><dd>Tokyo, Japan · now in Madrid</dd>
-      <dt>Studying</dt><dd>BBA + Data &amp; Business Analytics, IE University</dd>
-      <dt>Heading for</dt><dd>big data engineering, with a focus on machine learning</dd>
-      <dt>Also</dt><dd>financial officer of the IE University Asia Club · photographer on Unsplash (11M+ views)</dd>
-      <dt>Off the clock</dt><dd>overnight hikes, snowboarding, photography, cycling, and wrestling back at school</dd>
-    </dl>
-  </section>
-
-  <section class="block" aria-labelledby="stack">
-    <h2 class="block__title" id="stack">Toolbox</h2>
-    <div class="chips">
-      <span class="chip">Python</span><span class="chip">R</span><span class="chip">JavaScript</span><span class="chip">SQL</span>
-      <span class="chip">MongoDB</span><span class="chip">Neo4j</span><span class="chip">Redis</span><span class="chip">Docker</span>
-      <span class="chip">Linux</span><span class="chip">Git</span><span class="chip">Excel</span>
-      <span class="chip">DuckDB</span><span class="chip">Parquet</span><span class="chip">pytest</span><span class="chip">GitHub Actions</span>
-      <span class="chip">Lightroom</span><span class="chip">Photoshop</span><span class="chip">Illustrator</span>
-    </div>
-  </section>
+<section class="sec" id="also">
+  <h2>also</h2>
+  <dl class="kv">
+    <div><dt>at university</dt><dd>financial officer of the IE University Asia Club</dd></div>
+    <div><dt>with a camera</dt><dd>photographer on <a class="out" href="https://unsplash.com/@hiroyukisenn">Unsplash</a>, 11M+ views</dd></div>
+    <div><dt>off the clock</dt><dd>overnight hikes, snowboarding, photography, cycling, and wrestling back at school</dd></div>
+  </dl>
+</section>
 </main>
-
-<!-- ===== ride to previous / next station ===== -->
-<nav class="ridebar" aria-label="Previous and next station">
-  <a class="ridebar__prev" href="/"><small>← <kbd>←</kbd> back to</small><b>Home</b></a>
-  <a class="ridebar__next" href="/experience/"><small>next stop <kbd>→</kbd> →</small><b>HS02 Experience</b></a>
-</nav>
-
-<footer class="site-foot">
-  <span>© 2026 Hiroyuki Sen</span>
-  <a href="mailto:senhiroyuki99@gmail.com">senhiroyuki99@gmail.com</a>
-  <a href="https://linkedin.com/in/hiroyukisen">LinkedIn</a>
-  <a href="https://github.com/knowyouareloved">GitHub</a>
-  <a href="https://unsplash.com/@hiroyukisenn">Unsplash</a>
-  <a href="/arcade/">arcade</a>
+<footer class="foot">
+  <div class="foot__links"><a href="mailto:senhiroyuki99@gmail.com">email</a><a href="https://linkedin.com/in/hiroyukisen" target="_blank" rel="noopener">linkedin</a><a href="https://github.com/knowyouareloved" target="_blank" rel="noopener">github</a><a href="https://unsplash.com/@hiroyukisenn" target="_blank" rel="noopener">unsplash</a></div>
+  <div class="foot__time"><span>tokyo <time data-clock="Asia/Tokyo"></time></span><span>madrid <time data-clock="Europe/Madrid"></time></span></div>
 </footer>
-
-<div class="doors" aria-hidden="true"><i></i><i></i></div>
 </body>
 </html>

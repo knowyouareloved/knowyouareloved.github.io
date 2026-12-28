@@ -1,116 +1,102 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<!-- generated from the about/ station template (phase 2B). edit content, keep the chrome identical. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>spendscape · Projects · Hiroyuki Sen</title>
-<meta name="description" content="Case study: a small columnar data engine in a browser tab. Overlapping bank exports merge into one ledger where every row is accounted for and every number is traceable.">
-<meta property="og:title" content="spendscape · Projects · Hiroyuki Sen">
-<meta property="og:description" content="Case study: a small columnar data engine in a browser tab. Overlapping bank exports merge into one ledger where every row is accounted for and every number is traceable.">
+<title>spendscape · hiroyuki sen</title>
+<meta name="description" content="a small data engine in a browser tab. overlapping bank exports become one ledger where every row is accounted for and every number can be traced.">
+<meta property="og:title" content="spendscape · hiroyuki sen">
+<meta property="og:description" content="a small data engine in a browser tab. overlapping bank exports become one ledger where every row is accounted for and every number can be traced.">
 <meta property="og:url" content="https://hiroyukisen.com/projects/spendscape/">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://hiroyukisen.com/assets/og.png">
-<meta property="og:image:alt" content="Hiroyuki Sen: data engineering × machine learning">
-<meta name="theme-color" content="#0b0e1f">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='white' stroke='%23ec8a62' stroke-width='6'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="/assets/site.css">
-<link rel="stylesheet" href="/assets/scroll.css">
-<script src="/assets/skyline.js" defer></script>
-<script src="/assets/line.js" defer></script>
-<script src="/assets/scroll.js" defer></script>
-<script src="/assets/cursor.js?v=202612111106" defer></script>
+<meta property="og:image" content="https://hiroyukisen.com/assets/og.png?v=2">
+<meta property="og:image:alt" content="a dark hall of storage racks drawn in thin lines, one aisle lit. hiroyuki sen: i build data pipelines and machine learning, mostly for energy and climate.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a0c0f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='2' fill='%230a0c0f'/%3E%3Cpath d='M6 7h20v18H6zM6 13h20M6 19h20' fill='none' stroke='%2398a1ad' stroke-width='2'/%3E%3Crect x='20' y='20.5' width='3.5' height='3.5' fill='%23ffb43a'/%3E%3C/svg%3E">
+<script>try{if(localStorage.getItem("hs.lights")==="on")document.documentElement.dataset.lights="on"}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+JP:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/dc.css?v=1">
+<style>
+.list b { color: var(--ink); }
+[lang="ja"] { white-space: nowrap; }
+.sec > .steps { margin-top: -18px; }
+</style>
+<script src="/assets/dc.js?v=1" defer></script>
+<script src="/assets/cursor.js?v=202612280300" defer></script>
 </head>
-<body class="station" data-station="projects">
-<div class="sx-progress" aria-hidden="true"><i></i></div>
-<a class="skip" href="#content">Skip to content</a>
-
-<header class="linebar">
-  <a class="linebar__brand" href="/" aria-label="Hiroyuki Sen, home">
-    <span class="roundel" aria-hidden="true">HS</span>
-    <span><b>Hiroyuki Sen</b><small>ヒロユキ・セン</small></span>
-  </a>
-  <nav aria-label="Line map">
-    <ol class="linemap linemap--bonus" id="linemap">
-      <li><a class="stn" href="/about/"><span class="stn__code">HS01</span><span class="stn__en">About</span><span class="stn__ja kana">自己紹介</span></a></li>
-      <li><a class="stn" href="/experience/"><span class="stn__code">HS02</span><span class="stn__en">Experience</span><span class="stn__ja kana">経歴</span></a></li>
-      <li><a class="stn" href="/projects/" aria-current="page"><span class="stn__code">HS03</span><span class="stn__en">Projects</span><span class="stn__ja kana">制作</span></a></li>
-      <li><a class="stn" href="/photography/"><span class="stn__code">HS04</span><span class="stn__en">Photography</span><span class="stn__ja kana">写真</span></a></li>
-      <li><a class="stn" href="/contact/"><span class="stn__code">HS05</span><span class="stn__en">Contact</span><span class="stn__ja kana">連絡</span></a></li>
-      <li class="linemap__bonus"><a class="stn stn--bonus" href="/arcade/" data-label="Arcade" aria-label="Arcade, bonus stop: play the pixel street"><span class="stn__code">HS∞</span><span class="stn__en">Arcade</span><span class="stn__ja kana">ゲーム</span></a></li>
-    </ol>
-  </nav>
-  <button class="linebar__menu" aria-controls="linemap" aria-expanded="false">☰ Line map</button>
+<body data-aisle="c">
+<a class="skip" href="#content">skip to content</a>
+<header class="top">
+  <a class="top__name" href="/">hiroyuki sen</a>
+  <nav class="top__nav" aria-label="Main"><a href="/about/">about</a><a href="/experience/">experience</a><a href="/projects/">projects</a><a href="/photography/">photography</a><a href="/contact/">contact</a></nav>
+  <div class="top__tools"><button class="top__k" type="button" data-cmdk aria-label="Open command menu"><kbd>⌘K</kbd></button><button class="top__lights" type="button" data-lights-toggle aria-pressed="false">lights on</button></div>
 </header>
-
-<div class="band">
-  <canvas class="band__sky" aria-hidden="true"></canvas>
-  <div class="sign" aria-label="Station HS03-2, spendscape">
-    <a class="sign__prev" href="/projects/tokyo-comps/"><small>← from</small><b>tokyo comps</b></a>
-    <div class="sign__main">
-      <span class="sign__code">HS<br>03·2</span>
-      <span class="sign__ja kana" lang="ja" aria-hidden="true">家計簿</span>
-      <span class="sign__en">spendscape</span>
-    </div>
-    <a class="sign__next" href="/projects/rumu/"><small>next →</small><b>rumu</b></a>
-    <span class="sign__bar" aria-hidden="true"></span>
-  </div>
-</div>
-
-<main class="platform" id="content">
-<p class="case-hero__kicker"><span>HS03-2 · data tool</span></p>
+<main id="content" class="page">
+<p class="mono crumb">C3, inside <a href="/Scott-Summers/">scott summers</a></p>
 <h1>spendscape</h1>
-<p class="platform__lead">a small data engine in a browser tab, with a personal-finance dashboard on top. import every bank export you have, in any order, and every row is accounted for. nothing leaves the tab.</p>
-<div class="case-hero__links"><a class="btn btn--line" href="/Scott-Summers/spendscape/?demo">try the live demo ↗</a><a class="btn btn--ghost" href="https://github.com/knowyouareloved/Scott-Summers/tree/main/spendscape" rel="noopener">code on GitHub ↗</a></div>
-<div class="statrow"><div class="stat"><b>0</b><span>dependencies, no build step</span></div><div class="stat"><b>8</b><span>named reasons a broken row is set aside, never dropped silently</span></div><div class="stat"><b>4.2×</b><span>faster than the first version on a million rows</span></div><div class="stat"><b>0</b><span>bytes sent to a server</span></div></div>
-
-<section class="block" aria-labelledby="problem">
-  <h2 class="block__title" id="problem">The problem</h2>
+<p class="lede">a small data engine in a browser tab, with a personal-finance dashboard on top. import every bank export you have, in any order, and every row is accounted for. nothing leaves the tab.</p>
+<div class="acts"><a class="btn" href="/Scott-Summers/spendscape/?demo">try the live demo</a><a class="btn" href="https://github.com/knowyouareloved/Scott-Summers/tree/main/spendscape" target="_blank" rel="noopener">code on github ↗</a></div>
+<dl class="kv facts">
+  <div><dt>0</dt><dd>dependencies, and no build step</dd></div>
+  <div><dt>9</dt><dd>named reasons a broken row is set aside, never dropped silently</dd></div>
+  <div><dt>4.4×</dt><dd>faster than the first version on a million rows</dd></div>
+  <div><dt>0</dt><dd>bytes sent to a server</dd></div>
+</dl>
+<section class="sec" id="problem">
+  <h2>the problem</h2>
   <p>banking apps show you a list of transactions. they rarely tell you that you're paying for three streaming services, that one of them quietly went up, or that last month's dining bill was double your usual. most tools that do want you to link your bank account to their servers.</p>
 </section>
-
-<section class="block" aria-labelledby="built">
-  <h2 class="block__title" id="built">What I built</h2>
-  <ul class="lede-list"><li><b>multi-file import into one ledger</b>: overlapping exports are de-duplicated and importing a file twice adds nothing, while two identical coffees on the same day both survive.</li><li><b>a quarantine</b>: rows with an impossible date, an unreadable amount or the wrong number of columns are set aside with their line and a reason, so <i>rows read = loaded + duplicates + quarantined</i> always balances.</li><li><b>traceable numbers</b>: click any total and see how it was computed and the rows behind it, each with its file and line.</li><li><b>the analysis from the first version</b>: categories that learn from your corrections, subscription detection including quiet price rises, unusual-charge flags with robust statistics, hand-made SVG charts.</li><li><b>the range</b>: one ridge per month, drawn only from monthly rollups, so the chart reads zero rows.</li></ul>
+<section class="sec" id="built">
+  <h2>what i built</h2>
+  <ul class="list">
+    <li><b>many files, one ledger.</b> overlapping exports are de-duplicated and importing a file twice adds nothing, while two identical coffees on the same day both survive.</li>
+    <li><b>a quarantine.</b> rows with an impossible date, an unreadable amount or the wrong number of columns are set aside with their line and a reason, so rows read = loaded + duplicates + quarantined always balances.</li>
+    <li><b>traceable numbers.</b> click any total and see how it was computed and the rows behind it, each with its file and line.</li>
+    <li><b>the analysis.</b> categories that learn from your corrections, subscription detection including quiet price rises, unusual-charge flags with robust statistics, hand-made SVG charts.</li>
+    <li><b>plan ahead.</b> 1,000 simulated futures drawn from your own rows, up to six months out. eleven months failed the test i had written down first, so the page stops at six.</li>
+    <li><b>the range.</b> one ridge per month, drawn only from monthly rollups, so the chart reads zero rows.</li>
+  </ul>
 </section>
-
-<section class="block" aria-labelledby="how">
-  <h2 class="block__title" id="how">How it works</h2>
-  <div class="route-wrap"><p class="route-wrap__title">ROUTE · FILES → LEDGER → NUMBERS</p><ol class="route"><li class="route__stop"><span class="route__code">STOP 01</span><span class="route__name">parse into columns</span><span class="route__detail">a web worker reads each file into typed arrays: day numbers, integer cents, and a dictionary code per description. date order and number format are decided by a vote over the whole column.</span></li><li class="route__stop"><span class="route__code">STOP 02</span><span class="route__name">quarantine</span><span class="route__detail">a row that can't be used is kept aside with its line number, raw text and a reason. an unclosed quote costs one line, not the rest of the file.</span></li><li class="route__stop"><span class="route__code">STOP 03</span><span class="route__name">merge + de-duplicate</span><span class="route__detail">rows are ordered by content only and a row seen k₁ and k₂ times is kept max(k₁, k₂) times, so import order can't change the ledger. a checksum proves it.</span></li><li class="route__stop"><span class="route__code">STOP 04</span><span class="route__name">categorise once per description</span><span class="route__detail">the merchant rules run on each distinct description, not on each row, and a correction rewrites a few dictionary entries.</span></li><li class="route__stop route__stop--end"><span class="route__code">STOP 05</span><span class="route__name">aggregate + draw</span><span class="route__detail">totals, subscriptions and anomalies come from the columns; monthly rollups feed the range; every number keeps a path back to its rows.</span></li></ol></div>
+<section class="sec" id="how">
+  <h2>how it works</h2>
+  <ol class="steps">
+    <li><h3>parse into columns</h3><p>a web worker reads each file into typed arrays: day numbers, integer cents, and a dictionary code per description. date order and number format are decided by a vote over the whole column.</p></li>
+    <li><h3>quarantine</h3><p>a row that can't be used is kept aside with its line number, raw text and a reason. an unclosed quote costs one line, not the rest of the file.</p></li>
+    <li><h3>merge and de-duplicate</h3><p>rows are ordered by content only and a row seen k₁ and k₂ times is kept max(k₁, k₂) times, so import order can't change the ledger. a checksum proves it.</p></li>
+    <li><h3>categorise once per description</h3><p>the merchant rules run on each distinct description, not on each row, and a correction rewrites a few dictionary entries.</p></li>
+    <li><h3>aggregate and draw</h3><p>totals, subscriptions and anomalies come from the columns; monthly rollups feed the range; every number keeps a path back to its rows.</p></li>
+  </ol>
 </section>
-
-<section class="block" aria-labelledby="decisions">
-  <h2 class="block__title" id="decisions">Decisions &amp; trade-offs</h2>
-  <div class="decisions"><div class="decision"><h3>keep the old code as the judge</h3><p>the first version's row-by-row functions are still in the repo, untouched. the new engine has to match them to the cent on the same rows, and where the new parser deliberately disagrees (the old one accepted 31 february), a test shows both answers.</p></div><div class="decision"><h3>correctness is the headline, not speed</h3><p>a person makes a few hundred to a couple of thousand bank rows a year, and at that size the first version was already instant. the million-row benchmark is a stress test of the design; the claim i care about is that no row goes missing or gets counted twice.</p></div><div class="decision"><h3>one worker, not a pool</h3><p>parsing is the only slow part, so it moves off the main thread. splitting the aggregation across workers measured slower than one thread, so i didn't.</p></div><div class="decision"><h3>privacy over convenience</h3><p>no accounts, no server and nothing stored in the browser except your category corrections. ci fails if the page makes a single request to another origin.</p></div><div class="decision"><h3>zero dependencies</h3><p>vanilla javascript, no build step, no chart library. the same engine modules run in the worker, in the page and under node for the tests.</p></div></div>
+<section class="sec" id="decisions">
+  <h2>decisions and trade-offs</h2>
+  <div class="pairs">
+    <div><h3>keep the old code as the judge</h3><p>the first version's row-by-row functions are still in the repo, untouched. the new engine has to match them to the cent on the same rows, and where the new parser deliberately disagrees (the old one accepted 31 february), a test shows both answers.</p></div>
+    <div><h3>correctness is the headline, not speed</h3><p>a person makes a few hundred to a couple of thousand bank rows a year, and at that size the first version was already instant. the million-row benchmark is a stress test of the design; the claim i care about is that no row goes missing or gets counted twice.</p></div>
+    <div><h3>one worker, not a pool</h3><p>parsing is the only slow part, so it moves off the main thread. splitting the aggregation across workers measured slower than one thread, so i didn't.</p></div>
+    <div><h3>privacy over convenience</h3><p>no accounts and no server. when the tab closes only your settings are left, unless you choose to keep the ledger on the device, encrypted with your passphrase. ci fails if the page makes a single request to another origin.</p></div>
+    <div><h3>zero dependencies</h3><p>vanilla javascript, no build step, no chart library. the same engine modules run in the worker, in the page and under node for the tests.</p></div>
+  </div>
 </section>
-
-<section class="block" aria-labelledby="stack">
-  <h2 class="block__title" id="stack">Stack</h2>
-  <div class="chips"><span class="chip">JavaScript (ES modules)</span><span class="chip">typed arrays</span><span class="chip">Web Workers</span><span class="chip">SVG</span><span class="chip">HTML</span><span class="chip">CSS</span><span class="chip">GitHub Actions</span><span class="chip">GitHub Pages</span></div>
+<section class="sec" id="stack">
+  <h2>stack</h2>
+  <p class="tags">JavaScript (ES modules), typed arrays, Web Workers, WebCrypto, SVG, HTML, CSS, GitHub Actions, GitHub Pages</p>
 </section>
-
-<section class="block" aria-labelledby="next">
-  <h2 class="block__title" id="next">What I&#x27;d do next</h2>
-  <ul class="lede-list"><li>a snapshot file you can export and re-import, so the ledger travels without being stored in the browser.</li><li>pairing transfers between several accounts.</li><li>testing in safari and firefox; the browser test runs in chrome only today.</li></ul>
+<section class="sec" id="next">
+  <h2>what i'd do next</h2>
+  <ul class="list">
+    <li>trying it on real bank statements. everything so far was tested on made-up ones.</li>
+    <li>pairing transfers between several accounts.</li>
+    <li>testing in safari itself, on a mac and a phone. so far only its engine has been run.</li>
+  </ul>
 </section>
-
-<nav class="pnav" aria-label="Other projects"><span></span><a class="pnav__next" href="/projects/rumu/" data-ride><small>next project →</small><b>rumu</b></a><a class="pnav__all" href="/projects/" data-ride><small>back to</small><b>HS03 · all projects</b></a></nav>
+<nav class="pager" aria-label="Other projects"><a href="/Scott-Summers/"><small>previous</small>scott summers</a><a href="/projects/tokyo-comps/"><small>next</small>tokyo comps</a></nav>
 </main>
-
-<nav class="ridebar" aria-label="Previous and next station">
-  <a class="ridebar__prev" href="/experience/"><small>← <kbd>←</kbd> back to</small><b>HS02 Experience</b></a>
-  <a class="ridebar__next" href="/photography/"><small>next stop <kbd>→</kbd> →</small><b>HS04 Photography</b></a>
-</nav>
-
-<footer class="site-foot">
-  <span>© 2026 Hiroyuki Sen</span>
-  <a href="mailto:senhiroyuki99@gmail.com">senhiroyuki99@gmail.com</a>
-  <a href="https://linkedin.com/in/hiroyukisen">LinkedIn</a>
-  <a href="https://github.com/knowyouareloved">GitHub</a>
-  <a href="https://unsplash.com/@hiroyukisenn">Unsplash</a>
-  <a href="/arcade/">arcade</a>
+<footer class="foot">
+  <div class="foot__links"><a href="mailto:senhiroyuki99@gmail.com">email</a><a href="https://linkedin.com/in/hiroyukisen" target="_blank" rel="noopener">linkedin</a><a href="https://github.com/knowyouareloved" target="_blank" rel="noopener">github</a><a href="https://unsplash.com/@hiroyukisenn" target="_blank" rel="noopener">unsplash</a></div>
+  <div class="foot__time"><span>tokyo <time data-clock="Asia/Tokyo"></time></span><span>madrid <time data-clock="Europe/Madrid"></time></span></div>
 </footer>
-
-<div class="doors" aria-hidden="true"><i></i><i></i></div>
 </body>
 </html>

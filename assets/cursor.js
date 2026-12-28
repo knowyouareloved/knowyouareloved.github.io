@@ -1,141 +1,234 @@
 /* ==========================================================================
-   cursor.js — the planet cursor.
-   An 18 px gold planet sits exactly on the pointer (a small dark dot marks the
-   click point), three moons orbit it on tilted paths and it leaves a long trail of
-   rainbow pixel stardust. Planet and moons are 50% see-through; the click
-   point is a solid dot. Over links and buttons the orbits open up and the
-   moons speed up. On light sections the dust is a darker rainbow.
-   Only on devices with a real mouse (hover + fine pointer), never with
-   prefers-reduced-motion; text fields keep the normal text cursor.
+   cursor.js: a camera viewfinder.
+   An exact centre point and four autofocus brackets. Over a link or control
+   the brackets spring out, turn amber and lock round it; a click squeezes
+   them once, like a shutter.
+
+   The centre point is a real CSS cursor image, so the system draws it: no lag,
+   above everything, gone when the pointer leaves the window. Only the
+   brackets are drawn here, in a popover so they also show over <dialog>.
+   Self-contained: /hq/ and /arcade/ load it without dc.css.
+
+   Mouse only. Text fields and running text keep the text cursor. With
+   prefers-reduced-motion the brackets jump and do not squeeze.
+
+   A canvas can offer its own target: dispatch "dc:aim" on document with
+   {detail: {x, y, w, h}} in viewport pixels, or {detail: null}.
    ========================================================================== */
 (function () {
   "use strict";
   var mq = window.matchMedia;
-  if (!mq || !mq("(hover: hover) and (pointer: fine)").matches) return;
-  if (mq("(prefers-reduced-motion: reduce)").matches) return;
+  if (!mq || !mq("(any-hover: hover) and (any-pointer: fine)").matches) return;
 
-  var R0 = 9;                                   // 18 px planet
-  var MOONS = [
-    { r: 1.9, sp: 1.6, tilt: .45, rot: -.3, s: 3.2, c: "#fff6d6" },
-    { r: 2.6, sp: -1.05, tilt: .3, rot: .5, s: 2.6, c: "#ffe9a3" },
-    { r: 3.4, sp: .7, tilt: .55, rot: 1.2, s: 2.2, c: "#ffd36b" }
-  ];
-  var HOT = "a[href],button,[role=button],[role=tab],[role=menuitem],[role=option],summary,label[for],select,input[type=checkbox],input[type=radio],input[type=submit],input[type=button],input[type=range],[data-ride],[tabindex]:not([tabindex='-1'])";
-  var TEXT = "input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):not([type=range]),textarea,[contenteditable=''],[contenteditable=true]";
+  var HOT = "a[href],button:not(:disabled),[role=button],[role=tab],[role=menuitem],[role=option],[role=switch],summary,label[for],select,input[type=checkbox],input[type=radio],input[type=submit],input[type=button],input[type=range],[data-ride]";
+  var FIELD = "input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):not([type=range]):not([type=file]):not([type=color]),textarea,[contenteditable=''],[contenteditable=true]";
+  var PROSE = "p,blockquote,pre,dd,figcaption";
+  var REST = 26, PAD = 5, ARM = 7;             // free frame, room round a target, length of a bracket's arm
+  var DARK = { ink: "#e8ebef", halo: "rgba(10,12,15,.55)", led: "#ffb43a" };
+  var LIGHT = { ink: "#14181d", halo: "rgba(255,255,255,.65)", led: "#b35c00" };
 
-  var root = document.documentElement;
-  var cv = document.createElement("canvas");
-  cv.setAttribute("aria-hidden", "true");
-  var st = cv.style;
-  st.position = "fixed"; st.left = "0"; st.top = "0"; st.width = "100vw"; st.height = "100vh";
-  st.pointerEvents = "none"; st.zIndex = "2147483000";
-  var g = cv.getContext("2d");
-  var W = 0, H = 0, dpr = 1;
-  function fit() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = innerWidth; H = innerHeight;
-    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  var root = document.documentElement, still = mq("(prefers-reduced-motion: reduce)");
+  var box, corners = [], hot = HOT;
+  var P = { x: 0, y: 0, on: false }, target = null, aim = null, look = "";
+  /* the brackets are drawn at (goal + off); off springs back to zero, so the
+     free frame sits rigidly on the pointer and only changes of goal move softly */
+  var goal = { x: 0, y: 0, w: REST, h: REST }, off = [0, 0, 0, 0], vel = [0, 0, 0, 0], raf = 0, last = 0, poll = 0;
+
+  /* ------------------------------------------------------- the centre point */
+  function dot(fill, ring, s) {
+    var c = document.createElement("canvas"), g = c.getContext("2d"); c.width = c.height = 16 * s; g.scale(s, s);
+    g.fillStyle = ring; g.beginPath(); g.arc(8, 8, 3.4, 0, 7); g.fill();
+    g.fillStyle = fill; g.beginPath(); g.arc(8, 8, 2.2, 0, 7); g.fill();
+    return "url(" + c.toDataURL() + ")";
+  }
+  function cursor(sel, fill, ring) {           // twice: the plain form for browsers without image-set in cursors
+    var a = dot(fill, ring, 1), b = dot(fill, ring, 2);
+    return sel + "{cursor:" + a + " 8 8,crosshair!important;cursor:-webkit-image-set(" + a + " 1x," + b + " 2x) 8 8,crosshair!important}";
+  }
+  function each(list, more) { return ":is(" + list + ")" + (more || ""); }
+  /* pages like /hq/ make plain rows clickable with cursor:pointer; read that from their stylesheets */
+  function vast(el) { var r = el.getBoundingClientRect(); return r.width * r.height > innerWidth * innerHeight * .4; }     // a stage, not a control
+  function pointers() {
+    var found = [];
+    var walk = function (rules) {
+      for (var i = 0; i < rules.length; i++) {
+        var q = rules[i];
+        if (q.selectorText && q.style && q.style.cursor === "pointer" && !/::|:hover|:active|:focus/.test(q.selectorText)) {
+          try { if (![].some.call(document.querySelectorAll(q.selectorText), vast)) found.push(q.selectorText); } catch (e) {}
+        } else if (q.cssRules && q.media) walk(q.cssRules);
+      }
+    };
+    for (var i = 0; i < document.styleSheets.length; i++) { try { walk(document.styleSheets[i].cssRules); } catch (e) {} }
+    return found;
+  }
+  function styles() {
+    var r = "html.hs-cursor ", css = document.createElement("style");
+    hot = [HOT].concat(pointers()).join(",");
+    css.textContent =
+      cursor("html.hs-cursor," + r + "*", "#fff", "#0a0c0f") +
+      r + each(PROSE) + "," + r + each(PROSE, " *") + "{cursor:text!important}" +
+      cursor(r + each(hot) + "," + r + each(hot, " *"), "#ffb43a", "#0a0c0f") +
+      r + each(FIELD) + "," + r + each(FIELD, " *") + "{cursor:text!important}" +
+      r + "iframe{cursor:auto!important}";
+    document.head.appendChild(css);
   }
 
-  var m = { x: -100, y: -100, on: false }, hot = false, text = false, light = false, h = 0, dust = [];
-  var bgCache = new WeakMap();
+  /* ----------------------------------------------------------- the brackets */
+  function make() {
+    box = document.createElement("div");
+    box.setAttribute("aria-hidden", "true");
+    box.style.cssText = "position:fixed;inset:0 auto auto 0;width:0;height:0;margin:0;padding:0;border:0;overflow:visible;background:none;pointer-events:none;z-index:2147483647;opacity:0;transition:opacity .12s linear;color-scheme:normal";
+    for (var i = 0; i < 4; i++) {
+      var s = document.createElement("div");
+      s.style.cssText = "position:absolute;left:0;top:0;width:" + (ARM + 3) + "px;height:" + (ARM + 3) + "px;will-change:transform;transition:none!important";
+      /* the corner is drawn once, turned for each place, its outer edge at 1px */
+      s.innerHTML = '<svg width="' + (ARM + 3) + '" height="' + (ARM + 3) + '" style="display:block;overflow:visible;max-width:none;transform:rotate(' + [0, 90, 270, 180][i] + 'deg)" fill="none"><path d="M1.75 ' + (ARM + 1) + "V1.75H" + (ARM + 1) + '" stroke-width="3.5"/><path d="M1.75 ' + (ARM + 1) + "V1.75H" + (ARM + 1) + '" stroke-width="1.5"/></svg>';
+      corners.push(s); box.appendChild(s);
+    }
+    document.body.appendChild(box);
+    if (box.showPopover) { box.setAttribute("popover", "manual"); raise(); }
+  }
+  function raise() {                           // back on top after a dialog or another popover opened
+    if (!box.showPopover) return;
+    try { if (box.matches(":popover-open")) box.hidePopover(); box.showPopover(); } catch (e) {}
+  }
+  function paint(c, lock) {
+    var key = c.ink + lock; if (key === look) return; look = key;
+    corners.forEach(function (s) {
+      var p = s.firstChild.childNodes;
+      p[0].setAttribute("stroke", c.halo); p[1].setAttribute("stroke", lock ? c.led : c.ink);
+    });
+  }
+  function draw() {
+    var w = Math.max(10, goal.w + off[2]), h = Math.max(10, goal.h + off[3]), k = ARM + 3;
+    var x = goal.x + off[0] - w / 2, y = goal.y + off[1] - h / 2, dpr = window.devicePixelRatio || 1;
+    for (var i = 0; i < 4; i++) {
+      var cx = i % 2 ? x + w - k + 1 : x - 1, cy = i > 1 ? y + h - k + 1 : y - 1;
+      corners[i].style.transform = "translate3d(" + Math.round(cx * dpr) / dpr + "px," + Math.round(cy * dpr) / dpr + "px,0)";
+    }
+  }
+  function frame(now) {
+    raf = 0;
+    var dt = Math.min(.032, last ? (now - last) / 1000 : .016), busy = false; last = now;
+    for (var n = 0; n < 2; n++) for (var i = 0; i < 4; i++) {        // stiff, a touch of overshoot
+      vel[i] += (-620 * off[i] - 38 * vel[i]) * dt / 2; off[i] += vel[i] * dt / 2;
+      if (Math.abs(off[i]) > .15 || Math.abs(vel[i]) > 4) busy = true;
+    }
+    if (!busy) { off = [0, 0, 0, 0]; vel = [0, 0, 0, 0]; }
+    draw();
+    if (busy && P.on) raf = requestAnimationFrame(frame); else last = 0;
+  }
+  function kick() { if (!raf) raf = requestAnimationFrame(frame); }
+  function setGoal(x, y, w, h, soft) {
+    if (soft && !still.matches) {
+      off[0] += goal.x - x; off[1] += goal.y - y; off[2] += goal.w - w; off[3] += goal.h - h;
+    } else if (still.matches) { off = [0, 0, 0, 0]; vel = [0, 0, 0, 0]; }
+    goal.x = x; goal.y = y; goal.w = w; goal.h = h;
+    if (still.matches) draw(); else kick();
+  }
 
-  function isLight(el) {           // nearest painted background under the pointer
-    for (var e = el, n = 0; e && e.nodeType === 1 && n < 12; e = e.parentElement, n++) {
-      if (bgCache.has(e)) return bgCache.get(e);
-      var c = getComputedStyle(e).backgroundColor, mt = c && c.match(/[\d.]+/g);
-      if (mt && (mt.length < 4 || +mt[3] > .5)) {
-        var L = (0.2126 * mt[0] + 0.7152 * mt[1] + 0.0722 * mt[2]) / 255 > .6;
-        bgCache.set(e, L); return L;
-      }
+  /* ------------------------------------------------- what is under the pointer */
+  function holds(r) { return P.x >= r.left - 1 && P.x <= r.right + 1 && P.y >= r.top - 1 && P.y <= r.bottom + 1; }
+  function frameOf(el) {
+    var rs = el.getClientRects(), i, arrow = 0, tail = getComputedStyle(el, "::after");
+    /* a stretched link (.row__link::after covers its row): the row is the target, also over the words */
+    if (tail.position === "absolute" && tail.content !== "none" && rs.length && parseFloat(tail.width) > rs[0].width + 8) rs = [];
+    else if (tail.position === "absolute" && tail.content !== "none") arrow = parseFloat(tail.width) || 0;   // a.out's small arrow belongs inside the frame
+    for (i = 0; i < rs.length; i++) if (holds(rs[i])) {
+      var a = rs[i];
+      /* an inline link that wraps a picture or a card: use what it holds, not its line of text */
+      if (rs.length === 1 && el.firstElementChild && el.children.length === 1) { var k = el.firstElementChild.getBoundingClientRect(); if (holds(k) && k.height > a.height) a = k; }
+      var list = el.closest("[role=listbox]");             // a half scrolled row: only the part that shows
+      if (list) { var l = list.getBoundingClientRect(), t = Math.max(a.top, l.top); return { left: a.left, top: t, width: a.width, height: Math.min(a.bottom, l.bottom) - t }; }
+      return { left: a.left, top: a.top, width: a.width + (i === rs.length - 1 ? arrow : 0), height: a.height };
+    }
+    /* not in its own box, so it is stretched over a positioned parent */
+    for (var e = el.parentElement, n = 0; e && n < 6; e = e.parentElement, n++) {
+      if (getComputedStyle(e).position !== "static") { var b = e.getBoundingClientRect(); return holds(b) ? b : null; }
+    }
+    return null;
+  }
+  function isLight(el) {
+    for (var e = el, n = 0; e && e.nodeType === 1 && n < 14; e = e.parentElement, n++) {
+      var m = getComputedStyle(e).backgroundColor.match(/[\d.]+/g);
+      if (m && (m.length < 4 || +m[3] > .5)) return .2126 * m[0] + .7152 * m[1] + .0722 * m[2] > 140;
     }
     return false;
   }
-
-  function onMove(e) {
-    if (e.pointerType && e.pointerType !== "mouse") { hide(); return; }
-    if (!root.classList.contains("hs-cursor")) root.classList.add("hs-cursor");
-    var nx = e.clientX, ny = e.clientY;
-    var d = m.on ? Math.hypot(nx - m.x, ny - m.y) : 0;
-    m.x = nx; m.y = ny; m.on = true;
-    var t = e.target && e.target.closest ? e.target : null;
-    text = !!(t && t.closest(TEXT));
-    hot = !text && !!(t && t.closest(HOT));
-    light = t ? isLight(t) : false;
-    if (!text) {
-      var n = Math.min(5, Math.ceil(d / 4)), now = performance.now(), hue = (now / 2.5) % 360;
-      for (var i = 0; i < n; i++) dust.push({
-        x: nx + (Math.random() - .5) * R0, y: ny + (Math.random() - .5) * R0,
-        vx: (Math.random() - .5) * .4, vy: (Math.random() - .5) * .4 + .15,
-        t: now, c: "hsl(" + Math.round(hue + Math.random() * 40) + "," + (light ? "85%,45%" : "95%,70%") + ")", s: Math.random() < .4 ? 4 : 3
-      });
-      if (dust.length > 600) dust.splice(0, dust.length - 600);
-    }
+  var locked = null, shade = { el: null, at: 0, light: false };
+  function colours(t, now) {                      // colours for what lies round the brackets, not inside them
+    if (shade.el !== t || now - shade.at > 400) { shade.el = t; shade.at = now; shade.light = isLight(t); }
+    return shade.light ? LIGHT : DARK;
   }
-  function hide() { m.on = false; }
-
-  function moon(x, y, mo, t, behind, edge) {
-    var R = R0 * mo.r * (1 + h * .55), a = t * mo.sp + mo.rot * 3;
-    if ((Math.sin(a) < 0) !== behind) return;
-    var px = Math.cos(a) * R, py = Math.sin(a) * R * mo.tilt, ca = Math.cos(mo.rot), sa = Math.sin(mo.rot);
-    var X = x + px * ca - py * sa, Y = y + px * sa + py * ca;
-    g.fillStyle = edge; g.beginPath(); g.arc(X, Y, mo.s + 1.2, 0, 7); g.fill();
-    g.fillStyle = mo.c; g.beginPath(); g.arc(X, Y, mo.s, 0, 7); g.fill();
-  }
-
-  var raf = 0;
-  function frame(now) {
-    raf = 0;
-    g.clearRect(0, 0, W, H);
-    h += ((hot ? 1 : 0) - h) * .15;
-    var life = 1200;
-    dust = dust.filter(function (p) { return now - p.t < life; });
-    for (var i = 0; i < dust.length; i++) {
-      var p = dust[i], a = 1 - Math.pow((now - p.t) / life, 1.6);
-      p.x += p.vx; p.y += p.vy;
-      g.globalAlpha = a; g.fillStyle = p.c;
-      g.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.s);
+  function read(t) {
+    target = t;
+    if (!t || t.nodeType !== 1) { show(false); return; }
+    var link = t.closest(hot), field = t.closest(FIELD), css = t.style && t.style.cursor;
+    if (t.tagName === "IFRAME" || (field && !link) || (link && field && link.contains(field)) || (!link && t.closest(PROSE))) { show(false); return; }
+    var c = colours(link && link.parentElement || t, performance.now()), r = null, id = null;
+    if (aim && (t.tagName === "CANVAS" || (link && link.classList.contains("hall__spot")))) { r = { left: aim.x, top: aim.y, width: aim.w, height: aim.h }; id = "aim" + [aim.x, aim.y].map(Math.round); }
+    else if (link) {
+      r = frameOf(link); id = link;
+      if (r && r.width > innerWidth * .9 && r.height > innerHeight * .45) r = null;       // the whole screen is not a target
     }
-    g.globalAlpha = 1;
-    if (m.on && !text) {
-      var x = m.x, y = m.y, t = now / 1000 * (1 + h * 1.2), edge = light ? "#15172a" : "#0b0e1f";
-      for (var k = 0; k < 3; k++) {
-        var mo = MOONS[k], R = R0 * mo.r * (1 + h * .55);
-        g.strokeStyle = light ? "rgba(176,88,122," + (.15 + h * .35) + ")" : "rgba(255,211,107," + (.1 + h * .3) + ")";
-        g.lineWidth = 1; g.beginPath(); g.ellipse(x, y, R, R * mo.tilt, mo.rot, 0, 7); g.stroke();
-      }
-      g.globalAlpha = .5;
-      for (k = 0; k < 3; k++) moon(x, y, MOONS[k], t, true, edge);
-      var r = R0 * (1 + h * .15);
-      g.fillStyle = edge; g.beginPath(); g.arc(x, y, r + 1.5, 0, 7); g.fill();
-      g.fillStyle = "#ffd36b"; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
-      g.fillStyle = "#ffb43a"; g.beginPath(); g.ellipse(x, y + r * .35, r * .92, r * .16, 0, 0, 7); g.fill();
-      g.fillStyle = "#fff6d6"; g.beginPath(); g.arc(x - r * .35, y - r * .35, r * .28, 0, 7); g.fill();
-      for (k = 0; k < 3; k++) moon(x, y, MOONS[k], t, false, edge);
-      g.globalAlpha = 1;
-      g.fillStyle = light ? "#15172a" : "#f4f1ea"; g.beginPath(); g.arc(x, y, 2.6, 0, 7); g.fill();
-      g.fillStyle = light ? "#f4f1ea" : "#0b0e1f"; g.beginPath(); g.arc(x, y, 1.3, 0, 7); g.fill();
+    var was = locked; locked = r ? id : null;
+    paint(c, !!(link || r || css === "pointer"));
+    if (r) {
+      var L = Math.max(r.left - PAD, 4), T = Math.max(r.top - PAD, 4), R = Math.min(r.left + r.width + PAD, innerWidth - 4), B = Math.min(r.top + r.height + PAD, innerHeight - 4);
+      var g = { x: (L + R) / 2, y: (T + B) / 2, w: R - L, h: B - T };
+      if (was !== locked || Math.abs(g.x - goal.x) + Math.abs(g.y - goal.y) + Math.abs(g.w - goal.w) + Math.abs(g.h - goal.h) > .5) setGoal(g.x, g.y, g.w, g.h, was !== locked && P.shown);
+    } else {
+      var s = css === "pointer" ? REST - 6 : REST;
+      setGoal(P.x, P.y, s, s, (was || goal.w !== s) && P.shown);
     }
-    if (!document.hidden && (m.on || dust.length)) raf = requestAnimationFrame(frame);
+    show(true);
   }
-  function kick() { if (!raf && !document.hidden) raf = requestAnimationFrame(frame); }
+  function show(on) {
+    if (on === P.shown) return;
+    P.shown = on; box.style.opacity = on ? 1 : 0;
+    if (!on) locked = null;
+  }
+  function again() { if (P.on && !document.hidden) read(document.elementFromPoint(P.x, P.y)); }
+
+  /* ------------------------------------------------------------------ events */
+  function move(e) {
+    if (e.pointerType && e.pointerType !== "mouse") { leave(); root.classList.remove("hs-cursor"); return; }
+    if (!P.ready) { P.ready = true; root.classList.add("hs-cursor"); }
+    else if (!root.classList.contains("hs-cursor")) root.classList.add("hs-cursor");
+    P.x = e.clientX; P.y = e.clientY; P.on = true;
+    if (!poll) poll = setInterval(again, 160);           // things move under a still pointer: scrolling, menus, dialogs
+    read(e.target === document ? root : e.target);
+  }
+  function leave() { P.on = false; clearInterval(poll); poll = 0; show(false); }
+  function press(e) {
+    if (e.pointerType !== "mouse") { leave(); root.classList.remove("hs-cursor"); return; }
+    if (e.button || !P.shown || still.matches) return;
+    var by = Math.min(9, goal.w * .3, goal.h * .3); vel[2] = vel[3] = 0;
+    off[2] = -by; off[3] = -by; kick();
+  }
 
   function start() {
-    var css = document.createElement("style");
-    css.textContent = "html.hs-cursor,html.hs-cursor *{cursor:none!important}" +
-      "html.hs-cursor " + TEXT.split(",").join(",html.hs-cursor ") + "{cursor:text!important}";
-    document.head.appendChild(css);
-    fit();
-    document.body.appendChild(cv);
-    root.classList.add("hs-cursor");
-    addEventListener("resize", fit);
-    addEventListener("pointermove", function (e) { onMove(e); kick(); }, { passive: true });
-    addEventListener("pointerdown", function (e) { if (e.pointerType && e.pointerType !== "mouse") { hide(); root.classList.remove("hs-cursor"); } }, { passive: true });
-    document.addEventListener("mouseleave", hide);
-    addEventListener("blur", hide);
-    document.addEventListener("visibilitychange", kick);
-    window.addEventListener("pointerout", function (e) { if (!e.relatedTarget) hide(); });
+    styles(); make();
+    addEventListener("pointermove", move, { passive: true, capture: true });
+    addEventListener("pointerdown", press, { passive: true, capture: true });
+    addEventListener("scroll", again, { passive: true, capture: true });
+    addEventListener("resize", again);
+    root.addEventListener("mouseleave", leave);
+    addEventListener("blur", function () { if (document.activeElement && document.activeElement.tagName === "IFRAME") leave(); });
+    document.addEventListener("dc:aim", function (e) { aim = e.detail; if (P.on && target && (target.tagName === "CANVAS" || target.className === "hall__spot")) read(target); });
+    document.addEventListener("dc:lights", function () { shade.el = null; again(); });
+    document.addEventListener("fullscreenchange", raise);
+    document.addEventListener("toggle", function (e) { if (e.target !== box && e.newState === "open" && e.target.popover) raise(); }, true);
+    new MutationObserver(function (list) {
+      for (var i = 0; i < list.length; i++) if (list[i].target.tagName === "DIALOG") { if (list[i].target.open) raise(); again(); return; }
+    }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["open"] });
+
+    /* carry the frame across a page change, so it doesn't blink out until the next move */
+    addEventListener("pagehide", function () { try { if (P.on) sessionStorage.setItem("hs.vf", JSON.stringify([P.x, P.y, Date.now()])); } catch (e) {} leave(); });
+    try {
+      var s = JSON.parse(sessionStorage.getItem("hs.vf")); sessionStorage.removeItem("hs.vf");
+      if (s && Date.now() - s[2] < 4000) move({ clientX: s[0], clientY: s[1], pointerType: "mouse", target: document.elementFromPoint(s[0], s[1]) });
+    } catch (e) {}
   }
-  if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
+  if (document.readyState === "complete" || document.readyState === "interactive") start(); else document.addEventListener("DOMContentLoaded", start);
 })();

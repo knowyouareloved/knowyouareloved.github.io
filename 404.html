@@ -1,101 +1,55 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<!-- station page built from the /about/ template (see its header comment) -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wrong platform · Hiroyuki Sen</title>
-<meta name="description" content="This page does not exist. Head back home.">
-<meta property="og:title" content="Wrong platform · Hiroyuki Sen">
-<meta property="og:description" content="This page does not exist. Head back home.">
+<title>not found · hiroyuki sen</title>
+<meta name="description" content="this page doesn't exist.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="not found · hiroyuki sen">
+<meta property="og:description" content="this page doesn't exist.">
 <meta property="og:url" content="https://hiroyukisen.com/404.html">
-<meta name="theme-color" content="#0b0e1f">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='white' stroke='%23ec8a62' stroke-width='6'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="/assets/site.css">
-<link rel="stylesheet" href="/assets/scroll.css">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://hiroyukisen.com/assets/og.png?v=2">
+<meta property="og:image:alt" content="a dark hall of storage racks drawn in thin lines, one aisle lit. hiroyuki sen: i build data pipelines and machine learning, mostly for energy and climate.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a0c0f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='2' fill='%230a0c0f'/%3E%3Cpath d='M6 7h20v18H6zM6 13h20M6 19h20' fill='none' stroke='%2398a1ad' stroke-width='2'/%3E%3Crect x='20' y='20.5' width='3.5' height='3.5' fill='%23ffb43a'/%3E%3C/svg%3E">
+<script>try{if(localStorage.getItem("hs.lights")==="on")document.documentElement.dataset.lights="on"}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+JP:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/dc.css?v=1">
 <style>
-.board { margin: 26px 0 8px; background: #0a0a12; border: 2px solid #26232e; border-radius: 14px; overflow: hidden; }
-  .board__row { display: grid; grid-template-columns: 74px 1fr auto; gap: 14px; align-items: center; padding: 14px 18px;
-    border-top: 1px solid #1d1b25; text-decoration: none; color: var(--led); font: 400 17px/1.2 var(--led-font);
-    text-shadow: 0 0 8px rgba(255,180,58,.45); }
-  .board__row:first-child { border-top: 0; }
-  .board__row small { color: #8a6a2a; font-size: 13px; }
-  a.board__row:hover, a.board__row:focus-visible { background: #15131c; color: #ffd27a; }
-  .board__head { color: #8a6a2a; font-size: 13px; padding: 10px 18px; display: grid; grid-template-columns: 74px 1fr auto; gap: 14px; }
-  .lost-code { font: 400 15px/1 var(--led-font); color: var(--torii); letter-spacing: .1em; }
+.slot { display: block; margin-bottom: 40px; fill: none; stroke: var(--line-2); }
+.slot .e { stroke: var(--led); stroke-dasharray: 3 4; }
+.slot .d { fill: var(--line-2); stroke: none; }
+.ways { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 4px 24px; }
+.ways a { padding: 6px 0; text-decoration: underline; text-decoration-color: var(--ink-3); text-underline-offset: .22em; }
 </style>
-<script src="/assets/skyline.js" defer></script>
-<script src="/assets/line.js" defer></script>
-<script src="/assets/scroll.js" defer></script>
-<script src="/assets/cursor.js?v=202612111106" defer></script>
+<script src="/assets/dc.js?v=1" defer></script>
+<script src="/assets/cursor.js?v=202612280300" defer></script>
 </head>
-<body class="station" data-station="lost">
-<div class="sx-progress" aria-hidden="true"><i></i></div>
-<a class="skip" href="#content">Skip to content</a>
-
-<!-- ===== linebar (same on every page) ===== -->
-<header class="linebar">
-  <a class="linebar__brand" href="/" aria-label="Hiroyuki Sen, home">
-    <span class="roundel" aria-hidden="true">HS</span>
-    <span><b>Hiroyuki Sen</b><small>ヒロユキ・セン</small></span>
-  </a>
-  <nav aria-label="Line map">
-    <ol class="linemap linemap--bonus" id="linemap">
-      <li><a class="stn" href="/about/"><span class="stn__code">HS01</span><span class="stn__en">About</span><span class="stn__ja kana">自己紹介</span></a></li>
-      <li><a class="stn" href="/experience/"><span class="stn__code">HS02</span><span class="stn__en">Experience</span><span class="stn__ja kana">経歴</span></a></li>
-      <li><a class="stn" href="/projects/"><span class="stn__code">HS03</span><span class="stn__en">Projects</span><span class="stn__ja kana">制作</span></a></li>
-      <li><a class="stn" href="/photography/"><span class="stn__code">HS04</span><span class="stn__en">Photography</span><span class="stn__ja kana">写真</span></a></li>
-      <li><a class="stn" href="/contact/"><span class="stn__code">HS05</span><span class="stn__en">Contact</span><span class="stn__ja kana">連絡</span></a></li>
-      <li class="linemap__bonus"><a class="stn stn--bonus" href="/arcade/" data-label="Arcade" aria-label="Arcade, bonus stop: play the pixel street"><span class="stn__code">HS∞</span><span class="stn__en">Arcade</span><span class="stn__ja kana">ゲーム</span></a></li>
-    </ol>
-  </nav>
-  <button class="linebar__menu" aria-controls="linemap" aria-expanded="false">☰ Line map</button>
+<body data-aisle="none">
+<a class="skip" href="#content">skip to content</a>
+<header class="top">
+  <a class="top__name" href="/">hiroyuki sen</a>
+  <nav class="top__nav" aria-label="Main"><a href="/about/">about</a><a href="/experience/">experience</a><a href="/projects/">projects</a><a href="/photography/">photography</a><a href="/contact/">contact</a></nav>
+  <div class="top__tools"><button class="top__k" type="button" data-cmdk aria-label="Open command menu"><kbd>⌘K</kbd></button><button class="top__lights" type="button" data-lights-toggle aria-pressed="false">lights on</button></div>
 </header>
-
-<!-- ===== band: moving skyline + station sign ===== -->
-<div class="band">
-  <canvas class="band__sky" aria-hidden="true"></canvas>
-  <div class="sign" aria-label="Station HS??, Wrong platform">
-    <a class="sign__prev" href="/"><small>← back to</small><b>Home</b></a>
-    <div class="sign__main">
-      <span class="sign__code">HS<br>??</span>
-      <span class="sign__ja kana" lang="ja" aria-hidden="true">迷子</span>
-      <span class="sign__en">Wrong platform</span>
-    </div>
-    <a class="sign__next" href="/projects/"><small>try →</small><b>Projects</b></a>
-    <span class="sign__bar" aria-hidden="true"></span>
-  </div>
-</div>
-
-<!-- ===== content ===== -->
-<main class="platform" id="content">
-<p class="lost-code">ERROR 404 · NO SERVICE</p>
-  <h1>wrong platform.</h1>
-  <p class="platform__lead">this train doesn't stop here. the page you're looking for doesn't exist, or it moved when the line was rebuilt.</p>
-
-  <div class="board" role="navigation" aria-label="Departures">
-    <div class="board__head" aria-hidden="true"><span>line</span><span>destination</span><span>platform</span></div>
-    <a class="board__row" href="/" data-ride data-label="Home"><span>HS00</span><span>Home</span><small>1</small></a>
-    <a class="board__row" href="/about/" data-ride data-label="About"><span>HS01</span><span>About</span><small>2</small></a>
-    <a class="board__row" href="/experience/" data-ride data-label="Experience"><span>HS02</span><span>Experience</span><small>3</small></a>
-    <a class="board__row" href="/projects/" data-ride data-label="Projects"><span>HS03</span><span>Projects</span><small>4</small></a>
-    <a class="board__row" href="/photography/" data-ride data-label="Photography"><span>HS04</span><span>Photography</span><small>5</small></a>
-    <a class="board__row" href="/contact/" data-ride data-label="Contact"><span>HS05</span><span>Contact</span><small>6</small></a>
-  </div>
-  <p class="muted">or take the local train to the <a href="/arcade/">arcade</a>.</p>
+<main id="content" class="page">
+<svg class="slot" viewBox="0 0 240 118" width="240" height="118" aria-hidden="true" focusable="false">
+  <path d="M.5.5h239v117H.5zM10.5 10.5h219v18h-219zM10.5 34.5h219v18h-219zM10.5 89.5h219v18h-219z"/>
+  <path class="e" d="M10.5 58.5h219v25h-219z"/>
+  <path class="d" d="M20 17h5v5h-5zM20 41h5v5h-5zM20 96h5v5h-5z"/>
+</svg>
+<h1>nothing in this slot.</h1>
+<p class="lede">the page you're looking for doesn't exist, or it moved when i rebuilt the place.</p>
+<nav class="ways" aria-label="Where to go"><a href="/">home</a><a href="/arcade/">legacy, the old site</a></nav>
 </main>
-
-
-<footer class="site-foot">
-  <span>© 2026 Hiroyuki Sen</span>
-  <a href="mailto:senhiroyuki99@gmail.com">senhiroyuki99@gmail.com</a>
-  <a href="https://linkedin.com/in/hiroyukisen">LinkedIn</a>
-  <a href="https://github.com/knowyouareloved">GitHub</a>
-  <a href="https://unsplash.com/@hiroyukisenn">Unsplash</a>
-  <a href="/arcade/">arcade</a>
+<footer class="foot">
+  <div class="foot__links"><a href="mailto:senhiroyuki99@gmail.com">email</a><a href="https://linkedin.com/in/hiroyukisen" target="_blank" rel="noopener">linkedin</a><a href="https://github.com/knowyouareloved" target="_blank" rel="noopener">github</a><a href="https://unsplash.com/@hiroyukisenn" target="_blank" rel="noopener">unsplash</a></div>
+  <div class="foot__time"><span>tokyo <time data-clock="Asia/Tokyo"></time></span><span>madrid <time data-clock="Europe/Madrid"></time></span></div>
 </footer>
-
-<div class="doors" aria-hidden="true"><i></i><i></i></div>
-
 </body>
 </html>

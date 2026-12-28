@@ -1,430 +1,120 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hiroyuki Sen</title>
-<meta name="description" content="Hiroyuki Sen (ヒロユキ・セン): aspiring big data engineer focused on machine learning. Tokyo-born data & business analytics student at IE University. About, experience, projects, photography, contact.">
-<meta property="og:title" content="Hiroyuki Sen">
-<meta property="og:description" content="Hiroyuki Sen: Tokyo-born data student at IE University, heading into big data engineering and machine learning. Projects, experience, photography.">
+<title>hiroyuki sen</title>
+<meta name="description" content="i build data pipelines and machine learning, mostly for energy and climate. born and raised in tokyo, studying at IE University in madrid.">
+<meta property="og:title" content="hiroyuki sen">
+<meta property="og:description" content="i build data pipelines and machine learning, mostly for energy and climate. born and raised in tokyo, studying at IE University in madrid.">
 <meta property="og:url" content="https://hiroyukisen.com/">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://hiroyukisen.com/assets/og.png">
-<meta property="og:image:alt" content="Hiroyuki Sen: data engineering × machine learning">
-<meta name="theme-color" content="#0b0e1f">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='white' stroke='%23ec8a62' stroke-width='6'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="/assets/site.css">
-<script>try{if(!sessionStorage.getItem("hs.arrived")&&!location.hash&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)&&scrollY<10){document.documentElement.classList.add("arriving");setTimeout(function(){if(!window.hsArrival)document.documentElement.classList.remove("arriving")},3000)}}catch(e){}</script>
-<link rel="stylesheet" href="/assets/scroll.css">
+<meta property="og:image" content="https://hiroyukisen.com/assets/og.png?v=2">
+<meta property="og:image:alt" content="a dark hall of storage racks drawn in thin lines, one aisle lit. hiroyuki sen: i build data pipelines and machine learning, mostly for energy and climate.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a0c0f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='2' fill='%230a0c0f'/%3E%3Cpath d='M6 7h20v18H6zM6 13h20M6 19h20' fill='none' stroke='%2398a1ad' stroke-width='2'/%3E%3Crect x='20' y='20.5' width='3.5' height='3.5' fill='%23ffb43a'/%3E%3C/svg%3E">
+<script>try{if(localStorage.getItem("hs.lights")==="on")document.documentElement.dataset.lights="on"}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+JP:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/dc.css?v=1">
 <style>
-  /* ---------------------------------------------------------------- home */
-  body.home { background: #20232e; }
-  /* ---------------------------------------------------------- arrival */
-  .arrival { display: none; }
-  html.arriving, html.arriving body { overflow: hidden; }
-  html.arriving .arrival {
-    display: block; position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 200;
-    background: #0b0e1f; transform-origin: 0 0; cursor: pointer; will-change: transform, clip-path, opacity; --cue: 1;
-  }
-  .arrival canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  .arrival__cue {
-    position: absolute; left: 50%; bottom: max(28px, 4vh); transform: translateX(-50%); opacity: var(--cue);
-    display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none;
-    color: rgba(244,241,234,.86); font-size: 12px; letter-spacing: .22em; text-transform: lowercase; text-shadow: 0 1px 8px rgba(0,0,0,.5);
-  }
-  .arrival__cue i { width: 1px; height: 34px; background: linear-gradient(rgba(244,241,234,0), rgba(244,241,234,.9)); animation: cueDrop 1.8s ease-in-out infinite; transform-origin: top; }
-  @keyframes cueDrop { 0% { transform: scaleY(0); opacity: 0; } 40% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1) translateY(14px); opacity: 0; } }
-  .arrival__name { position: absolute; left: max(4vw, 20px); top: max(26px, 4vh); opacity: var(--cue); color: rgba(244,241,234,.78); font-size: 13px; letter-spacing: .3em; pointer-events: none; text-shadow: 0 1px 8px rgba(0,0,0,.5); }
+  /* home only: one screen, the hall behind everything, text in the space the camera leaves free */
+  .top { position: absolute; top: 0; right: 0; width: auto; display: block; }   /* no name and no menu up here: the h1 and the aisles are both */
+  .hall { flex: 1 0 auto; display: flex; flex-direction: column; padding: 0 var(--gutter); cursor: pointer; }
+  .hall > canvas { position: fixed; left: 0; top: 0; max-width: none; z-index: 0; display: block; touch-action: pan-y; }
+  .hall__spot { position: fixed; left: 0; top: 0; z-index: 1; display: none; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+  .foot { z-index: 2; position: relative; }
 
-  .carriage {
-    min-height: 100svh; display: flex; flex-direction: column;
-    background:
-      radial-gradient(120% 60% at 50% 0%, rgba(255,255,255,.07), transparent 60%),
-      linear-gradient(#2b2f3c 0%, #23262f 60%, #1c1e26 100%);
-    position: relative; overflow: hidden;
-  }
-  /* ceiling = linebar variant with LED panel */
-  .linebar--home {
-    position: relative; background: linear-gradient(#e9ebef, #cfd3db);
-    color: var(--ink); border-bottom: 0; backdrop-filter: none; padding-top: 12px; padding-bottom: 12px;
-    box-shadow: 0 6px 18px rgba(0,0,0,.35); z-index: 5;
-  }
-  .linebar--home::after { /* ceiling light strip */
-    content: ""; position: absolute; left: 8%; right: 8%; bottom: -6px; height: 6px; border-radius: 3px;
-    background: linear-gradient(90deg, transparent, rgba(255,255,240,.9), transparent); filter: blur(2px);
-  }
-  .linebar--home .linebar__brand small, .linebar--home .stn__code { color: #5d6275; }
-  .linebar--home .stn[aria-current="page"] .stn__en { color: var(--ink); }
-  .linebar--home .linebar__menu { color: var(--ink); border-color: rgba(0,0,0,.25); }
-  .led {
-    flex: none; margin-left: 18px; background: #0a0a0a; color: var(--led);
-    border-radius: 8px; padding: 8px 14px; min-width: 250px; height: 54px;
-    box-shadow: inset 0 0 0 3px #2b2b2b, 0 2px 0 rgba(255,255,255,.6);
-    font-family: var(--led-font); position: relative; overflow: hidden;
-    background-image: radial-gradient(rgba(255,180,58,.07) 1px, transparent 1.4px); background-size: 4px 4px;
-  }
-  .led__row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 12px; color: #d38f2a; }
-  .led__msg { position: absolute; left: 14px; right: 14px; bottom: 6px; font-size: 19px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity .2s, transform .2s, visibility 0s linear .2s; text-shadow: 0 0 6px rgba(255,180,58,.55); }
-  /* one message at a time: the next one waits until the old one has gone */
-  .led__msg.on { opacity: 1; visibility: visible; transform: none; transition: opacity .25s ease .22s, transform .25s ease .22s, visibility 0s linear 0s; }
-  .led__msg .kana { font-family: var(--led-font); }
+  .hall__who { position: relative; z-index: 2; width: fit-content; max-width: 460px; padding-top: clamp(24px, 4vh, 48px); cursor: auto; }
+  .hall__line { margin-top: 18px; font-size: 19px; line-height: 1.5; }
+  .hall__from { margin-top: 10px; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+  .hall__view { display: none; }
 
-  .cabin { flex: 1; display: flex; flex-direction: column; padding: 26px max(3.5vw, 16px) 0; gap: 22px; position: relative; }
-  .straps { position: absolute; top: 0; left: max(3.5vw, 16px); right: max(3.5vw, 16px); height: 130px; z-index: 4; pointer-events: none; }
-  .straps::before { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 7px; border-radius: 4px; background: linear-gradient(#e7eaf0, #9aa1ae); box-shadow: 0 2px 4px rgba(0,0,0,.4); }
-  .strap { position: absolute; top: 10px; width: 26px; transform-origin: 50% 0; animation: sway 3.6s ease-in-out infinite; }
-  .strap::before { content: ""; display: block; width: 8px; height: 48px; margin: 0 auto; border-radius: 3px; background: linear-gradient(90deg, #d8dbe2, #b8bdc8); }
-  .strap::after { content: ""; display: block; width: 26px; height: 26px; margin-top: -2px; border-radius: 50% 50% 46% 46%; border: 5px solid #f2f3f6; box-shadow: 0 3px 6px rgba(0,0,0,.4); }
-  .strap:nth-child(2n) { animation-delay: -.6s; } .strap:nth-child(3n) { animation-delay: -1.3s; animation-duration: 3.1s; }
-  @keyframes sway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+  .hall__aisles { position: relative; z-index: 2; margin-top: 32px; }
+  .hall__aisles a { display: flex; gap: 12px; align-items: baseline; width: max-content; padding: 8px; font-size: 18px; line-height: 1.3; }
+  .hall__aisles span { font: 400 14px/1 var(--mono); color: var(--ink-2); transition: color var(--t) var(--ease); }
+  .hall__aisles a.is-lit, .hall__aisles a:hover span, .hall__aisles a.is-lit span { color: var(--led); }
 
-  .window {
-    position: relative; flex: 1; min-height: 360px; border-radius: 30px; overflow: hidden;
-    border: 14px solid #c7ccd6; box-shadow: inset 0 0 0 2px #8a909c, 0 0 0 2px #8a909c, 0 18px 40px rgba(0,0,0,.45);
-    background: #0b0e1f; animation: rock 7s ease-in-out infinite; will-change: transform;
-  }
-  @keyframes rock { 0%,100% { transform: translate3d(0,0,0); } 30% { transform: translate3d(0,1.5px,0); } 60% { transform: translate3d(0,-1px,0); } }
-  .window__sky { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  .window::before { /* glass reflection */
-    content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
-    background:
-      linear-gradient(115deg, transparent 0 38%, rgba(255,255,255,.07) 38% 46%, transparent 46% 52%, rgba(255,255,255,.04) 52% 55%, transparent 55%),
-      linear-gradient(transparent 70%, rgba(0,0,0,.25));
-  }
-  .window::after { /* rubber seal + inner shade */
-    content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: 16px;
-    box-shadow: inset 0 0 0 4px #2d313b, inset 0 20px 40px -20px rgba(0,0,0,.6);
-  }
-  .overlay {
-    position: absolute; z-index: 4; left: 0; top: 0; bottom: 0; width: min(720px, 72%);
-    padding: clamp(22px, min(5vw, 6vh), 64px); display: flex; flex-direction: column; justify-content: safe flex-end; overflow: hidden;
-    background: linear-gradient(90deg, rgba(6,8,20,.9) 0%, rgba(6,8,20,.78) 42%, rgba(6,8,20,.3) 76%, transparent 100%);
-  }
-  .overlay .kana-name { font: 700 clamp(14px, 1.5vw, 17px)/1 var(--jp); letter-spacing: .3em; color: var(--led); margin-bottom: 10px; }
-  .overlay h1 { margin: 0; white-space: nowrap; font: 700 clamp(40px, min(6.2vw, 10.5vh), 96px)/.92 var(--ui); letter-spacing: -.035em; color: #fff; text-shadow: 0 4px 30px rgba(0,0,0,.4); }
-  .overlay p { margin: 16px 0 0; font-size: clamp(15px, min(1.6vw, 2.4vh), 20px); line-height: 1.5; color: #e9e6f2; max-width: 34ch; }
-  .overlay .now { display: inline-flex; align-items: center; gap: 10px; margin-top: 20px; font: 600 13px/1.3 var(--ui); color: #f6d3c3; }
-  .overlay .now i { width: 9px; height: 9px; border-radius: 2px; background: var(--px); image-rendering: pixelated; box-shadow: 0 0 0 0 rgba(236,138,98,.6); animation: ping 2s infinite; }
-  @keyframes ping { 70% { box-shadow: 0 0 0 10px rgba(236,138,98,0); } 100% { box-shadow: 0 0 0 0 rgba(236,138,98,0); } }
+  .hall__small { position: relative; z-index: 2; margin-top: auto; padding-top: 24px; color: var(--ink-2); font-size: 15px; line-height: 1.6; width: fit-content; }
+  html:not(.hall-on) .hall__hint { display: none; }
+  .hall__hint { width: fit-content; margin-bottom: 10px; }
 
-  /* destinations = tickets on the wall below the window */
-  .dests { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; list-style: none; margin: 0; padding: 0; }
-  a.dest {
-    position: relative; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 12px;
-    text-decoration: none; color: var(--ink); background: #f7f5ef; border-radius: 12px; padding: 14px 16px 14px 14px;
-    box-shadow: 0 6px 0 #b7b2a6, 0 12px 24px rgba(0,0,0,.35); transition: transform .15s ease, box-shadow .15s ease;
-    overflow: hidden;
-  }
-  a.dest::after { /* ticket punch */
-    content: ""; position: absolute; right: -9px; top: 50%; width: 18px; height: 18px; margin-top: -9px; border-radius: 50%; background: #23262f;
-  }
-  a.dest:hover, a.dest:focus-visible { transform: translateY(-4px); box-shadow: 0 10px 0 #b7b2a6, 0 18px 30px rgba(0,0,0,.4); }
-  a.dest:active { transform: translateY(2px); box-shadow: 0 2px 0 #b7b2a6, 0 6px 14px rgba(0,0,0,.35); }
-  .dest__code { grid-row: 1 / 3; align-self: center; width: 46px; height: 46px; border-radius: 9px; border: 4px solid transparent; background: linear-gradient(#f7f5ef,#f7f5ef) padding-box, var(--px) border-box; image-rendering: pixelated; display: grid; place-items: center; font: 700 11px/1.05 var(--ui); text-align: center; }
-  .dest b { font: 700 20px/1.15 var(--ui); letter-spacing: -.01em; display: flex; align-items: baseline; gap: 8px; }
-  .dest b .kana { font-size: 12px; font-weight: 700; color: #8b8676; letter-spacing: .05em; }
-  .dest span.d { font-size: 13.5px; line-height: 1.3; color: #555869; }
-  /* bonus: the arcade cabinet under the tickets. dark, slimmer than a
-     ticket, framed in the line's shimmering pixels; its little screen is
-     drawn on the shared pixel clock (LINE.pixels.onTick), no loop of its own */
-  .dests__bonus { grid-column: 1 / -1; display: flex; justify-content: center; }
-  @media (min-width: 1101px) {
-    /* wide screens: the cabinet stands at the right end of the hint row
-       instead of adding a row, so the window keeps its height */
-    .cabin > nav { position: relative; }
-    .dests__bonus { position: absolute; right: 0; top: calc(100% + 14px); width: min(560px, 60%); }
-    .wall-foot { min-height: 58px; }
-  }
-  a.arcade-cab {
-    position: relative; display: flex; align-items: center; gap: 16px; width: min(100%, 760px);
-    text-decoration: none; color: #fff; padding: 6px 14px 6px 6px; border-radius: 12px;
-    border: 3px solid transparent; image-rendering: pixelated;
-    background: linear-gradient(180deg, #1d1848, #110e2c) padding-box, var(--px) border-box;
-    box-shadow: 0 5px 0 #0a0818, 0 0 26px -6px var(--px-glow), 0 12px 24px rgba(0,0,0,.35);
-    transition: transform .15s ease, box-shadow .15s ease;
-  }
-  a.arcade-cab:hover, a.arcade-cab:focus-visible { transform: translateY(-3px); box-shadow: 0 8px 0 #0a0818, 0 0 38px -4px var(--px-glow), 0 16px 30px rgba(0,0,0,.4); }
-  a.arcade-cab:active { transform: translateY(2px); box-shadow: 0 2px 0 #0a0818, 0 0 20px -6px var(--px-glow); }
-  .arcade-cab__screen {
-    flex: none; width: 128px; height: 48px; border-radius: 7px; overflow: hidden; position: relative;
-    background: linear-gradient(#2a2560, #8a4a78 55%, #0d0e24 56%); box-shadow: 0 0 0 2px #05040f, inset 0 0 0 1px rgba(255,255,255,.08);
-  }
-  .arcade-cab__screen canvas { display: block; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
-  .arcade-cab__screen::after { /* scanlines + glass */
-    content: ""; position: absolute; inset: 0; pointer-events: none;
-    background: repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px), linear-gradient(120deg, rgba(255,255,255,.12), transparent 40%);
-  }
-  .arcade-cab__text { display: grid; gap: 2px; min-width: 0; }
-  .arcade-cab__text small { font-size: 11px; letter-spacing: .1em; color: var(--led); }
-  .arcade-cab__text b { font: 700 19px/1.1 var(--ui); letter-spacing: -.01em; display: flex; align-items: baseline; gap: 8px; }
-  .arcade-cab__text b .kana { font-size: 12px; color: #a9a3cf; letter-spacing: .05em; }
-  .arcade-cab__text .d { font-size: 13.5px; line-height: 1.3; color: #cfc9ec; }
-  .arcade-cab__go {
-    margin-left: auto; flex: none; font-size: 14px; color: var(--led); letter-spacing: .06em;
-    padding: 8px 11px; border-radius: 6px; background: #120c02; border: 1px solid var(--led-dim);
-    text-shadow: 0 0 6px rgba(255,180,58,.6); animation: insertCoin 1.4s steps(2, jump-none) infinite;
-  }
-  @keyframes insertCoin { 50% { opacity: .35; } }
-  .wall-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 2px 2px 0; color: #a3a8b8; font-size: 13.5px; }
-  .wall-foot a { color: #cfd3dd; display: inline-block; padding: 10px 0; }
-  .wall-foot .keys kbd { font: 600 11px/1 var(--ui); border: 1px solid #5a5f70; border-radius: 4px; padding: 2px 6px; color: #cfd3dd; }
-  .seat {
-    height: 46px; margin: 14px calc(-1 * max(3.5vw, 16px)) 0; border-top: 6px solid #9aa1ae;
-    background:
-      repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 2px, transparent 2px 9px),
-      repeating-linear-gradient(0deg, rgba(0,0,0,.12) 0 2px, transparent 2px 7px),
-      linear-gradient(#2e5f7a, #224b61);
-  }
+  .top, .hall__who, .hall__small > p, .foot { transition: opacity .2s ease-out; }
+  .hall-flying :is(.top, .hall__who, .hall__small > p, .foot) { opacity: 0; }
 
-  @media (max-width: 1100px) {
-    .dests { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .dests__bonus { grid-column: auto; }
-    a.arcade-cab { width: 100%; gap: 12px; padding-right: 12px; }
-    .arcade-cab__screen { width: 96px; height: 54px; }
-    .arcade-cab__go, .arcade-cab__text .d { display: none; }
+  @media (min-width: 760px) {
+    /* each aisle's word stands on the floor at the head of its row (hall.js moves it) */
+    .hall-on .hall__aisles { position: static; margin: 0; }
+    .hall-on .hall__aisles a { position: fixed; left: 0; top: 0; z-index: 2; opacity: 0; }
   }
-  @media (max-width: 860px) {
-    .led { min-width: 0; flex: 1; margin-left: 0; height: 50px; padding: 6px 10px; }
-    .led { height: 44px; padding: 0 10px; }
-    .led__row { display: none; }
-    .led__msg { top: 0; bottom: 0; display: flex; align-items: center; font-size: clamp(12.5px, 3.7vw, 15px); left: 10px; right: 10px; }
-    .dest b .kana { display: none; }
-    .dest b { font-size: 15.5px; overflow-wrap: normal; word-break: keep-all; hyphens: none; white-space: nowrap; min-width: 0; }
-    .dest span.d { display: none; }
-    .dest b { grid-row: 1 / 3; align-self: center; }
-    .dest__code { width: 38px; height: 38px; border-width: 3px; font-size: 10px; }
-    a.dest { column-gap: 10px; padding: 12px 14px 12px 12px; align-items: center; }
-    .linebar--home .linebar__brand small { display: none; }
-    .cabin { padding-top: 18px; gap: 16px; }
-    .straps { height: 90px; }
-    .strap:nth-child(n+5) { display: none; }
-    .window { flex: none; height: 54vh; height: 52svh; min-height: 330px; border-width: 10px; border-radius: 24px; }
-    .overlay { top: auto; height: 62%; width: 100%; background: linear-gradient(0deg, rgba(6,8,20,.92) 0%, rgba(6,8,20,.7) 55%, transparent 100%); padding: 22px; }
-    .dests { grid-template-columns: 1fr 1fr; }
-    .dests li.dests__bonus { grid-column: auto; }
-    /* phone: the cabinet is all screen, label on a dark band */
-    a.arcade-cab { padding: 0; gap: 0; overflow: hidden; min-height: 100%; border-radius: 12px; align-items: stretch; }
-    .arcade-cab__screen { position: absolute; inset: 0; width: auto; height: auto; border-radius: 0; box-shadow: none; }
-    .arcade-cab__text { position: relative; z-index: 1; align-self: stretch; align-content: center; width: 100%; padding: 8px 12px;
-      background: linear-gradient(90deg, rgba(10,8,24,.88) 0%, rgba(10,8,24,.6) 62%, rgba(10,8,24,.05) 100%); }
-    .arcade-cab__text b { font-size: 15.5px; }
-    .arcade-cab__text b .kana { display: none; }
-    .arcade-cab__text small { font-size: 10px; }
+  @media (min-width: 760px) and (max-height: 640px) {
+    .hall__who { padding-top: 20px; } .hall__line { font-size: 17px; margin-top: 10px; }
   }
-  @media (max-width: 860px) {
-    /* shorter straps on phones so the rings never sit on the name */
-    .straps { height: 64px; }
-    .strap::before { height: 22px; }
-    .strap::after { width: 20px; height: 20px; border-width: 4px; }
-    .overlay { height: auto; max-height: 100%; padding-top: 64px; }
+  @media (min-width: 760px) and (max-height: 519.9px) {
+    /* a phone on its side: no floor to stand on, so the words stay with the text (hall.js moves them inline, hence !important) */
+    .hall-on .hall__aisles { position: relative; display: flex; flex-wrap: wrap; gap: 0 14px; max-width: 460px; margin-top: 8px; }
+    .hall-on .hall__aisles a { position: static; transform: none !important; opacity: 1 !important; padding: 9px 0; gap: 7px; font-size: 16px; }
+    .hall-on .hall__aisles span { font-size: 12.5px; }
+    .hall__hint { display: none; }
+    .hall__small { padding-top: 4px; }
   }
-  @media (orientation: landscape) and (max-height: 520px) {
-    /* phone on its side: window and stations share the screen */
-    .window { height: 74vh; height: 74svh; min-height: 0; }
-    .overlay { width: 62%; height: 100%; top: 0; padding: 18px 22px; justify-content: flex-end;
-      background: linear-gradient(90deg, rgba(6,8,20,.9) 0%, rgba(6,8,20,.65) 70%, transparent 100%); }
-    .overlay h1 { font-size: clamp(34px, 7vh, 48px); }
-    .overlay p { font-size: 14px; }
-    .straps { display: none; }
-    .dests { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .dests li:last-child { grid-column: auto; }
-  }
-  @media (max-width: 420px) {
-    .linebar--home { gap: 8px; }
-    .linebar--home .linebar__brand b { display: none; }
-    .linebar--home .linebar__menu { padding: 9px 11px; }
-    .dest b { font-size: clamp(14px, 3.9vw, 16px); letter-spacing: -.02em; }
-    .dest span.d { display: none; }
-    a.dest { padding: 12px 10px; column-gap: 8px; }
-    .dest__code { width: 34px; height: 34px; font-size: 9.5px; }
+  @media (max-width: 759.9px) {
+    .hall > canvas { position: absolute; }
+    .hall-on .hall__view { display: block; order: 1; height: clamp(230px, 100svh - 532px, 400px); position: relative; z-index: 1; touch-action: pan-y; }
+    .hall { cursor: auto; }
+    .hall__aisles { transition: opacity .2s ease-out; }
+    .hall-flying .hall__aisles { opacity: 0; }
+    .hall__who { padding-top: 8px; }      /* the name stands on the same line as the two switches */
+    .foot { padding-block: 8px 14px; }
+    .hall__line { font-size: 18px; }
+    .hall__aisles { margin-top: 0; }
+    .hall__aisles a { width: auto; padding: 10px 0; border-top: 1px solid var(--line); font-size: 17px; }
+    /* the hint moves up to the hall it talks about */
+    .hall__small { display: contents; }
+    .hall__hint, .hall__motto { position: relative; z-index: 2; color: var(--ink-2); font-size: 15px; }
+    .hall-on .hall__hint { order: 2; margin: -34px 0 0; padding-bottom: 10px; pointer-events: none; }
+    .hall__aisles { order: 3; border-bottom: 1px solid var(--line); }
+    .hall__motto { order: 4; padding-top: 12px; }
   }
 </style>
-<script src="/assets/skyline.js" defer></script>
-<script src="/assets/line.js" defer></script>
-<script src="/assets/arrival.js?v=202612220330" defer onerror="document.documentElement.classList.remove('arriving')"></script>
-<script>
-  // the route scene: light up the stop the train is passing, count the % ridden
-  window.SX_SCENES = {
-    route: function (p) {
-      var stops = this._s || (this._s = document.querySelectorAll("#route .stop"));
-      var pct = this._p || (this._p = document.querySelector("[data-route-pct]"));
-      var n = stops.length, on = Math.min(n - 1, Math.floor(p * n * 0.999 + 0.0001));
-      for (var i = 0; i < n; i++) stops[i].classList.toggle("on", i <= on);
-      if (pct) pct.textContent = String(Math.round(p * 100)).padStart(3, "0") + "%";
-    }
-  };
-</script>
-<script src="/assets/scroll.js" defer></script>
-<script src="/assets/cursor.js?v=202612111106" defer></script>
+<script src="/assets/dc.js?v=1" defer></script><script src="/assets/hall.js?v=1" defer></script><script src="/assets/cursor.js?v=202612280300" defer></script>
 </head>
-<body class="home" data-station="home">
-<div class="arrival" role="button" tabindex="-1" aria-label="Enter the site">
+<body data-aisle="home">
+<a class="skip" href="#content">skip to content</a>
+<header class="top">
+  <div class="top__tools"><button class="top__k" type="button" data-cmdk aria-label="Open command menu"><kbd>⌘K</kbd></button><button class="top__lights" type="button" data-lights-toggle aria-pressed="false">lights on</button></div>
+</header>
+
+<main id="content" class="hall" data-hall>
   <canvas aria-hidden="true"></canvas>
-  <span class="arrival__name kana" lang="ja" aria-hidden="true">ヒロユキ・セン</span>
-  <span class="arrival__cue" aria-hidden="true">scroll or tap to board<i></i></span>
-</div>
-<div class="sx-progress" aria-hidden="true"><i></i></div>
-<a class="skip" href="#dests">Skip to destinations</a>
-<div class="carriage">
+  <a class="hall__spot" href="/projects/" tabindex="-1" aria-hidden="true"></a>
 
-  <!-- ceiling: brand, line map (= main menu), LED next-stop panel -->
-  <header class="linebar linebar--home">
-    <a class="linebar__brand" href="/hq/" aria-label="Hiroyuki Sen" data-label="駅長室">
-      <span class="roundel" aria-hidden="true">HS</span>
-      <span><b>Hiroyuki Sen</b><small>ヒロユキ・セン</small></span>
-    </a>
-    <nav aria-label="Line map">
-      <ol class="linemap linemap--bonus" id="linemap">
-        <li><a class="stn" href="/about/"><span class="stn__code">HS01</span><span class="stn__en">About</span><span class="stn__ja kana">自己紹介</span></a></li>
-        <li><a class="stn" href="/experience/"><span class="stn__code">HS02</span><span class="stn__en">Experience</span><span class="stn__ja kana">経歴</span></a></li>
-        <li><a class="stn" href="/projects/"><span class="stn__code">HS03</span><span class="stn__en">Projects</span><span class="stn__ja kana">制作</span></a></li>
-        <li><a class="stn" href="/photography/"><span class="stn__code">HS04</span><span class="stn__en">Photography</span><span class="stn__ja kana">写真</span></a></li>
-        <li><a class="stn" href="/contact/"><span class="stn__code">HS05</span><span class="stn__en">Contact</span><span class="stn__ja kana">連絡</span></a></li>
-        <li class="linemap__bonus"><a class="stn stn--bonus" href="/arcade/" data-label="Arcade" aria-label="Arcade, bonus stop: play the pixel street"><span class="stn__code">HS∞</span><span class="stn__en">Arcade</span><span class="stn__ja kana">ゲーム</span></a></li>
-      </ol>
-    </nav>
-    <div class="led" data-led aria-live="off">
-      <div class="led__row"><span>HS · LOCAL</span><span>TOKYO <span data-tokyo-clock>--:--</span></span></div>
-      <div class="led__msg" id="led-main">NEXT · HS01 ABOUT</div>
-      <div class="led__msg"><span class="kana">次は 自己紹介</span></div>
-      <div class="led__msg">KNOW YOU ARE LOVED</div>
-    </div>
-    <button class="linebar__menu" aria-controls="linemap" aria-expanded="false">☰ Line map</button>
-  </header>
-
-  <div class="cabin">
-    <div class="straps" aria-hidden="true">
-      <span class="strap" style="left:6%"></span><span class="strap" style="left:18%"></span>
-      <span class="strap" style="left:30%"></span><span class="strap" style="left:42%"></span>
-      <span class="strap" style="left:54%"></span><span class="strap" style="left:66%"></span>
-      <span class="strap" style="left:78%"></span><span class="strap" style="left:90%"></span>
-    </div>
-
-    <!-- the window: animated Tokyo skyline + who I am -->
-    <section class="window" aria-label="Introduction">
-      <canvas class="window__sky" aria-hidden="true"></canvas>
-      <div class="overlay">
-        <div class="kana-name kana" lang="ja">ヒロユキ・セン</div>
-        <h1>hiroyuki sen</h1>
-        <p>i build data pipelines and machine learning, mostly for energy and climate. born and raised in tokyo, studying data &amp; business analytics at IE University in madrid.</p>
-        <span class="now"><i aria-hidden="true"></i>know you are loved. know it, own it.</span>
-      </div>
-    </section>
-
-    <!-- destinations: the five stations, always visible -->
-    <nav aria-label="Destinations">
-      <ul class="dests" id="dests">
-        <li><a class="dest" href="/about/" data-label="About"><span class="dest__code">HS<br>01</span><b>About <span class="kana" aria-hidden="true">自己紹介</span></b><span class="d">who i am, school, languages</span></a></li>
-        <li><a class="dest" href="/experience/" data-label="Experience"><span class="dest__code">HS<br>02</span><b>Experience <span class="kana" aria-hidden="true">経歴</span></b><span class="d">lab, agency, jobs</span></a></li>
-        <li><a class="dest" href="/projects/" data-label="Projects"><span class="dest__code">HS<br>03</span><b>Projects <span class="kana" aria-hidden="true">制作</span></b><span class="d">kaze, scott summers, rumu</span></a></li>
-        <li><a class="dest" href="/photography/" data-label="Photography"><span class="dest__code">HS<br>04</span><b>Photography <span class="kana" aria-hidden="true">写真</span></b><span class="d">11M+ views on unsplash</span></a></li>
-        <li><a class="dest" href="/contact/" data-label="Contact"><span class="dest__code">HS<br>05</span><b>Contact <span class="kana" aria-hidden="true">連絡</span></b><span class="d">email, linkedin, github</span></a></li>
-        <!-- bonus stop: the arcade (a pixel cabinet, not a sixth ticket) -->
-        <li class="dests__bonus"><a class="arcade-cab" href="/arcade/" data-ride data-label="Arcade">
-          <span class="arcade-cab__screen" aria-hidden="true"><canvas width="64" height="24"></canvas></span>
-          <span class="arcade-cab__text"><small class="led-text">BONUS · HS∞</small><b>Arcade <span class="kana" aria-hidden="true">ゲーム</span></b><span class="d">play the pixel street &amp; ride the line</span></span>
-          <span class="arcade-cab__go led-text" aria-hidden="true">PRESS START ▶</span>
-        </a></li>
-      </ul>
-    </nav>
-
-    <div class="wall-foot">
-      <span class="keys"><span class="kbd-only">pick a stop, or press <kbd>→</kbd> to ride to the next one</span><span class="touch-only">tap a stop to ride there</span></span>
-    </div>
-    <div class="seat" aria-hidden="true"></div>
+  <div class="hall__who">
+    <h1>hiroyuki sen</h1>
+    <p class="hall__line">i build data pipelines and machine learning, mostly for energy and climate.</p>
+    <p class="hall__from">born and raised in tokyo, studying at <a class="out" href="https://www.ie.edu/">IE&nbsp;University</a> in madrid.</p>
   </div>
-</div>
 
-<!-- ================================================================
-     the ride: everything below the carriage moves with the scroll
-     (assets/scroll.js + assets/scroll.css)
-     ================================================================ -->
-<div class="ride" id="ride">
-  <footer class="ride-foot">
-    <span>© 2026 Hiroyuki Sen · ヒロユキ・セン</span>
-    <nav aria-label="Elsewhere">
-      <a href="mailto:senhiroyuki99@gmail.com">email</a>
-      <a href="https://linkedin.com/in/hiroyukisen">LinkedIn</a>
-      <a href="https://github.com/knowyouareloved">GitHub</a>
-      <a href="https://unsplash.com/@hiroyukisenn">Unsplash</a>
-    </nav>
-  </footer>
-</div>
+  <div class="hall__view" aria-hidden="true"></div>
 
-<div class="doors" aria-hidden="true"><i></i><i></i></div>
+  <nav class="hall__aisles" aria-label="Main">
+    <a href="/about/"><span>A</span>about</a>
+    <a href="/experience/"><span>B</span>experience</a>
+    <a href="/projects/"><span>C</span>projects</a>
+    <a href="/photography/"><span>D</span>photography</a>
+    <a href="/contact/"><span>E</span>contact</a>
+  </nav>
 
-<script>
-  // Home-only: the arcade cabinet's little screen. A 64x24 pixel street: dusk
-  // sky, a scrolling city, rails, and a runner hopping barriers for coins.
-  // Drawn on the shared pixel clock (LINE.pixels.onTick, ~8 fps), never its own loop.
-  function arcadePreview() {
-    var cv = document.querySelector(".arcade-cab__screen canvas");
-    if (!cv || !cv.getContext) return;
-    var g = cv.getContext("2d"), W = 64, H = 24;
-    var SKY = ["#2a2560", "#3d2f72", "#5a3a7a", "#8a4a78", "#c25e6e", "#ec8a62"];
-    function h(n) { n = (n * 374761393) | 0; n = (n ^ (n >>> 13)) * 1274126177; return ((n ^ (n >>> 16)) >>> 0) / 4294967296; }
-    function draw(f) {
-      var s = f * 2;                                  // scroll, px
-      for (var y = 0; y < 15; y++) { g.fillStyle = SKY[Math.min(5, (y / 2.6) | 0)]; g.fillRect(0, y, W, 1); }
-      g.fillStyle = "#e8402e"; g.fillRect(46, 9, 5, 4); g.fillRect(45, 10, 7, 2); // low sun
-      for (var x = 0; x < W; x++) {                   // far city, half speed
-        var c = ((x + (s >> 1)) / 5) | 0, bh = 3 + ((h(c) * 6) | 0);
-        g.fillStyle = "#2b2150"; g.fillRect(x, 15 - bh, 1, bh);
-      }
-      for (x = 0; x < W; x++) {                       // near city, full speed
-        var c2 = ((x + s) / 4) | 0, bh2 = 2 + ((h(c2 + 99) * 5) | 0);
-        g.fillStyle = "#16122f"; g.fillRect(x, 17 - bh2, 1, bh2);
-        if (h(c2 * 7 + ((x + s) & 3)) > .86 && bh2 > 3) { g.fillStyle = "#ffcf7a"; g.fillRect(x, 17 - bh2 + 2, 1, 1); }
-      }
-      g.fillStyle = "#0d0e24"; g.fillRect(0, 17, W, 7); // trackbed
-      g.fillStyle = "#3a3157"; for (x = -(s % 4); x < W; x += 4) g.fillRect(x, 21, 2, 2); // sleepers
-      g.fillStyle = "#9aa3b5"; g.fillRect(0, 20, W, 1);
-      // barriers + coins every 32 px; the runner hops when one comes close
-      var jump = 0;
-      for (var k = -1; k < 3; k++) {
-        var bx = k * 32 + 40 - (s % 32);
-        g.fillStyle = "#e0452b"; g.fillRect(bx, 16, 4, 1); g.fillStyle = "#f4f1ea"; g.fillRect(bx, 17, 4, 1);
-        g.fillStyle = "#e0452b"; g.fillRect(bx, 18, 1, 2); g.fillRect(bx + 3, 18, 1, 2);
-        if (((f >> 1) + k) % 2) { g.fillStyle = "#ffb43a"; g.fillRect(bx + 1, 10, 2, 2); }
-        var d = bx - 14;                              // runner stands at x 14..17
-        if (d > -6 && d < 8) jump = Math.max(jump, Math.round(5 * Math.sin(Math.PI * (8 - d) / 14)));
-      }
-      var ry = 14 - jump, leg = f % 2;
-      g.fillStyle = "#ffd9b8"; g.fillRect(15, ry, 2, 2);                 // head
-      g.fillStyle = "#36e0ff"; g.fillRect(14, ry + 2, 4, 3);              // hoodie
-      g.fillStyle = "#f4f1ea"; g.fillRect(leg ? 14 : 15, ry + 5, 1, 1); g.fillRect(leg ? 17 : 16, ry + 5, 1, 1); // legs
-    }
-    draw(window.LINE && LINE.pixels ? LINE.pixels.frame() : 0);
-    if (window.LINE && LINE.pixels) LINE.pixels.onTick(draw);
-  }
+  <div class="hall__small">
+    <p class="hall__hint">open any rack</p>
+    <p class="hall__motto">know you are loved. know it, own it.</p>
+  </div>
+</main>
 
-  // Home-only: drive the window skyline and brake on departure.
-  window.addEventListener("DOMContentLoaded", function () {
-    arcadePreview();
-    var c = document.querySelector(".window__sky");
-    if (!c || !window.Skyline) return;
-    var ride = window.Skyline.mount(c, { mode: "full", speed: 1, seed: 7 });
-    window.homeRide = ride;
-    document.body.dataset.phase = ride.phase;
-    if (window.LINE) window.LINE.onDepart(function (label) {
-      var led = document.querySelector("[data-led]");
-      if (led) {
-        led.querySelectorAll(".led__msg").forEach(function (m) { m.classList.remove("on"); });
-        var m = document.getElementById("led-main");
-        m.textContent = "ARRIVING · " + String(label || "").toUpperCase();
-        m.classList.add("on");
-      }
-      ride.setSpeed(0, 850);
-      return 820;
-    });
-    // back button restores this page from cache: start moving again, reset the panel
-    window.addEventListener("pageshow", function (e) {
-      if (!e.persisted) return;
-      ride.setSpeed(1, 600);
-      var m = document.getElementById("led-main");
-      if (m) m.textContent = "NEXT · HS01 ABOUT";
-    });
-  });
-</script>
+<footer class="foot">
+  <div class="foot__links"><a href="mailto:senhiroyuki99@gmail.com">email</a><a href="https://linkedin.com/in/hiroyukisen" target="_blank" rel="noopener">linkedin</a><a href="https://github.com/knowyouareloved" target="_blank" rel="noopener">github</a><a href="https://unsplash.com/@hiroyukisenn" target="_blank" rel="noopener">unsplash</a></div>
+  <div class="foot__time"><span>tokyo <time data-clock="Asia/Tokyo"></time></span><span>madrid <time data-clock="Europe/Madrid"></time></span></div>
+</footer>
 </body>
 </html>

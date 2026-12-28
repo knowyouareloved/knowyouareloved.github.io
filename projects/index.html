@@ -1,202 +1,111 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<!-- generated from the about/ station template (phase 2B). edit content, keep the chrome identical. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Projects · Hiroyuki Sen</title>
-<meta name="description" content="Projects by Hiroyuki Sen: kaze (solar curtailment forecasting), spendscape, rumu (a private texting coach), tokyo comps (a pipeline for Japanese annual reports), and IE University coursework.">
-<meta property="og:title" content="Projects · Hiroyuki Sen">
-<meta property="og:description" content="Projects by Hiroyuki Sen: kaze (solar curtailment forecasting), spendscape, rumu (a private texting coach), tokyo comps (a pipeline for Japanese annual reports), and IE University coursework.">
+<title>projects · hiroyuki sen</title>
+<meta name="description" content="things i've built: kaze (when japan switches off its solar power), scott summers, spendscape, tokyo comps, rumu, fuji clear sky, and team projects from IE University.">
+<meta property="og:title" content="projects · hiroyuki sen">
+<meta property="og:description" content="things i've built: kaze (when japan switches off its solar power), scott summers, spendscape, tokyo comps, rumu, fuji clear sky, and team projects from IE University.">
 <meta property="og:url" content="https://hiroyukisen.com/projects/">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://hiroyukisen.com/assets/og.png">
-<meta property="og:image:alt" content="Hiroyuki Sen: data engineering × machine learning">
-<meta name="theme-color" content="#0b0e1f">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='white' stroke='%23ec8a62' stroke-width='6'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="/assets/site.css">
-<link rel="stylesheet" href="/assets/scroll.css">
-<script src="/assets/skyline.js" defer></script>
-<script src="/assets/line.js" defer></script>
-<script src="/assets/scroll.js" defer></script>
-<style>.kaze-rotor { animation: kazeSpin 6s linear infinite; } @keyframes kazeSpin { to { transform: rotate(360deg); } } @media (prefers-reduced-motion: reduce) { .kaze-rotor { animation: none; } }</style>
-<script src="/assets/cursor.js?v=202612111106" defer></script>
+<meta property="og:image" content="https://hiroyukisen.com/assets/og.png?v=2">
+<meta property="og:image:alt" content="a dark hall of storage racks drawn in thin lines, one aisle lit. hiroyuki sen: i build data pipelines and machine learning, mostly for energy and climate.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a0c0f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='2' fill='%230a0c0f'/%3E%3Cpath d='M6 7h20v18H6zM6 13h20M6 19h20' fill='none' stroke='%2398a1ad' stroke-width='2'/%3E%3Crect x='20' y='20.5' width='3.5' height='3.5' fill='%23ffb43a'/%3E%3C/svg%3E">
+<script>try{if(localStorage.getItem("hs.lights")==="on")document.documentElement.dataset.lights="on"}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+JP:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/dc.css?v=1">
+<style>
+.rows.first { margin-top: clamp(40px, 6vh, 60px); }
+.row { padding: 26px 0; }
+.row [lang="ja"] { color: var(--ink-2); }
+.row .links { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 8px; font-size: 15px; color: var(--ink); }
+.row__side [data-repo] { display: block; }
+.unit { border-bottom: 1px solid var(--line); }
+.unit > .row { border-bottom: 0; padding-bottom: 22px; }
+.inside { margin: 0 0 26px 64px; padding-left: 20px; border-top: 0; border-left: 1px solid var(--line-2); }   /* these two live inside C2 */
+.inside > .row { padding: 18px 0; }
+.inside > .row:first-child { padding-top: 0; }
+.inside > .row:last-child { padding-bottom: 0; }
+@media (max-width: 560px) {
+  .inside { margin-left: 0; padding-left: 14px; }
+  .row__side { margin-top: 10px; }
+  .row__side:empty { display: none; }
+  .row__side [data-repo] { display: inline; margin-left: 1.2em; }
+}
+</style>
+<script src="/assets/dc.js?v=1" defer></script>
+<script src="/assets/cursor.js?v=202612280300" defer></script>
 </head>
-<body class="station" data-station="projects">
-<div class="sx-progress" aria-hidden="true"><i></i></div>
-<a class="skip" href="#content">Skip to content</a>
-
-<header class="linebar">
-  <a class="linebar__brand" href="/" aria-label="Hiroyuki Sen, home">
-    <span class="roundel" aria-hidden="true">HS</span>
-    <span><b>Hiroyuki Sen</b><small>ヒロユキ・セン</small></span>
-  </a>
-  <nav aria-label="Line map">
-    <ol class="linemap linemap--bonus" id="linemap">
-      <li><a class="stn" href="/about/"><span class="stn__code">HS01</span><span class="stn__en">About</span><span class="stn__ja kana">自己紹介</span></a></li>
-      <li><a class="stn" href="/experience/"><span class="stn__code">HS02</span><span class="stn__en">Experience</span><span class="stn__ja kana">経歴</span></a></li>
-      <li><a class="stn" href="/projects/"><span class="stn__code">HS03</span><span class="stn__en">Projects</span><span class="stn__ja kana">制作</span></a></li>
-      <li><a class="stn" href="/photography/"><span class="stn__code">HS04</span><span class="stn__en">Photography</span><span class="stn__ja kana">写真</span></a></li>
-      <li><a class="stn" href="/contact/"><span class="stn__code">HS05</span><span class="stn__en">Contact</span><span class="stn__ja kana">連絡</span></a></li>
-      <li class="linemap__bonus"><a class="stn stn--bonus" href="/arcade/" data-label="Arcade" aria-label="Arcade, bonus stop: play the pixel street"><span class="stn__code">HS∞</span><span class="stn__en">Arcade</span><span class="stn__ja kana">ゲーム</span></a></li>
-    </ol>
-  </nav>
-  <button class="linebar__menu" aria-controls="linemap" aria-expanded="false">☰ Line map</button>
+<body data-aisle="c">
+<a class="skip" href="#content">skip to content</a>
+<header class="top">
+  <a class="top__name" href="/">hiroyuki sen</a>
+  <nav class="top__nav" aria-label="Main"><a href="/about/">about</a><a href="/experience/">experience</a><a href="/projects/">projects</a><a href="/photography/">photography</a><a href="/contact/">contact</a></nav>
+  <div class="top__tools"><button class="top__k" type="button" data-cmdk aria-label="Open command menu"><kbd>⌘K</kbd></button><button class="top__lights" type="button" data-lights-toggle aria-pressed="false">lights on</button></div>
 </header>
-
-<div class="band">
-  <canvas class="band__sky" aria-hidden="true"></canvas>
-  <div class="sign" aria-label="Station HS03, Projects">
-    <a class="sign__prev" href="/experience/"><small>← from</small><b>Experience</b></a>
-    <div class="sign__main">
-      <span class="sign__code">HS<br>03</span>
-      <span class="sign__ja kana" lang="ja" aria-hidden="true">制作</span>
-      <span class="sign__en">Projects</span>
-    </div>
-    <a class="sign__next" href="/photography/"><small>next →</small><b>Photography</b></a>
-    <span class="sign__bar" aria-hidden="true"></span>
-  </div>
-</div>
-
-<main class="platform platform--wide" id="content">
+<main id="content" class="page">
 <h1>things i've built.</h1>
-<p class="platform__lead">three lines run through this station: environment data, data tools, and team projects from IE. most cards open a case study with how it works and why i built it that way.</p>
-
-<section class="pgroup" aria-labelledby="g-env">
-  <h2 class="block__title" id="g-env">Environment data</h2>
-  <p class="pgroup__intro">where i'm heading: data pipelines and machine learning at scale, pointed at energy and climate, built in public.</p>
-  <div class="pgrid">
-<a class="pcard pcard--flagship" href="/kaze/">
-  <div class="pcard__viz"><svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" shape-rendering="crispEdges"><rect x="0" y="150" width="400" height="20" fill="#141938"/><rect x="78" y="58" width="6" height="92" fill="#e9ebef"/><g class="kaze-rotor" style="transform-origin:81px 58px"><rect x="79" y="12" width="4" height="46" fill="#f4f1ea"/><rect x="79" y="12" width="4" height="46" fill="#f4f1ea" transform="rotate(120 81 58)"/><rect x="79" y="12" width="4" height="46" fill="#f4f1ea" transform="rotate(240 81 58)"/></g><rect x="77" y="54" width="8" height="8" fill="#ffb43a"/><rect x="196" y="120" width="16" height="30" fill="#2a3266"/><rect x="220" y="106" width="16" height="44" fill="#2a3266"/><rect x="244" y="110" width="16" height="40" fill="#3b4580"/><rect x="268" y="88" width="16" height="62" fill="#3b4580"/><rect x="292" y="92" width="16" height="58" fill="#5a3a7a"/><rect x="316" y="66" width="16" height="84" fill="#a0527c"/><rect x="340" y="54" width="16" height="96" fill="#ec8a62"/><text x="300" y="40" fill="#e0452b" font-size="34" font-weight="900" font-family="Noto Sans JP, sans-serif" opacity=".9">風</text></svg></div>
-  <div class="pcard__body">
-    <span class="badge-led">FLAGSHIP · BUILDING NOW</span>
-    <span class="pcard__code"><i></i>HS03-1 · environment data</span>
-    <h3 class="pcard__title">kaze <span class="kana">風</span></h3>
-    <p class="pcard__line">on sunny days japan switches solar farms off because the grid can't take the power. a 60-day open build toward a live nightly forecast of tomorrow's solar power and the chance it gets switched off, with honest backtests and probability ranges.</p>
-    <div class="card__tags"><span class="tag">Python</span><span class="tag">SQL (DuckDB)</span><span class="tag">Parquet</span><span class="tag">data contracts</span><span class="tag">GitHub Actions</span></div>
-    <span class="pcard__go">ride to the live page</span>
-  </div>
-</a>
-  </div>
-</section>
-
-<section class="pgroup" aria-labelledby="g-data">
-  <h2 class="block__title" id="g-data">Data tools</h2>
-  <p class="pgroup__intro">pipelines and small tools that turn messy real-world data into something you can act on.</p>
-  <div class="pgrid">
-<a class="pcard" href="/Scott-Summers/" data-label="scott summers" style="--accent:#ffb43a">
-  <div class="pcard__viz"><svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><g stroke="#2a3266" stroke-width="1"><line x1="20" y1="140" x2="380" y2="140"/><line x1="220" y1="24" x2="220" y2="140" stroke-dasharray="3 4"/></g><path d="M220 86 L380 46 L380 126 Z" fill="#553a86" opacity=".55"/><path d="M220 86 L380 64 L380 106 Z" fill="#b0587a" opacity=".6"/><polyline points="20,118 46,110 72,112 98,100 124,104 150,94 176,96 202,88 220,86" fill="none" stroke="#f4f1ea" stroke-width="2.4"/><line x1="220" y1="86" x2="380" y2="84" stroke="#ffb43a" stroke-width="2" stroke-dasharray="6 5"/><text x="228" y="22" fill="#b9bccd" font-size="10" font-family="Space Grotesk, sans-serif">locked before the outcome</text><text x="20" y="160" fill="#ffb43a" font-size="10" font-family="DotGothic16, monospace">model vs simple rule · 136 companies</text></svg></div>
-  <div class="pcard__body">
-    <span class="pcard__code"><i></i>HS03-2 · forecasting</span>
-    <h3 class="pcard__title">scott summers</h3>
-    <p class="pcard__line">can a model forecast a japanese company's sales better than simple arithmetic? i wrote the test down first, then ran it on ten years of filings by 136 companies. it couldn't show that it can, and the site says so. spendscape and tokyo comps now live inside it.</p>
-    <div class="card__tags"><span class="tag">Python</span><span class="tag">EDINET / XBRL</span><span class="tag">registered back-tests</span><span class="tag">Bayesian sampler</span><span class="tag">JavaScript</span></div>
-    <span class="pcard__go">ride to the live site</span>
-  </div>
-</a>
-<a class="pcard" href="/projects/spendscape/" data-ride data-label="spendscape">
-  <div class="pcard__viz"><svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><rect x="22.0" y="32.0" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="22.0" y="45.4" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="22.0" y="58.8" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="22.0" y="72.2" width="10.5" height="10.5" rx="2" fill="#b0587a"/><rect x="22.0" y="85.6" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="22.0" y="99.0" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="22.0" y="112.4" width="10.5" height="10.5" rx="2" fill="#b0587a"/><rect x="35.4" y="32.0" width="10.5" height="10.5" rx="2" fill="#ec8a62"/><rect x="35.4" y="45.4" width="10.5" height="10.5" rx="2" fill="#ffb43a"/><rect x="35.4" y="58.8" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="35.4" y="72.2" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="35.4" y="85.6" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="35.4" y="99.0" width="10.5" height="10.5" rx="2" fill="#b0587a"/><rect x="35.4" y="112.4" width="10.5" height="10.5" rx="2" fill="#b0587a"/><rect x="48.8" y="32.0" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="48.8" y="45.4" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="48.8" y="58.8" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="48.8" y="72.2" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="48.8" y="85.6" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="48.8" y="99.0" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="48.8" y="112.4" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="62.2" y="32.0" width="10.5" height="10.5" rx="2" fill="#b0587a"/><rect x="62.2" y="45.4" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="62.2" y="58.8" width="10.5" height="10.5" rx="2" fill="#b0587a"/><rect x="62.2" y="72.2" width="10.5" height="10.5" rx="2" fill="#b0587a"/><rect x="62.2" y="85.6" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="62.2" y="99.0" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="62.2" y="112.4" width="10.5" height="10.5" rx="2" fill="#b0587a"/><rect x="75.6" y="32.0" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="75.6" y="45.4" width="10.5" height="10.5" rx="2" fill="#ec8a62"/><rect x="75.6" y="58.8" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="75.6" y="72.2" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="75.6" y="85.6" width="10.5" height="10.5" rx="2" fill="#ffb43a"/><rect x="75.6" y="99.0" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="75.6" y="112.4" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="89.0" y="32.0" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="89.0" y="45.4" width="10.5" height="10.5" rx="2" fill="#b0587a"/><rect x="89.0" y="58.8" width="10.5" height="10.5" rx="2" fill="#b0587a"/><rect x="89.0" y="72.2" width="10.5" height="10.5" rx="2" fill="#ec8a62"/><rect x="89.0" y="85.6" width="10.5" height="10.5" rx="2" fill="#b0587a"/><rect x="89.0" y="99.0" width="10.5" height="10.5" rx="2" fill="#ec8a62"/><rect x="89.0" y="112.4" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="102.4" y="32.0" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="102.4" y="45.4" width="10.5" height="10.5" rx="2" fill="#b0587a"/><rect x="102.4" y="58.8" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="102.4" y="72.2" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="102.4" y="85.6" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="102.4" y="99.0" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="102.4" y="112.4" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="115.8" y="32.0" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="115.8" y="45.4" width="10.5" height="10.5" rx="2" fill="#b0587a"/><rect x="115.8" y="58.8" width="10.5" height="10.5" rx="2" fill="#ec8a62"/><rect x="115.8" y="72.2" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="115.8" y="85.6" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="115.8" y="99.0" width="10.5" height="10.5" rx="2" fill="#ec8a62"/><rect x="115.8" y="112.4" width="10.5" height="10.5" rx="2" fill="#b0587a"/><rect x="129.2" y="32.0" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="129.2" y="45.4" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="129.2" y="58.8" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="129.2" y="72.2" width="10.5" height="10.5" rx="2" fill="#ec8a62"/><rect x="129.2" y="85.6" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="129.2" y="99.0" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="129.2" y="112.4" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="142.6" y="32.0" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="142.6" y="45.4" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="142.6" y="58.8" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="142.6" y="72.2" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="142.6" y="85.6" width="10.5" height="10.5" rx="2" fill="#b0587a"/><rect x="142.6" y="99.0" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="142.6" y="112.4" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="156.0" y="32.0" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="156.0" y="45.4" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="156.0" y="58.8" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="156.0" y="72.2" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="156.0" y="85.6" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="156.0" y="99.0" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="156.0" y="112.4" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="169.4" y="32.0" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="169.4" y="45.4" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="169.4" y="58.8" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="169.4" y="72.2" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="169.4" y="85.6" width="10.5" height="10.5" rx="2" fill="#b0587a"/><rect x="169.4" y="99.0" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="169.4" y="112.4" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="182.8" y="32.0" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="182.8" y="45.4" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="182.8" y="58.8" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="182.8" y="72.2" width="10.5" height="10.5" rx="2" fill="#ec8a62"/><rect x="182.8" y="85.6" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="182.8" y="99.0" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="182.8" y="112.4" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="196.2" y="32.0" width="10.5" height="10.5" rx="2" fill="#b0587a"/><rect x="196.2" y="45.4" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="196.2" y="58.8" width="10.5" height="10.5" rx="2" fill="#b0587a"/><rect x="196.2" y="72.2" width="10.5" height="10.5" rx="2" fill="#b0587a"/><rect x="196.2" y="85.6" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="196.2" y="99.0" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="196.2" y="112.4" width="10.5" height="10.5" rx="2" fill="#b0587a"/><rect x="209.6" y="32.0" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="209.6" y="45.4" width="10.5" height="10.5" rx="2" fill="#b0587a"/><rect x="209.6" y="58.8" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="209.6" y="72.2" width="10.5" height="10.5" rx="2" fill="#b0587a"/><rect x="209.6" y="85.6" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="209.6" y="99.0" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="209.6" y="112.4" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="223.0" y="32.0" width="10.5" height="10.5" rx="2" fill="#b0587a"/><rect x="223.0" y="45.4" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="223.0" y="58.8" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="223.0" y="72.2" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="223.0" y="85.6" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="223.0" y="99.0" width="10.5" height="10.5" rx="2" fill="#ec8a62"/><rect x="223.0" y="112.4" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="236.4" y="32.0" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="236.4" y="45.4" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="236.4" y="58.8" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="236.4" y="72.2" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="236.4" y="85.6" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="236.4" y="99.0" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="236.4" y="112.4" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="249.8" y="32.0" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="249.8" y="45.4" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="249.8" y="58.8" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="249.8" y="72.2" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="249.8" y="85.6" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="249.8" y="99.0" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="249.8" y="112.4" width="10.5" height="10.5" rx="2" fill="#b0587a"/><rect x="263.2" y="32.0" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="263.2" y="45.4" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="263.2" y="58.8" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="263.2" y="72.2" width="10.5" height="10.5" rx="2" fill="#ec8a62"/><rect x="263.2" y="85.6" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="263.2" y="99.0" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="263.2" y="112.4" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="276.6" y="32.0" width="10.5" height="10.5" rx="2" fill="#b0587a"/><rect x="276.6" y="45.4" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="276.6" y="58.8" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="276.6" y="72.2" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="276.6" y="85.6" width="10.5" height="10.5" rx="2" fill="#ec8a62"/><rect x="276.6" y="99.0" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="276.6" y="112.4" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="290.0" y="32.0" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="290.0" y="45.4" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="290.0" y="58.8" width="10.5" height="10.5" rx="2" fill="#b0587a"/><rect x="290.0" y="72.2" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="290.0" y="85.6" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="290.0" y="99.0" width="10.5" height="10.5" rx="2" fill="#ec8a62"/><rect x="290.0" y="112.4" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="303.4" y="32.0" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="303.4" y="45.4" width="10.5" height="10.5" rx="2" fill="#ffb43a"/><rect x="303.4" y="58.8" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="303.4" y="72.2" width="10.5" height="10.5" rx="2" fill="#ffb43a"/><rect x="303.4" y="85.6" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="303.4" y="99.0" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="303.4" y="112.4" width="10.5" height="10.5" rx="2" fill="#b0587a"/><rect x="316.8" y="32.0" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="316.8" y="45.4" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="316.8" y="58.8" width="10.5" height="10.5" rx="2" fill="#b0587a"/><rect x="316.8" y="72.2" width="10.5" height="10.5" rx="2" fill="#ffb43a"/><rect x="316.8" y="85.6" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="316.8" y="99.0" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="316.8" y="112.4" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="330.2" y="32.0" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="330.2" y="45.4" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="330.2" y="58.8" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="330.2" y="72.2" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="330.2" y="85.6" width="10.5" height="10.5" rx="2" fill="#ec8a62"/><rect x="330.2" y="99.0" width="10.5" height="10.5" rx="2" fill="#b0587a"/><rect x="330.2" y="112.4" width="10.5" height="10.5" rx="2" fill="#b0587a"/><rect x="343.6" y="32.0" width="10.5" height="10.5" rx="2" fill="#b0587a"/><rect x="343.6" y="45.4" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="343.6" y="58.8" width="10.5" height="10.5" rx="2" fill="#ec8a62"/><rect x="343.6" y="72.2" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="343.6" y="85.6" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="343.6" y="99.0" width="10.5" height="10.5" rx="2" fill="#553a86"/><rect x="343.6" y="112.4" width="10.5" height="10.5" rx="2" fill="#b0587a"/><rect x="357.0" y="32.0" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="357.0" y="45.4" width="10.5" height="10.5" rx="2" fill="#1f2650"/><rect x="357.0" y="58.8" width="10.5" height="10.5" rx="2" fill="#ec8a62"/><rect x="357.0" y="72.2" width="10.5" height="10.5" rx="2" fill="#ec8a62"/><rect x="357.0" y="85.6" width="10.5" height="10.5" rx="2" fill="#ec8a62"/><rect x="357.0" y="99.0" width="10.5" height="10.5" rx="2" fill="#b0587a"/><rect x="357.0" y="112.4" width="10.5" height="10.5" rx="2" fill="#b0587a"/><text x="22" y="140" fill="#b9bccd" font-size="10" font-family="Space Grotesk, sans-serif">jan</text><text x="345" y="140" fill="#b9bccd" font-size="10" font-family="Space Grotesk, sans-serif">dec</text><text x="22" y="158" fill="#ffb43a" font-size="10" font-family="DotGothic16, monospace">▲ unusual charge</text></svg></div>
-  <div class="pcard__body">
-    
-    <span class="pcard__code"><i></i>HS03-3 · inside scott summers</span>
-    <h3 class="pcard__title">spendscape</h3>
-    <p class="pcard__line">a small data engine in a browser tab: import overlapping bank exports into one ledger where every row is accounted for and every number can show its rows.</p>
-    <div class="card__tags"><span class="tag">JavaScript</span><span class="tag">zero deps</span><span class="tag">columnar engine</span><span class="tag">Web Worker</span></div>
-    <span class="pcard__go">ride to the case study</span>
-  </div>
-</a>
-<a class="pcard" href="/projects/tokyo-comps/" data-ride data-label="tokyo comps">
-  <div class="pcard__viz"><svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><g font-family="Space Grotesk, sans-serif" font-size="10" fill="#b9bccd"><rect x="20" y="40" width="96" height="70" rx="6" fill="none" stroke="#3b4580"/><text x="32" y="62">EDINET</text><text x="32" y="78">annual reports</text><text x="32" y="94">×136 · XBRL</text><rect x="152" y="40" width="96" height="70" rx="6" fill="none" stroke="#3b4580"/><text x="164" y="62">map</text><text x="164" y="78">J-GAAP · IFRS</text><text x="164" y="94">US GAAP</text><rect x="284" y="40" width="96" height="70" rx="6" fill="none" stroke="#ec8a62"/><text x="296" y="62" fill="#f4f1ea">one dataset</text><text x="296" y="78">every figure</text><text x="296" y="94">traceable</text></g><line x1="118" y1="75" x2="150" y2="75" stroke="#ffb43a" stroke-width="2"/><line x1="250" y1="75" x2="282" y2="75" stroke="#ffb43a" stroke-width="2"/><text x="20" y="140" fill="#ffb43a" font-size="10" font-family="DotGothic16, monospace">↻ every figure opens its filing</text><text x="350" y="160" fill="#e0452b" font-size="22" font-weight="900" font-family="Noto Sans JP, sans-serif" opacity=".9">東</text></svg></div>
-  <div class="pcard__body">
-    
-    <span class="pcard__code"><i></i>HS03-4 · inside scott summers</span>
-    <h3 class="pcard__title">tokyo comps</h3>
-    <p class="pcard__line">a python pipeline over EDINET's XBRL filings: three accounting standards mapped to one dataset, 1,612 annual and 3,459 in-year reports, every figure traceable to its filing.</p>
-    <div class="card__tags"><span class="tag">Python</span><span class="tag">EDINET / XBRL</span><span class="tag">GitHub Actions</span><span class="tag">JS</span><span class="tag">EN / JA</span></div>
-    <span class="pcard__go">ride to the case study</span>
-  </div>
-</a>
-
-<a class="pcard" href="/projects/rumu/" data-ride data-label="rumu" style="--accent:#5b8cff">
-  <div class="pcard__viz"><svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><rect class="viz-pulse" style="animation-delay:0s" x="26" y="30" width="150" height="17" rx="8.5" fill="#2a3266"/><rect class="viz-pulse" style="animation-delay:0.4s" x="254" y="54" width="120" height="17" rx="8.5" fill="#3f6f1f"/><text x="344" y="66.5" fill="#ec8a62" font-size="10" font-family="Space Grotesk, sans-serif">✓✓</text><rect class="viz-pulse" style="animation-delay:0.8s" x="284" y="76" width="90" height="17" rx="8.5" fill="#3f6f1f"/><text x="344" y="88.5" fill="#ec8a62" font-size="10" font-family="Space Grotesk, sans-serif">✓✓</text><rect class="viz-pulse" style="animation-delay:1.2s" x="26" y="100" width="170" height="17" rx="8.5" fill="#2a3266"/><rect class="viz-pulse" style="animation-delay:1.6s" x="234" y="124" width="140" height="17" rx="8.5" fill="#3f6f1f"/><text x="344" y="136.5" fill="#ec8a62" font-size="10" font-family="Space Grotesk, sans-serif">✓✓</text><text x="26" y="160" fill="#b9bccd" font-size="10" font-family="Space Grotesk, sans-serif">share of voice · who texts first · streaks</text><text x="300" y="24" fill="#e0452b" font-size="16" font-weight="900" font-family="Noto Sans JP, sans-serif" opacity=".9">既読</text></svg></div>
-  <div class="pcard__body">
-    
-    <span class="pcard__code"><i></i>HS03-5 · data tool</span>
-    <h3 class="pcard__title">rumu</h3>
-    <p class="pcard__line">a private texting coach that knows your actual chat. it reads a whatsapp, LINE, instagram or telegram export on your own device, gives an honest read of it, and drafts replies that sound like you. when someone has said no, it won't draft.</p>
-    <div class="card__tags"><span class="tag">TypeScript</span><span class="tag">React</span><span class="tag">offline web app</span><span class="tag">privacy tests</span><span class="tag">EN · ES · JA</span></div>
-    <span class="pcard__go">ride to the case study</span>
-  </div>
-</a>
-
-<a class="pcard" href="https://github.com/knowyouareloved/fuji-clear-sky" target="_blank" rel="noopener" data-label="fuji clear sky" style="--accent:#8fb6ff">
-  <div class="pcard__viz"><svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" shape-rendering="crispEdges"><rect x="0" y="150" width="400" height="20" fill="#141938"/><polygon points="120,150 200,48 280,150" fill="#3b4580"/><polygon points="176,79 200,48 224,79 212,74 200,82 188,74" fill="#f4f1ea"/><g fill="#2a3266"><rect x="40" y="34" width="44" height="10"/><rect x="52" y="26" width="24" height="8"/><rect x="300" y="40" width="54" height="10"/><rect x="312" y="32" width="30" height="8"/></g><g font-family="DotGothic16, monospace" font-size="10"><text x="20" y="166" fill="#ffb43a">F1 0.459 vs 0.358 for "tomorrow = today"</text></g></svg></div>
-  <div class="pcard__body">
-    <span class="pcard__code"><i></i>HS03-6 · saturday experiment</span>
-    <h3 class="pcard__title">fuji clear sky</h3>
-    <p class="pcard__line">can today's weather at lake kawaguchiko predict a clear view of fuji tomorrow? ten years of weather, a time-based split, every run tracked. the class-weighted model beat "tomorrow = today"; a random forest didn't add anything.</p>
-    <div class="card__tags"><span class="tag">Python</span><span class="tag">scikit-learn</span><span class="tag">MLflow</span><span class="tag">GitHub Actions</span></div>
-    <span class="pcard__go">ride to the code ↗</span>
-  </div>
-</a>
-  </div>
-</section>
-
-<section class="pgroup" aria-labelledby="g-uni">
-  <h2 class="block__title" id="g-uni">Coursework at IE</h2>
-  <p class="pgroup__intro">team projects from the dual degree. no public links, but the case study page explains what we built.</p>
-  <div class="pgrid pgrid--three">
-<a class="pcard" href="/projects/coursework/#football" data-ride data-label="football analytics on nosql" style="--accent:#5b8cff">
-  <div class="pcard__viz"><svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><rect x="14" y="14" width="372" height="142" rx="10" fill="none" stroke="#553a86" stroke-width="2"/><line x1="200" y1="14" x2="200" y2="156" stroke="#553a86" stroke-width="2"/><circle cx="200" cy="85" r="22" fill="none" stroke="#553a86" stroke-width="2"/><line x1="70" y1="60" x2="150" y2="40" stroke="#5b8cff" stroke-width="1.6" opacity=".8"/><line x1="150" y1="40" x2="230" y2="70" stroke="#5b8cff" stroke-width="1.6" opacity=".8"/><line x1="230" y1="70" x2="310" y2="45" stroke="#5b8cff" stroke-width="1.6" opacity=".8"/><line x1="70" y1="60" x2="110" y2="120" stroke="#5b8cff" stroke-width="1.6" opacity=".8"/><line x1="110" y1="120" x2="200" y2="125" stroke="#5b8cff" stroke-width="1.6" opacity=".8"/><line x1="200" y1="125" x2="290" y2="115" stroke="#5b8cff" stroke-width="1.6" opacity=".8"/><line x1="230" y1="70" x2="200" y2="125" stroke="#5b8cff" stroke-width="1.6" opacity=".8"/><line x1="150" y1="40" x2="200" y2="125" stroke="#5b8cff" stroke-width="1.6" opacity=".8"/><line x1="310" y1="45" x2="290" y2="115" stroke="#5b8cff" stroke-width="1.6" opacity=".8"/><circle class="viz-pulse" style="animation-delay:0.00s" cx="70" cy="60" r="7" fill="#ec8a62" stroke="#0d1129" stroke-width="2"/><circle class="viz-pulse" style="animation-delay:0.25s" cx="150" cy="40" r="7" fill="#ec8a62" stroke="#0d1129" stroke-width="2"/><circle class="viz-pulse" style="animation-delay:0.50s" cx="230" cy="70" r="7" fill="#ec8a62" stroke="#0d1129" stroke-width="2"/><circle class="viz-pulse" style="animation-delay:0.75s" cx="310" cy="45" r="7" fill="#ec8a62" stroke="#0d1129" stroke-width="2"/><circle class="viz-pulse" style="animation-delay:1.00s" cx="110" cy="120" r="7" fill="#ec8a62" stroke="#0d1129" stroke-width="2"/><circle class="viz-pulse" style="animation-delay:1.25s" cx="200" cy="125" r="7" fill="#ec8a62" stroke="#0d1129" stroke-width="2"/><circle class="viz-pulse" style="animation-delay:1.50s" cx="290" cy="115" r="7" fill="#ec8a62" stroke="#0d1129" stroke-width="2"/></svg></div>
-  <div class="pcard__body">
-    
-    <span class="pcard__code"><i></i>HS03-7 · coursework</span>
-    <h3 class="pcard__title">football analytics on nosql</h3>
-    <p class="pcard__line">a football analytics platform across three databases: mongodb, neo4j and redis. presented with a live demo.</p>
-    <div class="card__tags"><span class="tag">MongoDB</span><span class="tag">Neo4j</span><span class="tag">Redis</span></div>
-    <span class="pcard__go">ride to the case study</span>
-  </div>
-</a>
-<a class="pcard" href="/projects/coursework/#zara" data-ride data-label="zara smart returns" style="--accent:#e0452b">
-  <div class="pcard__viz"><svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><rect x="14" y="18" width="372" height="42" rx="6" fill="#141a3a" stroke="#2a3266"/><text x="22" y="43" fill="#b9bccd" font-size="10" font-family="Space Grotesk, sans-serif">customer</text><rect x="14" y="64" width="372" height="42" rx="6" fill="#141a3a" stroke="#2a3266"/><text x="22" y="89" fill="#b9bccd" font-size="10" font-family="Space Grotesk, sans-serif">store</text><rect x="14" y="110" width="372" height="42" rx="6" fill="#141a3a" stroke="#2a3266"/><text x="22" y="135" fill="#b9bccd" font-size="10" font-family="Space Grotesk, sans-serif">logistics</text><rect class="viz-pulse" style="animation-delay:0.0s" x="90" y="26" width="52" height="26" rx="6" fill="#553a86" stroke="#ec8a62"/><rect class="viz-pulse" style="animation-delay:0.3s" x="170" y="72" width="52" height="26" rx="6" fill="#553a86" stroke="#ec8a62"/><rect class="viz-pulse" style="animation-delay:0.6s" x="250" y="72" width="52" height="26" rx="6" fill="#553a86" stroke="#ec8a62"/><rect class="viz-pulse" style="animation-delay:0.9s" x="250" y="118" width="52" height="26" rx="6" fill="#553a86" stroke="#ec8a62"/><rect class="viz-pulse" style="animation-delay:1.2s" x="330" y="26" width="52" height="26" rx="6" fill="#553a86" stroke="#ec8a62"/><line x1="142" y1="39" x2="170" y2="85" stroke="#ffb43a" stroke-width="1.8"/><circle cx="170" cy="85" r="2.6" fill="#ffb43a"/><line x1="222" y1="85" x2="250" y2="85" stroke="#ffb43a" stroke-width="1.8"/><circle cx="250" cy="85" r="2.6" fill="#ffb43a"/><line x1="276" y1="98" x2="276" y2="118" stroke="#ffb43a" stroke-width="1.8"/><circle cx="276" cy="118" r="2.6" fill="#ffb43a"/><line x1="302" y1="125" x2="330" y2="45" stroke="#ffb43a" stroke-width="1.8"/><circle cx="330" cy="45" r="2.6" fill="#ffb43a"/></svg></div>
-  <div class="pcard__body">
-    
-    <span class="pcard__code"><i></i>HS03-8 · coursework</span>
-    <h3 class="pcard__title">zara smart returns</h3>
-    <p class="pcard__line">a digital transformation of zara's returns: as-is and to-be processes, a data model, ui mock-ups and a kpi dashboard.</p>
-    <div class="card__tags"><span class="tag">BPMN</span><span class="tag">ERD</span><span class="tag">Excel</span></div>
-    <span class="pcard__go">ride to the case study</span>
-  </div>
-</a>
-<a class="pcard" href="/projects/coursework/#ml" data-ride data-label="data preparation for ml" style="--accent:#ffb43a">
-  <div class="pcard__viz"><svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><rect x="28" y="18" width="20" height="14" rx="3" fill="#3b4c8c"/><rect class="viz-blink" x="53" y="18" width="20" height="14" rx="3" fill="none" stroke="#ffb43a" stroke-dasharray="3 2"/><rect class="viz-blink" x="78" y="18" width="20" height="14" rx="3" fill="none" stroke="#ffb43a" stroke-dasharray="3 2"/><rect x="103" y="18" width="20" height="14" rx="3" fill="#2a3266"/><rect x="128" y="18" width="20" height="14" rx="3" fill="#3b4c8c"/><rect x="153" y="18" width="20" height="14" rx="3" fill="#3b4c8c"/><rect class="viz-blink" x="178" y="18" width="20" height="14" rx="3" fill="none" stroke="#ffb43a" stroke-dasharray="3 2"/><rect x="203" y="18" width="20" height="14" rx="3" fill="#33407a"/><rect x="228" y="18" width="20" height="14" rx="3" fill="#2a3266"/><rect x="253" y="18" width="20" height="14" rx="3" fill="#33407a"/><rect x="278" y="18" width="20" height="14" rx="3" fill="#2a3266"/><rect x="303" y="18" width="20" height="14" rx="3" fill="#3b4c8c"/><rect x="328" y="18" width="20" height="14" rx="3" fill="#33407a"/><rect x="353" y="18" width="20" height="14" rx="3" fill="#2a3266"/><rect x="28" y="37" width="20" height="14" rx="3" fill="#3b4c8c"/><rect x="53" y="37" width="20" height="14" rx="3" fill="#3b4c8c"/><rect x="78" y="37" width="20" height="14" rx="3" fill="#2a3266"/><rect x="103" y="37" width="20" height="14" rx="3" fill="#2a3266"/><rect x="128" y="37" width="20" height="14" rx="3" fill="#33407a"/><rect x="153" y="37" width="20" height="14" rx="3" fill="#33407a"/><rect x="178" y="37" width="20" height="14" rx="3" fill="#2a3266"/><rect x="203" y="37" width="20" height="14" rx="3" fill="#33407a"/><rect class="viz-blink" x="228" y="37" width="20" height="14" rx="3" fill="none" stroke="#ffb43a" stroke-dasharray="3 2"/><rect x="253" y="37" width="20" height="14" rx="3" fill="#2a3266"/><rect class="viz-blink" x="278" y="37" width="20" height="14" rx="3" fill="none" stroke="#ffb43a" stroke-dasharray="3 2"/><rect x="303" y="37" width="20" height="14" rx="3" fill="#33407a"/><rect x="328" y="37" width="20" height="14" rx="3" fill="#3b4c8c"/><rect x="353" y="37" width="20" height="14" rx="3" fill="#33407a"/><rect x="28" y="56" width="20" height="14" rx="3" fill="#2a3266"/><rect x="53" y="56" width="20" height="14" rx="3" fill="#2a3266"/><rect x="78" y="56" width="20" height="14" rx="3" fill="#3b4c8c"/><rect x="103" y="56" width="20" height="14" rx="3" fill="#3b4c8c"/><rect x="128" y="56" width="20" height="14" rx="3" fill="#3b4c8c"/><rect x="153" y="56" width="20" height="14" rx="3" fill="#2a3266"/><rect x="178" y="56" width="20" height="14" rx="3" fill="#3b4c8c"/><rect x="203" y="56" width="20" height="14" rx="3" fill="#33407a"/><rect class="viz-blink" x="228" y="56" width="20" height="14" rx="3" fill="none" stroke="#ffb43a" stroke-dasharray="3 2"/><rect x="253" y="56" width="20" height="14" rx="3" fill="#33407a"/><rect x="278" y="56" width="20" height="14" rx="3" fill="#2a3266"/><rect x="303" y="56" width="20" height="14" rx="3" fill="#33407a"/><rect class="viz-blink" x="328" y="56" width="20" height="14" rx="3" fill="none" stroke="#ffb43a" stroke-dasharray="3 2"/><rect x="353" y="56" width="20" height="14" rx="3" fill="#33407a"/><rect x="28" y="75" width="20" height="14" rx="3" fill="#2a3266"/><rect x="53" y="75" width="20" height="14" rx="3" fill="#33407a"/><rect class="viz-blink" x="78" y="75" width="20" height="14" rx="3" fill="none" stroke="#ffb43a" stroke-dasharray="3 2"/><rect x="103" y="75" width="20" height="14" rx="3" fill="#33407a"/><rect x="128" y="75" width="20" height="14" rx="3" fill="#3b4c8c"/><rect x="153" y="75" width="20" height="14" rx="3" fill="#3b4c8c"/><rect x="178" y="75" width="20" height="14" rx="3" fill="#3b4c8c"/><rect x="203" y="75" width="20" height="14" rx="3" fill="#33407a"/><rect x="228" y="75" width="20" height="14" rx="3" fill="#3b4c8c"/><rect class="viz-blink" x="253" y="75" width="20" height="14" rx="3" fill="none" stroke="#ffb43a" stroke-dasharray="3 2"/><rect x="278" y="75" width="20" height="14" rx="3" fill="#2a3266"/><rect x="303" y="75" width="20" height="14" rx="3" fill="#2a3266"/><rect x="328" y="75" width="20" height="14" rx="3" fill="#33407a"/><rect x="353" y="75" width="20" height="14" rx="3" fill="#3b4c8c"/><rect x="28" y="94" width="20" height="14" rx="3" fill="#33407a"/><rect x="53" y="94" width="20" height="14" rx="3" fill="#2a3266"/><rect x="78" y="94" width="20" height="14" rx="3" fill="#2a3266"/><rect x="103" y="94" width="20" height="14" rx="3" fill="#3b4c8c"/><rect x="128" y="94" width="20" height="14" rx="3" fill="#33407a"/><rect x="153" y="94" width="20" height="14" rx="3" fill="#33407a"/><rect class="viz-blink" x="178" y="94" width="20" height="14" rx="3" fill="none" stroke="#ffb43a" stroke-dasharray="3 2"/><rect x="203" y="94" width="20" height="14" rx="3" fill="#3b4c8c"/><rect x="228" y="94" width="20" height="14" rx="3" fill="#3b4c8c"/><rect class="viz-blink" x="253" y="94" width="20" height="14" rx="3" fill="none" stroke="#ffb43a" stroke-dasharray="3 2"/><rect x="278" y="94" width="20" height="14" rx="3" fill="#2a3266"/><rect x="303" y="94" width="20" height="14" rx="3" fill="#2a3266"/><rect x="328" y="94" width="20" height="14" rx="3" fill="#3b4c8c"/><rect x="353" y="94" width="20" height="14" rx="3" fill="#3b4c8c"/><rect x="28" y="113" width="20" height="14" rx="3" fill="#2a3266"/><rect x="53" y="113" width="20" height="14" rx="3" fill="#33407a"/><rect x="78" y="113" width="20" height="14" rx="3" fill="#3b4c8c"/><rect x="103" y="113" width="20" height="14" rx="3" fill="#3b4c8c"/><rect x="128" y="113" width="20" height="14" rx="3" fill="#33407a"/><rect x="153" y="113" width="20" height="14" rx="3" fill="#33407a"/><rect x="178" y="113" width="20" height="14" rx="3" fill="#2a3266"/><rect x="203" y="113" width="20" height="14" rx="3" fill="#3b4c8c"/><rect x="228" y="113" width="20" height="14" rx="3" fill="#3b4c8c"/><rect x="253" y="113" width="20" height="14" rx="3" fill="#2a3266"/><rect class="viz-blink" x="278" y="113" width="20" height="14" rx="3" fill="none" stroke="#ffb43a" stroke-dasharray="3 2"/><rect class="viz-blink" x="303" y="113" width="20" height="14" rx="3" fill="none" stroke="#ffb43a" stroke-dasharray="3 2"/><rect x="328" y="113" width="20" height="14" rx="3" fill="#33407a"/><rect class="viz-blink" x="353" y="113" width="20" height="14" rx="3" fill="none" stroke="#ffb43a" stroke-dasharray="3 2"/><rect x="28" y="132" width="20" height="14" rx="3" fill="#3b4c8c"/><rect class="viz-blink" x="53" y="132" width="20" height="14" rx="3" fill="none" stroke="#ffb43a" stroke-dasharray="3 2"/><rect x="78" y="132" width="20" height="14" rx="3" fill="#2a3266"/><rect x="103" y="132" width="20" height="14" rx="3" fill="#33407a"/><rect class="viz-blink" x="128" y="132" width="20" height="14" rx="3" fill="none" stroke="#ffb43a" stroke-dasharray="3 2"/><rect x="153" y="132" width="20" height="14" rx="3" fill="#33407a"/><rect x="178" y="132" width="20" height="14" rx="3" fill="#33407a"/><rect x="203" y="132" width="20" height="14" rx="3" fill="#33407a"/><rect x="228" y="132" width="20" height="14" rx="3" fill="#3b4c8c"/><rect x="253" y="132" width="20" height="14" rx="3" fill="#2a3266"/><rect class="viz-blink" x="278" y="132" width="20" height="14" rx="3" fill="none" stroke="#ffb43a" stroke-dasharray="3 2"/><rect x="303" y="132" width="20" height="14" rx="3" fill="#2a3266"/><rect x="328" y="132" width="20" height="14" rx="3" fill="#2a3266"/><rect class="viz-blink" x="353" y="132" width="20" height="14" rx="3" fill="none" stroke="#ffb43a" stroke-dasharray="3 2"/><text x="28" y="162" fill="#ffb43a" font-size="10" font-family="DotGothic16, monospace">▢ missing → impute · scale · encode</text></svg></div>
-  <div class="pcard__body">
-    
-    <span class="pcard__code"><i></i>HS03-9 · coursework</span>
-    <h3 class="pcard__title">data preparation for ml</h3>
-    <p class="pcard__line">compared missing-value imputation, scaling and encoding on a building permits dataset of 198,900 records.</p>
-    <div class="card__tags"><span class="tag">imputation</span><span class="tag">scaling</span><span class="tag">encoding</span></div>
-    <span class="pcard__go">ride to the case study</span>
-  </div>
-</a>
-  </div>
-</section>
+<p class="lede">data pipelines and forecasts first, then the smaller tools, then team projects from <a class="out" href="https://www.ie.edu/university/">IE University</a>.</p>
+<ul class="rows first">
+    <li class="row" id="c1">
+      <span class="row__led" aria-hidden="true"></span><span class="row__code">C1</span>
+      <div class="row__main"><h3><a class="row__link" href="/kaze/">kaze <span lang="ja">風</span></a></h3><p>on sunny days japan switches solar farms off because the grid can't take the power. a 60-day open build toward a nightly forecast of tomorrow's solar power and the chance it gets switched off.</p><p class="tags">Python, SQL, <a class="out" href="https://duckdb.org/">DuckDB</a>, Parquet, GitHub Actions</p><p class="links"><a href="/kaze/">live page</a><a class="out" href="https://github.com/knowyouareloved/kaze" target="_blank" rel="noopener">code</a></p></div>
+      <div class="row__side">2026<span data-repo="kaze" hidden></span></div>
+    </li>
+    <li class="unit">
+    <div class="row" id="c2">
+      <span class="row__led" aria-hidden="true"></span><span class="row__code">C2</span>
+      <div class="row__main"><h3><a class="row__link" href="/Scott-Summers/">scott summers</a></h3><p>can a model forecast a japanese company's sales better than simple arithmetic? i wrote the test down first, ran it on ten years of filings by 136 companies, and couldn't show that it can.</p><p class="tags">Python, <a class="out" href="https://disclosure2.edinet-fsa.go.jp/WEEK0020.aspx">EDINET</a>, XBRL, registered back-tests, a hand-written Bayesian sampler, JavaScript</p><p class="links"><a href="/Scott-Summers/">live site</a><a class="out" href="https://github.com/knowyouareloved/Scott-Summers" target="_blank" rel="noopener">code</a></p></div>
+      <div class="row__side">2026<span data-repo="Scott-Summers" hidden></span></div>
+    </div>
+    <ul class="rows inside" aria-label="inside scott summers">
+    <li class="row" id="c3">
+      <span class="row__led" aria-hidden="true"></span><span class="row__code">C3</span>
+      <div class="row__main"><h3><a class="row__link" href="/projects/spendscape/">spendscape</a></h3><p>a small data engine in a browser tab: overlapping bank exports become one ledger where every number can show its rows.</p><p class="tags">JavaScript, no dependencies, Web Worker</p><p class="links"><a href="/projects/spendscape/">case study</a><a href="/Scott-Summers/spendscape/?demo">live demo</a><a class="out" href="https://github.com/knowyouareloved/Scott-Summers/tree/main/spendscape" target="_blank" rel="noopener">code</a></p></div>
+      <div class="row__side"></div>
+    </li>
+    <li class="row" id="c4">
+      <span class="row__led" aria-hidden="true"></span><span class="row__code">C4</span>
+      <div class="row__main"><h3><a class="row__link" href="/projects/tokyo-comps/">tokyo comps</a></h3><p>a pipeline over japanese annual reports: three accounting standards mapped to one dataset, every figure traceable to its filing.</p><p class="tags">Python, XBRL, GitHub Actions, english and japanese</p><p class="links"><a href="/projects/tokyo-comps/">case study</a><a href="/Scott-Summers/tokyo-comps/">live tool</a><a class="out" href="https://github.com/knowyouareloved/Scott-Summers/tree/main/tokyo-comps" target="_blank" rel="noopener">code</a></p></div>
+      <div class="row__side"></div>
+    </li>
+    </ul>
+    </li>
+    <li class="row" id="c5">
+      <span class="row__led" aria-hidden="true"></span><span class="row__code">C5</span>
+      <div class="row__main"><h3><a class="row__link" href="/projects/rumu/">rumu</a></h3><p>a private texting coach that reads a chat export on your own device and gives an honest read of it. when someone has said no, it won't draft a reply.</p><p class="tags">TypeScript, React, works offline, english, spanish and japanese</p><p class="links"><a href="/projects/rumu/">case study</a><a href="/rumu/">open the app</a><a class="out" href="https://github.com/knowyouareloved/rumu" target="_blank" rel="noopener">code</a></p></div>
+      <div class="row__side">2026<span data-repo="rumu" hidden></span></div>
+    </li>
+    <li class="row" id="c6">
+      <span class="row__led" aria-hidden="true"></span><span class="row__code">C6</span>
+      <div class="row__main"><h3><a class="row__link" href="https://github.com/knowyouareloved/fuji-clear-sky" target="_blank" rel="noopener">fuji clear sky</a></h3><p>can today's weather at lake kawaguchiko predict a clear view of fuji tomorrow? a simple weighted model beat "tomorrow = today"; a random forest didn't add anything.</p><p class="tags">Python, scikit-learn, <a class="out" href="https://mlflow.org/">MLflow</a>, GitHub Actions</p></div>
+      <div class="row__side">2026 ↗<span data-repo="fuji-clear-sky" hidden></span></div>
+    </li>
+    <li class="row" id="c7">
+      <span class="row__led" aria-hidden="true"></span><span class="row__code">C7</span>
+      <div class="row__main"><h3><a class="row__link" href="/projects/coursework/#football">football analytics</a></h3><p>a football analytics platform across three databases, presented with a live demo. team project.</p><p class="tags">MongoDB, Neo4j, Redis</p></div>
+      <div class="row__side">coursework</div>
+    </li>
+    <li class="row" id="c8">
+      <span class="row__led" aria-hidden="true"></span><span class="row__code">C8</span>
+      <div class="row__main"><h3><a class="row__link" href="/projects/coursework/#zara">zara smart returns</a></h3><p>a redesign of zara's returns: processes before and after, a data model, screens and a kpi dashboard. team project.</p><p class="tags">BPMN, ERD, Excel</p></div>
+      <div class="row__side">coursework</div>
+    </li>
+    <li class="row" id="c9">
+      <span class="row__led" aria-hidden="true"></span><span class="row__code">C9</span>
+      <div class="row__main"><h3><a class="row__link" href="/projects/coursework/#ml">data preparation</a></h3><p>compared ways to fill gaps, scale and encode a building permits dataset of 198,900 records. team project.</p><p class="tags">imputation, scaling, encoding</p></div>
+      <div class="row__side">coursework</div>
+    </li>
+</ul>
 </main>
-
-<nav class="ridebar" aria-label="Previous and next station">
-  <a class="ridebar__prev" href="/experience/"><small>← <kbd>←</kbd> back to</small><b>HS02 Experience</b></a>
-  <a class="ridebar__next" href="/photography/"><small>next stop <kbd>→</kbd> →</small><b>HS04 Photography</b></a>
-</nav>
-
-<footer class="site-foot">
-  <span>© 2026 Hiroyuki Sen</span>
-  <a href="mailto:senhiroyuki99@gmail.com">senhiroyuki99@gmail.com</a>
-  <a href="https://linkedin.com/in/hiroyukisen">LinkedIn</a>
-  <a href="https://github.com/knowyouareloved">GitHub</a>
-  <a href="https://unsplash.com/@hiroyukisenn">Unsplash</a>
-  <a href="/arcade/">arcade</a>
+<footer class="foot">
+  <div class="foot__links"><a href="mailto:senhiroyuki99@gmail.com">email</a><a href="https://linkedin.com/in/hiroyukisen" target="_blank" rel="noopener">linkedin</a><a href="https://github.com/knowyouareloved" target="_blank" rel="noopener">github</a><a href="https://unsplash.com/@hiroyukisenn" target="_blank" rel="noopener">unsplash</a></div>
+  <div class="foot__time"><span>tokyo <time data-clock="Asia/Tokyo"></time></span><span>madrid <time data-clock="Europe/Madrid"></time></span></div>
 </footer>
-
-<div class="doors" aria-hidden="true"><i></i><i></i></div>
 </body>
 </html>

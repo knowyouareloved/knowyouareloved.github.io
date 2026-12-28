@@ -1,117 +1,103 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<!-- generated from the about/ station template (phase 2B). edit content, keep the chrome identical. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>tokyo comps · Projects · Hiroyuki Sen</title>
-<meta name="description" content="Case study: a Python pipeline that turns Japanese annual reports into one clean, traceable dataset, straight from EDINET's XBRL filings and refreshed every month.">
-<meta property="og:title" content="tokyo comps · Projects · Hiroyuki Sen">
-<meta property="og:description" content="Case study: a Python pipeline that turns Japanese annual reports into one clean, traceable dataset, straight from EDINET's XBRL filings and refreshed every month.">
+<title>tokyo comps · hiroyuki sen</title>
+<meta name="description" content="a python pipeline that reads japanese annual reports and turns three accounting standards into one dataset, where every figure opens its filing.">
+<meta property="og:title" content="tokyo comps · hiroyuki sen">
+<meta property="og:description" content="a python pipeline that reads japanese annual reports and turns three accounting standards into one dataset, where every figure opens its filing.">
 <meta property="og:url" content="https://hiroyukisen.com/projects/tokyo-comps/">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://hiroyukisen.com/assets/og.png">
-<meta property="og:image:alt" content="Hiroyuki Sen: data engineering × machine learning">
-<meta name="theme-color" content="#0b0e1f">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='white' stroke='%23ec8a62' stroke-width='6'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="/assets/site.css">
-<link rel="stylesheet" href="/assets/scroll.css">
-<script src="/assets/skyline.js" defer></script>
-<script src="/assets/line.js" defer></script>
-<script src="/assets/scroll.js" defer></script>
-<script src="/assets/cursor.js?v=202612111106" defer></script>
+<meta property="og:image" content="https://hiroyukisen.com/assets/og.png?v=2">
+<meta property="og:image:alt" content="a dark hall of storage racks drawn in thin lines, one aisle lit. hiroyuki sen: i build data pipelines and machine learning, mostly for energy and climate.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a0c0f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='2' fill='%230a0c0f'/%3E%3Cpath d='M6 7h20v18H6zM6 13h20M6 19h20' fill='none' stroke='%2398a1ad' stroke-width='2'/%3E%3Crect x='20' y='20.5' width='3.5' height='3.5' fill='%23ffb43a'/%3E%3C/svg%3E">
+<script>try{if(localStorage.getItem("hs.lights")==="on")document.documentElement.dataset.lights="on"}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+JP:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/dc.css?v=1">
+<style>
+.list b { color: var(--ink); }
+[lang="ja"] { white-space: nowrap; }
+.sec > .steps { margin-top: -18px; }
+</style>
+<script src="/assets/dc.js?v=1" defer></script>
+<script src="/assets/cursor.js?v=202612280300" defer></script>
 </head>
-<body class="station" data-station="projects">
-<div class="sx-progress" aria-hidden="true"><i></i></div>
-<a class="skip" href="#content">Skip to content</a>
-
-<header class="linebar">
-  <a class="linebar__brand" href="/" aria-label="Hiroyuki Sen, home">
-    <span class="roundel" aria-hidden="true">HS</span>
-    <span><b>Hiroyuki Sen</b><small>ヒロユキ・セン</small></span>
-  </a>
-  <nav aria-label="Line map">
-    <ol class="linemap linemap--bonus" id="linemap">
-      <li><a class="stn" href="/about/"><span class="stn__code">HS01</span><span class="stn__en">About</span><span class="stn__ja kana">自己紹介</span></a></li>
-      <li><a class="stn" href="/experience/"><span class="stn__code">HS02</span><span class="stn__en">Experience</span><span class="stn__ja kana">経歴</span></a></li>
-      <li><a class="stn" href="/projects/" aria-current="page"><span class="stn__code">HS03</span><span class="stn__en">Projects</span><span class="stn__ja kana">制作</span></a></li>
-      <li><a class="stn" href="/photography/"><span class="stn__code">HS04</span><span class="stn__en">Photography</span><span class="stn__ja kana">写真</span></a></li>
-      <li><a class="stn" href="/contact/"><span class="stn__code">HS05</span><span class="stn__en">Contact</span><span class="stn__ja kana">連絡</span></a></li>
-      <li class="linemap__bonus"><a class="stn stn--bonus" href="/arcade/" data-label="Arcade" aria-label="Arcade, bonus stop: play the pixel street"><span class="stn__code">HS∞</span><span class="stn__en">Arcade</span><span class="stn__ja kana">ゲーム</span></a></li>
-    </ol>
-  </nav>
-  <button class="linebar__menu" aria-controls="linemap" aria-expanded="false">☰ Line map</button>
+<body data-aisle="c">
+<a class="skip" href="#content">skip to content</a>
+<header class="top">
+  <a class="top__name" href="/">hiroyuki sen</a>
+  <nav class="top__nav" aria-label="Main"><a href="/about/">about</a><a href="/experience/">experience</a><a href="/projects/">projects</a><a href="/photography/">photography</a><a href="/contact/">contact</a></nav>
+  <div class="top__tools"><button class="top__k" type="button" data-cmdk aria-label="Open command menu"><kbd>⌘K</kbd></button><button class="top__lights" type="button" data-lights-toggle aria-pressed="false">lights on</button></div>
 </header>
-
-<div class="band">
-  <canvas class="band__sky" aria-hidden="true"></canvas>
-  <div class="sign" aria-label="Station HS03-4, tokyo comps">
-    <a class="sign__prev" href="/projects/"><small>← from</small><b>All projects</b></a>
-    <div class="sign__main">
-      <span class="sign__code">HS<br>03·4</span>
-      <span class="sign__ja kana" lang="ja" aria-hidden="true">東京コンプス</span>
-      <span class="sign__en">tokyo comps</span>
-    </div>
-    <a class="sign__next" href="/projects/spendscape/"><small>next →</small><b>spendscape</b></a>
-    <span class="sign__bar" aria-hidden="true"></span>
-  </div>
-</div>
-
-<main class="platform" id="content">
-<p class="case-hero__kicker"><span>HS03-4 · data pipeline · built in 2026</span></p>
+<main id="content" class="page">
+<p class="mono crumb">C4, inside <a href="/Scott-Summers/">scott summers</a></p>
 <h1>tokyo comps</h1>
-<p class="platform__lead">a python pipeline that reads 24 japanese companies' annual reports straight from the filing system of japan's financial services agency, turns three accounting standards into one clean dataset, and refreshes itself every month.</p>
-<div class="case-hero__links"><a class="btn btn--line" href="/Scott-Summers/tokyo-comps/">open the live tool ↗</a><a class="btn btn--ghost" href="https://github.com/knowyouareloved/Scott-Summers/tree/main/tokyo-comps" rel="noopener">code on GitHub ↗</a></div>
-<div class="statrow"><div class="stat"><b>24</b><span>listed companies</span></div><div class="stat"><b>5</b><span>sectors: autos, trading houses, electronics, telecom, retail</span></div><div class="stat"><b>3</b><span>accounting standards mapped: JGAAP, IFRS, US GAAP</span></div><div class="stat"><b>monthly</b><span>automatic refresh on GitHub Actions</span></div></div>
-
-<section class="block" aria-labelledby="problem">
-  <h2 class="block__title" id="problem">The problem</h2>
-  <p>japan's public companies file their annual reports on EDINET, the FSA's filing system. the data is free, but it arrives as XBRL in three different accounting standards, with company-specific labels, UTF-16 tables and units that switch between thousands and millions of yen. turning that into something you can analyse is most of the work.</p>
-<p>i wanted to see how far a student could get with public filings, careful definitions and some python, and make every single number traceable back to the line of the report it came from. company comparison was the test case; the real project is the pipeline.</p>
+<p class="lede">a python pipeline that reads japanese companies' annual reports straight from the filing system of japan's financial services agency and turns three accounting standards into one clean dataset, where every figure opens its filing.</p>
+<div class="acts"><a class="btn" href="/Scott-Summers/tokyo-comps/">open the live tool</a><a class="btn" href="https://github.com/knowyouareloved/Scott-Summers/tree/main/tokyo-comps" target="_blank" rel="noopener">code on github ↗</a></div>
+<dl class="kv facts">
+  <div><dt>58</dt><dd>listed companies to compare, in 8 sectors</dd></div>
+  <div><dt>136</dt><dd>companies in the ten-year history behind the studies</dd></div>
+  <div><dt>3</dt><dd>accounting standards mapped: japanese GAAP, IFRS, US GAAP</dd></div>
+  <div><dt>5,071</dt><dd>reports read: 1,612 annual and 3,459 in-year</dd></div>
+</dl>
+<section class="sec" id="problem">
+  <h2>the problem</h2>
+  <p>japan's public companies file their annual reports on <a class="out" href="https://disclosure2.edinet-fsa.go.jp/WEEK0020.aspx">EDINET</a>, the FSA's filing system. the data is free, but it arrives as XBRL in three different accounting standards, with company-specific labels, UTF-16 tables and units that switch between thousands and millions of yen. turning that into something you can analyse is most of the work.</p>
+  <p>i wanted to see how far a student could get with public filings, careful definitions and some python, and make every single number traceable back to the line of the report it came from. company comparison was the test case; the real project is the pipeline.</p>
 </section>
-
-<section class="block" aria-labelledby="built">
-  <h2 class="block__title" id="built">What I built</h2>
-  <ul class="lede-list"><li><b>a python pipeline</b> that finds each company's latest annual securities report (有価証券報告書) through the EDINET API, downloads the XBRL converted to tables, and pulls out revenue, operating income, D&amp;A, net income, equity, cash, debt and shares.</li><li><b>an element map</b> (<code>elements.yaml</code>) with ordered fallbacks for japanese GAAP, IFRS and US GAAP, plus pattern rules for company-specific elements. each figure records the exact XBRL element it came from, so it can be checked.</li><li><b>a small public-data join</b>: latest share prices from a public quote feed, with a fallback provider, so the filings can be compared across companies of different sizes.</li><li><b>a static site</b> in english and japanese that reads the dataset: pick a company, toggle its peers, and compare them side by side with percentile rows.</li><li><b>a monthly GitHub Actions job</b> that reruns everything, only scanning filing days it hasn't seen, and commits the new data.</li></ul>
+<section class="sec" id="built">
+  <h2>what i built</h2>
+  <ul class="list">
+    <li><b>a python pipeline</b> that finds each company's latest annual securities report (<span lang="ja">有価証券報告書</span>) through the EDINET API, downloads the XBRL converted to tables, and pulls out revenue, operating income, D&amp;A, net income, equity, cash, debt and shares.</li>
+    <li><b>an element map</b> (<code>elements.yaml</code>) with ordered fallbacks for japanese GAAP, IFRS and US GAAP, plus pattern rules for company-specific elements. each figure records the exact XBRL element it came from, so it can be checked.</li>
+    <li><b>a small public-data join</b>: latest share prices from a public quote feed, with fallback providers, so the filings can be compared across companies of different sizes.</li>
+    <li><b>a static site</b> in english and japanese that reads the dataset: pick a company, choose its peers, and open any underlined number to see where it came from.</li>
+    <li><b>a refresh in one click</b>: a GitHub Actions workflow reads the new filings and prices and proposes them as a pull request. it can't write to main.</li>
+  </ul>
 </section>
-
-<section class="block" aria-labelledby="how">
-  <h2 class="block__title" id="how">How it works</h2>
-  <div class="route-wrap"><p class="route-wrap__title">ROUTE · EDINET → ONE DATASET</p><ol class="route"><li class="route__stop"><span class="route__code">STOP 01</span><span class="route__name">find the filing</span><span class="route__detail">scan EDINET's daily filing lists for each company's latest annual report. an amendment (訂正報告書) never replaces the original report.</span></li><li class="route__stop"><span class="route__code">STOP 02</span><span class="route__name">read the XBRL</span><span class="route__detail">the API returns the filing as UTF-16, tab-separated tables. keep consolidated, current-year values, handle △ negatives and 千円 / 百万円 units.</span></li><li class="route__stop"><span class="route__code">STOP 03</span><span class="route__name">map the line items</span><span class="route__detail">match each metric through ordered fallbacks across the three standards, record the element used, and flag anything missing or estimated.</span></li><li class="route__stop"><span class="route__code">STOP 04</span><span class="route__name">check it</span><span class="route__detail">adjust share counts for any stock split after year end, flag missing or estimated values, and run the tests before anything is written.</span></li><li class="route__stop"><span class="route__code">STOP 05</span><span class="route__name">join public data</span><span class="route__detail">add the latest share price from a public quote feed, with a fallback provider if the first one refuses.</span></li><li class="route__stop route__stop--end"><span class="route__code">STOP 06</span><span class="route__name">publish</span><span class="route__detail">write one JSON dataset with provenance for every figure; the site reads it in EN or JA, and a monthly job repeats the whole route.</span></li></ol></div>
+<section class="sec" id="how">
+  <h2>how it works</h2>
+  <ol class="steps">
+    <li><h3>find the filing</h3><p>scan EDINET's daily filing lists for each company's latest annual report. an amendment (<span lang="ja">訂正報告書</span>) never replaces the original report.</p></li>
+    <li><h3>read the XBRL</h3><p>the API returns the filing as UTF-16, tab-separated tables. keep consolidated, current-year values, handle △ negatives and <span lang="ja">千円 / 百万円</span> units.</p></li>
+    <li><h3>map the line items</h3><p>match each metric through ordered fallbacks across the three standards, record the element used, and flag anything missing or estimated.</p></li>
+    <li><h3>check it</h3><p>adjust share counts for any stock split after year end, flag missing or estimated values, and run the tests before anything is written.</p></li>
+    <li><h3>join public data</h3><p>add the latest share price from a public quote feed, with other providers if the first one refuses.</p></li>
+    <li><h3>publish</h3><p>write one JSON dataset with provenance for every figure; the site reads it in english or japanese.</p></li>
+  </ol>
 </section>
-
-<section class="block" aria-labelledby="decisions">
-  <h2 class="block__title" id="decisions">Decisions &amp; trade-offs</h2>
-  <div class="decisions"><div class="decision"><h3>every number has a receipt</h3><p>each figure in the data file carries the XBRL element it came from (its provenance) and plain-language notes when something was estimated. a dataset you can't audit isn't worth much.</p></div><div class="decision"><h3>one map, three standards</h3><p>japanese GAAP, IFRS and US GAAP name the same line items differently. instead of hard-coding, the pipeline walks an ordered list of fallbacks in <code>elements.yaml</code> and flags anything missing rather than guessing.</p></div><div class="decision"><h3>amendments never overwrite</h3><p>when a company files a correction (訂正報告書), the original annual report stays the source, so a small amendment can't silently replace a full set of figures.</p></div><div class="decision"><h3>catching a silent error</h3><p>annual reports count shares at fiscal year end. on the first real run, a company that split its shares after year end came out about four times off. the pipeline now applies any later split to the share count, and a test keeps it that way.</p></div><div class="decision"><h3>only new days get scanned</h3><p>the monthly job remembers which filing days it has already read and only scans the new ones, so a refresh stays fast and gentle on the public API.</p></div></div>
+<section class="sec" id="decisions">
+  <h2>decisions and trade-offs</h2>
+  <div class="pairs">
+    <div><h3>every number has a receipt</h3><p>each figure in the data file carries the XBRL element it came from (its provenance) and plain-language notes when something was estimated. a dataset you can't audit isn't worth much.</p></div>
+    <div><h3>one map, three standards</h3><p>japanese GAAP, IFRS and US GAAP name the same line items differently. instead of hard-coding, the pipeline walks an ordered list of fallbacks in <code>elements.yaml</code> and flags anything missing rather than guessing.</p></div>
+    <div><h3>amendments never overwrite</h3><p>when a company files a correction, the original annual report stays the source, so a small amendment can't silently replace a full set of figures.</p></div>
+    <div><h3>catching a silent error</h3><p>annual reports count shares at fiscal year end. on the first real run, a company that split its shares after year end came out about four times off. the pipeline now applies any later split to the share count, and a test keeps it that way.</p></div>
+    <div><h3>only new days get scanned</h3><p>the refresh remembers which filing days it has already read and only scans the new ones, so it stays fast and gentle on the public API.</p></div>
+  </div>
 </section>
-
-<section class="block" aria-labelledby="stack">
-  <h2 class="block__title" id="stack">Stack</h2>
-  <div class="chips"><span class="chip">Python</span><span class="chip">requests</span><span class="chip">PyYAML</span><span class="chip">pytest</span><span class="chip">EDINET API v2</span><span class="chip">XBRL</span><span class="chip">yfinance</span><span class="chip">GitHub Actions</span><span class="chip">vanilla JavaScript</span><span class="chip">hand-made SVG</span><span class="chip">node:test</span><span class="chip">GitHub Pages</span></div>
+<section class="sec" id="stack">
+  <h2>stack</h2>
+  <p class="tags">Python, requests, PyYAML, pytest, EDINET API v2, XBRL, yfinance, GitHub Actions, vanilla JavaScript, hand-made SVG, node:test, GitHub Pages</p>
 </section>
-
-<section class="block" aria-labelledby="next">
-  <h2 class="block__title" id="next">What I&#x27;d do next</h2>
-  <ul class="lede-list"><li>more companies and sectors. adding a company is one line in the universe file.</li><li>calendarisation, so companies with different fiscal year ends line up properly.</li><li>point the same pipeline at the sustainability section of the same annual reports, to turn environmental disclosures into a clean, traceable dataset too.</li></ul>
+<section class="sec" id="next">
+  <h2>what i'd do next</h2>
+  <ul class="list">
+    <li>every listed company, about 3,800 of them. the way there is written down and rehearsed on invented companies, but not started.</li>
+    <li>calendarisation, so companies with different fiscal year ends line up properly.</li>
+    <li>point the same pipeline at the sustainability section of the same annual reports, to turn environmental disclosures into a clean, traceable dataset too.</li>
+  </ul>
 </section>
-
-<nav class="pnav" aria-label="Other projects"><a class="pnav__prev" href="/projects/rumu/" data-ride><small>← previous project</small><b>rumu</b></a><a class="pnav__next" href="/projects/coursework/" data-ride><small>next project →</small><b>coursework at IE</b></a><a class="pnav__all" href="/projects/" data-ride><small>back to</small><b>HS03 · all projects</b></a></nav>
+<nav class="pager" aria-label="Other projects"><a href="/projects/spendscape/"><small>previous</small>spendscape</a><a href="/projects/rumu/"><small>next</small>rumu</a></nav>
 </main>
-
-<nav class="ridebar" aria-label="Previous and next station">
-  <a class="ridebar__prev" href="/experience/"><small>← <kbd>←</kbd> back to</small><b>HS02 Experience</b></a>
-  <a class="ridebar__next" href="/photography/"><small>next stop <kbd>→</kbd> →</small><b>HS04 Photography</b></a>
-</nav>
-
-<footer class="site-foot">
-  <span>© 2026 Hiroyuki Sen</span>
-  <a href="mailto:senhiroyuki99@gmail.com">senhiroyuki99@gmail.com</a>
-  <a href="https://linkedin.com/in/hiroyukisen">LinkedIn</a>
-  <a href="https://github.com/knowyouareloved">GitHub</a>
-  <a href="https://unsplash.com/@hiroyukisenn">Unsplash</a>
-  <a href="/arcade/">arcade</a>
+<footer class="foot">
+  <div class="foot__links"><a href="mailto:senhiroyuki99@gmail.com">email</a><a href="https://linkedin.com/in/hiroyukisen" target="_blank" rel="noopener">linkedin</a><a href="https://github.com/knowyouareloved" target="_blank" rel="noopener">github</a><a href="https://unsplash.com/@hiroyukisenn" target="_blank" rel="noopener">unsplash</a></div>
+  <div class="foot__time"><span>tokyo <time data-clock="Asia/Tokyo"></time></span><span>madrid <time data-clock="Europe/Madrid"></time></span></div>
 </footer>
-
-<div class="doors" aria-hidden="true"><i></i><i></i></div>
 </body>
 </html>

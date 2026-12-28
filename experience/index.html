@@ -1,232 +1,94 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<!-- station page built from the /about/ template (see its header comment) -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Experience · Hiroyuki Sen</title>
-<meta name="description" content="Aspiring big data engineer Hiroyuki Sen: the IEU Labs × CaixaBank AM lab, Unsplash photographer (11M+ views), TBWA\HAKUHODO, plus leadership and awards.">
-<meta property="og:title" content="Experience · Hiroyuki Sen">
-<meta property="og:description" content="Aspiring big data engineer Hiroyuki Sen: the IEU Labs × CaixaBank AM lab, Unsplash photographer (11M+ views), TBWA\HAKUHODO, plus leadership and awards.">
+<title>experience · hiroyuki sen</title>
+<meta name="description" content="where i've worked: a lab with caixabank asset management, tbwa\hakuhodo, part-time jobs in tokyo, and photography on unsplash. plus leadership and awards.">
+<meta property="og:title" content="experience · hiroyuki sen">
+<meta property="og:description" content="where i've worked: a lab with caixabank asset management, tbwa\hakuhodo, part-time jobs in tokyo, and photography on unsplash. plus leadership and awards.">
 <meta property="og:url" content="https://hiroyukisen.com/experience/">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://hiroyukisen.com/assets/og.png">
-<meta property="og:image:alt" content="Hiroyuki Sen: data engineering × machine learning">
-<meta name="theme-color" content="#0b0e1f">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='white' stroke='%23ec8a62' stroke-width='6'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="/assets/site.css">
-<link rel="stylesheet" href="/assets/scroll.css">
+<meta property="og:image" content="https://hiroyukisen.com/assets/og.png?v=2">
+<meta property="og:image:alt" content="a dark hall of storage racks drawn in thin lines, one aisle lit. hiroyuki sen: i build data pipelines and machine learning, mostly for energy and climate.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a0c0f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='2' fill='%230a0c0f'/%3E%3Cpath d='M6 7h20v18H6zM6 13h20M6 19h20' fill='none' stroke='%2398a1ad' stroke-width='2'/%3E%3Crect x='20' y='20.5' width='3.5' height='3.5' fill='%23ffb43a'/%3E%3C/svg%3E">
+<script>try{if(localStorage.getItem("hs.lights")==="on")document.documentElement.dataset.lights="on"}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+JP:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/dc.css?v=1">
 <style>
-.now-boarding {
-    display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; align-items: center;
-    margin-top: 26px; padding: 18px 20px; border-radius: var(--radius);
-    background: #0a0a12; border: 2px solid #26232e; box-shadow: inset 0 0 0 1px rgba(255,180,58,.12);
-  }
-  .now-boarding__tag { font: 400 13px/1 var(--led-font); color: var(--led); letter-spacing: .08em; text-shadow: 0 0 8px rgba(255,180,58,.55); }
-  .now-boarding__msg { font: 400 clamp(16px, 2.2vw, 21px)/1.35 var(--led-font); color: var(--led); text-shadow: 0 0 10px rgba(255,180,58,.5); }
-  .now-boarding__msg b { color: #fff3d6; font-weight: 400; }
-  .now-boarding a { grid-column: 1 / -1; justify-self: start; margin-top: 6px; color: var(--text); font-size: 14px; padding: 10px 0; }
-  @media (max-width: 560px) { .now-boarding { grid-template-columns: 1fr; gap: 8px; padding: 16px 18px; } .now-boarding__msg { font-size: 17px; } }
-
-  /* ride-through timeline: the line fills in as you scroll, stops light up when passed */
-  .timeline--ride::before { background: rgba(194,94,110,.2); }
-  .timeline--ride::after {
-    content: ""; position: absolute; left: 8px; top: 6px; width: 6px; border-radius: 3px;
-    height: calc((100% - 12px) * var(--p, 1)); background: var(--px); image-rendering: pixelated;
-    box-shadow: 0 0 14px var(--px-glow);
-  }
-  .js .timeline--ride { --p: 0; }
-  .timeline--ride .stop::before { transition: background .35s, border-color .35s, transform .35s; }
-  .js .timeline--ride .stop:not(.passed)::before { background: var(--night); border-color: #3a3157; }
-  .timeline--ride .stop.passed::before { transform: scale(1.05); }
-  .js .timeline--ride .stop { opacity: .55; transition: opacity .4s; }
-  .js .timeline--ride .stop.passed { opacity: 1; }
-  .stop__code {
-    display: inline-block; margin-left: 10px; padding: 2px 7px; border-radius: 6px;
-    font: 700 11px/1.4 var(--ui); letter-spacing: .06em; color: var(--ink); vertical-align: 2px;
-    border: 2px solid transparent; background: linear-gradient(var(--paper),var(--paper)) padding-box, var(--px) border-box; image-rendering: pixelated;
-  }
-  .stop ul { margin: 8px 0 0; padding-left: 18px; color: var(--text); font-size: 15.5px; }
-  .stop li { margin: 3px 0; }
-  .stop .num { color: var(--led); font-weight: 700; }
-
-  .awards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 12px; }
-  .award { background: var(--night-2); border: 1px solid rgba(255,255,255,.08); border-radius: 12px; padding: 14px 16px; }
-  .award b { display: block; font-size: 16.5px; line-height: 1.3; }
-  .award span { color: var(--text-2); font-size: 14px; }
-  .medals { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
-  .medal { font: 600 12px/1 var(--ui); padding: 5px 8px; border-radius: 999px; background: rgba(255,180,58,.16); color: var(--led); }
-  .medal--silver { background: rgba(200,206,220,.16); color: #d6dbe6; }
-  @media (prefers-reduced-motion: reduce) {
-    .js .timeline--ride { --p: 1; }
-    .js .timeline--ride .stop { opacity: 1; }
-  }
+.rows.first { margin-top: clamp(40px, 6vh, 60px); }
+.row { padding: 26px 0 28px; }
+.row__main > .list { margin-top: 12px; }
+.kv { grid-template-columns: minmax(110px, 210px) minmax(0, 1fr); }
+@media (max-width: 560px) { .row__side { grid-row: 1; margin: 0; } .row__main { grid-row: 2; } }   /* dates first, next to the code */
+@media (max-width: 480px) { .kv { grid-template-columns: minmax(0, 1fr); } }
 </style>
-<script src="/assets/skyline.js" defer></script>
-<script src="/assets/line.js" defer></script>
-<script src="/assets/scroll.js" defer></script>
-<script src="/assets/cursor.js?v=202612111106" defer></script>
+<script src="/assets/dc.js?v=1" defer></script>
+<script src="/assets/cursor.js?v=202612280300" defer></script>
 </head>
-<body class="station" data-station="experience">
-<div class="sx-progress" aria-hidden="true"><i></i></div>
-<a class="skip" href="#content">Skip to content</a>
-
-<!-- ===== linebar (same on every page) ===== -->
-<header class="linebar">
-  <a class="linebar__brand" href="/" aria-label="Hiroyuki Sen, home">
-    <span class="roundel" aria-hidden="true">HS</span>
-    <span><b>Hiroyuki Sen</b><small>ヒロユキ・セン</small></span>
-  </a>
-  <nav aria-label="Line map">
-    <ol class="linemap linemap--bonus" id="linemap">
-      <li><a class="stn" href="/about/"><span class="stn__code">HS01</span><span class="stn__en">About</span><span class="stn__ja kana">自己紹介</span></a></li>
-      <li><a class="stn" href="/experience/"><span class="stn__code">HS02</span><span class="stn__en">Experience</span><span class="stn__ja kana">経歴</span></a></li>
-      <li><a class="stn" href="/projects/"><span class="stn__code">HS03</span><span class="stn__en">Projects</span><span class="stn__ja kana">制作</span></a></li>
-      <li><a class="stn" href="/photography/"><span class="stn__code">HS04</span><span class="stn__en">Photography</span><span class="stn__ja kana">写真</span></a></li>
-      <li><a class="stn" href="/contact/"><span class="stn__code">HS05</span><span class="stn__en">Contact</span><span class="stn__ja kana">連絡</span></a></li>
-      <li class="linemap__bonus"><a class="stn stn--bonus" href="/arcade/" data-label="Arcade" aria-label="Arcade, bonus stop: play the pixel street"><span class="stn__code">HS∞</span><span class="stn__en">Arcade</span><span class="stn__ja kana">ゲーム</span></a></li>
-    </ol>
-  </nav>
-  <button class="linebar__menu" aria-controls="linemap" aria-expanded="false">☰ Line map</button>
+<body data-aisle="b">
+<a class="skip" href="#content">skip to content</a>
+<header class="top">
+  <a class="top__name" href="/">hiroyuki sen</a>
+  <nav class="top__nav" aria-label="Main"><a href="/about/">about</a><a href="/experience/">experience</a><a href="/projects/">projects</a><a href="/photography/">photography</a><a href="/contact/">contact</a></nav>
+  <div class="top__tools"><button class="top__k" type="button" data-cmdk aria-label="Open command menu"><kbd>⌘K</kbd></button><button class="top__lights" type="button" data-lights-toggle aria-pressed="false">lights on</button></div>
 </header>
-
-<!-- ===== band: moving skyline + station sign ===== -->
-<div class="band">
-  <canvas class="band__sky" aria-hidden="true"></canvas>
-  <div class="sign" aria-label="Station HS02, Experience">
-    <a class="sign__prev" href="/about/"><small>← from</small><b>About</b></a>
-    <div class="sign__main">
-      <span class="sign__code">HS<br>02</span>
-      <span class="sign__ja kana" lang="ja" aria-hidden="true">経歴</span>
-      <span class="sign__en">Experience</span>
-    </div>
-    <a class="sign__next" href="/projects/"><small>next →</small><b>Projects</b></a>
-    <span class="sign__bar" aria-hidden="true"></span>
-  </div>
-</div>
-
-<!-- ===== content ===== -->
-<main class="platform" id="content">
+<main id="content" class="page">
 <h1>where i've been.</h1>
-  <p class="platform__lead">a lab with caixabank asset management, a global ad agency in tokyo, three years of part-time jobs, and a photography side that's passed 11 million views.</p>
+<p class="lede">a lab with caixabank asset management, a global ad agency in tokyo, three years of part-time jobs, and a photography side that's passed 11 million views.</p>
+<ul class="rows first">
+    <li class="row" id="b1">
+      <span class="row__led" aria-hidden="true"></span><span class="row__code">B1</span>
+      <div class="row__main"><h3><a class="out" href="https://ieulabs.ie.edu/">IEU Labs</a> × <a class="out" href="https://www.caixabankassetmanagement.com/">CaixaBank Asset Management</a></h3><p>finance lab apprentice, madrid, hybrid</p><ul class="list"><li>analysed investment portfolios through an esg framework, on a project sponsored by caixabank am</li><li>applied modern corporate finance theory in the context of a well-known advisory house</li><li>for a financial-investor mapping project, identified and analysed venture capital firms investing in high-growth tech, and the complexities of valuing saas businesses</li></ul></div>
+      <div class="row__side">jan – jul 2025</div>
+    </li>
+    <li class="row" id="b2">
+      <span class="row__led" aria-hidden="true"></span><span class="row__code">B2</span>
+      <div class="row__main"><h3><a class="out" href="https://unsplash.com/@hiroyukisenn">Unsplash</a></h3><p>photographer, freelance, remote</p><ul class="list"><li>346 published photos, 11M+ all-time views</li><li>shoots for unsplash+ clients; featured in multiple editorial collections</li><li><a href="/photography/">see the photos</a></li></ul></div>
+      <div class="row__side">apr 2020 – now</div>
+    </li>
+    <li class="row" id="b3">
+      <span class="row__led" aria-hidden="true"></span><span class="row__code">B3</span>
+      <div class="row__main"><h3><a class="out" href="https://www.tbwahakuhodo.co.jp/en/">TBWA\HAKUHODO</a></h3><p>marketing intern, tokyo</p><ul class="list"><li>social media marketing research</li><li>market data research for clients including mcdonald's and p&amp;g</li><li>worked with the cfo to learn how financial budgets are managed at a large global creative agency</li></ul></div>
+      <div class="row__side">jun – jul 2023</div>
+    </li>
+    <li class="row" id="b4">
+      <span class="row__led" aria-hidden="true"></span><span class="row__code">B4</span>
+      <div class="row__main"><h3><a class="out" href="https://www.kairikiya.co.jp/">Kairikiya ramen</a> <span class="soft" lang="ja">魁力屋</span></h3><p>associate manager, tokyo, part-time</p><ul class="list"><li>tier-3 management position</li><li>certified to run on-the-job training for new staff</li><li>kitchen operations, inventory restocking and point-of-sale</li></ul></div>
+      <div class="row__side">jun 2021 – may 2024</div>
+    </li>
+    <li class="row" id="b5">
+      <span class="row__led" aria-hidden="true"></span><span class="row__code">B5</span>
+      <div class="row__main"><h3>Guarantee Language</h3><p>assistant english teacher, tokyo, part-time</p><ul class="list"><li>taught business and everyday english to students aged 2 to 80</li><li>also covered classes as a substitute teacher</li></ul></div>
+      <div class="row__side">may 2021 – may 2024</div>
+    </li>
+</ul>
 
-  <div class="now-boarding" role="note" aria-label="Motto">
-    <span class="now-boarding__tag">♥&nbsp;▶</span>
-    <span class="now-boarding__msg"><b>know you are loved.</b> know it, own it.</span>
-    <a href="/contact/" data-ride data-label="Contact">get in touch →</a>
-  </div>
+<section class="sec" id="leadership">
+  <h2>leadership &amp; awards</h2>
+  <dl class="kv">
+    <div><dt>financial officer</dt><dd>IE University Asia Club, sep 2024 – now. i run the club's treasury</dd></div>
+    <div><dt>KPASS speech contest</dt><dd>three years in a row: gold 2021, silver 2022, gold 2023</dd></div>
+    <div><dt>model united nations</dt><dd><a class="out" href="https://www.asij.ac.jp/">ASIJ</a>, honourable mention, 2022</dd></div>
+    <div><dt>communication technology award</dt><dd><a class="out" href="https://www.smis.ac.jp/">St. Mary's International School</a>, 2022</dd></div>
+  </dl>
+</section>
 
-  <section class="block" aria-labelledby="work">
-    <h2 class="block__title" id="work">Experience</h2>
-    <ol class="timeline timeline--ride" id="ride">
-      <li class="stop">
-        <div class="stop__when">jan – jul 2025 · madrid · hybrid</div>
-        <div class="stop__what">Finance Lab apprentice <span class="stop__code">E1</span></div>
-        <div class="stop__where">IEU Labs × CaixaBank Asset Management</div>
-        <ul>
-          <li>analysed investment portfolios through an esg framework on a project sponsored by caixabank am</li>
-          <li>applied modern corporate finance theory in the context of a well-known advisory house</li>
-          <li>for a financial-investor mapping project, identified and analysed venture capital firms investing in high-growth tech, and the complexities of valuing saas businesses</li>
-        </ul>
-      </li>
-      <li class="stop">
-        <div class="stop__when">apr 2020 – now · remote · freelance</div>
-        <div class="stop__what">Photographer <span class="stop__code">E2</span></div>
-        <div class="stop__where">Unsplash</div>
-        <ul>
-          <li><span class="num">346</span> published photos, <span class="num">11M+</span> all-time views</li>
-          <li>shoots for unsplash+ clients; featured in multiple editorial collections</li>
-        </ul>
-        <p><a href="/photography/" data-ride data-label="Photography">see the photos →</a></p>
-      </li>
-      <li class="stop">
-        <div class="stop__when">jun – jul 2023 · tokyo</div>
-        <div class="stop__what">Marketing intern <span class="stop__code">E3</span></div>
-        <div class="stop__where">TBWA\HAKUHODO</div>
-        <ul>
-          <li>social media marketing research</li>
-          <li>market data research for clients including mcdonald's and p&amp;g</li>
-          <li>worked with the cfo to learn how financial budgets are managed at a large global creative agency</li>
-        </ul>
-      </li>
-      <li class="stop">
-        <div class="stop__when">jun 2021 – may 2024 · tokyo · part-time</div>
-        <div class="stop__what">Associate manager <span class="stop__code">E4</span></div>
-        <div class="stop__where">Kairikiya ramen (魁力屋)</div>
-        <ul>
-          <li>tier-3 management position</li>
-          <li>certified to run on-the-job training for new staff</li>
-          <li>kitchen operations, inventory restocking and point-of-sale</li>
-        </ul>
-      </li>
-      <li class="stop">
-        <div class="stop__when">may 2021 – may 2024 · tokyo · part-time</div>
-        <div class="stop__what">Assistant English teacher <span class="stop__code">E5</span></div>
-        <div class="stop__where">Guarantee Language</div>
-        <ul>
-          <li>taught business and everyday english to students aged 2 to 80</li>
-          <li>also covered classes as a substitute teacher</li>
-        </ul>
-      </li>
-    </ol>
-  </section>
-
-  <section class="block" aria-labelledby="lead">
-    <h2 class="block__title" id="lead">Leadership &amp; awards</h2>
-    <div class="awards">
-      <div class="award"><b>Financial Officer</b><span>IE University Asia Club · sep 2024 – now · runs the club's treasury</span></div>
-      <div class="award"><b>KPASS Speech Contest</b><span>three years in a row</span>
-        <div class="medals"><span class="medal">gold 2021</span><span class="medal medal--silver">silver 2022</span><span class="medal">gold 2023</span></div></div>
-      <div class="award"><b>ASIJ Model United Nations</b><span>honourable mention · 2022</span></div>
-      <div class="award"><b>Communication Technology Award</b><span>St. Mary's International School · 2022</span></div>
-    </div>
-  </section>
-
-  <section class="block" aria-labelledby="edu">
-    <h2 class="block__title" id="edu">Education</h2>
-    <dl class="facts">
-      <dt>2024 – 2029</dt><dd>IE University, Madrid · Bachelor in Business Administration + Bachelor in Data and Business Analytics (dual degree)</dd>
-      <dt>2012 – 2024</dt><dd>St. Mary's International School, Tokyo · International Baccalaureate Diploma</dd>
-    </dl>
-    <p class="muted" style="margin-top:14px">more in <a href="/about/" data-ride data-label="About">about</a>.</p>
-  </section>
+<section class="sec" id="education">
+  <h2>education</h2>
+  <dl class="kv">
+    <div><dt>2024 – 2029</dt><dd><a class="out" href="https://www.ie.edu/university/">IE University</a>, madrid<br><span class="soft">Bachelor in Business Administration + Bachelor in Data and Business Analytics (dual degree), finishing june 2029</span></dd></div>
+    <div><dt>2012 – 2024</dt><dd><a class="out" href="https://www.smis.ac.jp/">St. Mary's International School</a>, tokyo<br><span class="soft">International Baccalaureate Diploma</span></dd></div>
+  </dl>
+</section>
 </main>
-
-<nav class="ridebar" aria-label="Previous and next station">
-  <a class="ridebar__prev" href="/about/"><small>← <kbd>←</kbd> back to</small><b>HS01 About</b></a>
-  <a class="ridebar__next" href="/projects/"><small>next stop <kbd>→</kbd> →</small><b>HS03 Projects</b></a>
-</nav>
-
-<footer class="site-foot">
-  <span>© 2026 Hiroyuki Sen</span>
-  <a href="mailto:senhiroyuki99@gmail.com">senhiroyuki99@gmail.com</a>
-  <a href="https://linkedin.com/in/hiroyukisen">LinkedIn</a>
-  <a href="https://github.com/knowyouareloved">GitHub</a>
-  <a href="https://unsplash.com/@hiroyukisenn">Unsplash</a>
-  <a href="/arcade/">arcade</a>
+<footer class="foot">
+  <div class="foot__links"><a href="mailto:senhiroyuki99@gmail.com">email</a><a href="https://linkedin.com/in/hiroyukisen" target="_blank" rel="noopener">linkedin</a><a href="https://github.com/knowyouareloved" target="_blank" rel="noopener">github</a><a href="https://unsplash.com/@hiroyukisenn" target="_blank" rel="noopener">unsplash</a></div>
+  <div class="foot__time"><span>tokyo <time data-clock="Asia/Tokyo"></time></span><span>madrid <time data-clock="Europe/Madrid"></time></span></div>
 </footer>
-
-<div class="doors" aria-hidden="true"><i></i><i></i></div>
-<script>
-{ /* ride-through timeline: fill the line up to the viewport's middle */
-  document.documentElement.classList.add('js');
-  const tl = document.getElementById('ride');
-  const stops = [...tl.querySelectorAll('.stop')];
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let raf = 0;
-  const update = () => {
-    raf = 0;
-    const r = tl.getBoundingClientRect();
-    const mark = innerHeight * 0.62;
-    const p = reduce ? 1 : Math.max(0, Math.min(1, (mark - r.top) / r.height));
-    tl.style.setProperty('--p', p.toFixed(4));
-    for (const s of stops) s.classList.toggle('passed', reduce || s.getBoundingClientRect().top + 12 < mark);
-  };
-  const ask = () => { if (!raf) raf = requestAnimationFrame(update); };
-  addEventListener('scroll', ask, { passive: true });
-  addEventListener('resize', ask);
-  update();
-}
-</script>
 </body>
 </html>

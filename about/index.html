@@ -17,11 +17,13 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <script>try{if(localStorage.getItem("hs.lights")==="on")document.documentElement.dataset.lights="on"}catch(e){}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+JP:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/dc.css?v=202612281200">
+<link rel="preload" href="/assets/fonts/IBMPlexSans-Regular-Latin1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/IBMPlexSans-Medium-Latin1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/IBMPlexMono-Regular-Latin1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/dc.css?v=202612281500">
 <style>
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }   /* also in dc.css: Chrome drops the fade, and logs an error, when that file comes late */
+h1 { margin-left: -.055em; }   /* optical: this letter's own margin would push it in from the line below */
 .split { margin-top: 36px; }
 .split > img { width: 132px; aspect-ratio: 1; object-fit: cover; margin-bottom: 30px; }
 .words > p + p { margin-top: 1em; }
@@ -32,7 +34,7 @@
   #languages .kv > div:not(:first-child) dd { border-top: 1px solid var(--line); }
 }
 </style>
-<script src="/assets/dc.js?v=202612281200" defer></script>
+<script src="/assets/dc.js?v=202612281500" defer></script>
 <script src="/assets/cursor.js?v=202612280300" defer></script>
 <script type="application/ld+json">
 {
@@ -57,15 +59,15 @@
   <div class="top__tools"><button class="top__k" type="button" data-cmdk aria-label="Open command menu"><kbd>⌘K</kbd></button><button class="top__lights" type="button" data-lights-toggle aria-pressed="false">lights on</button></div>
 </header>
 <main id="content" class="page">
-<h1>hi, i'm hiro.</h1>
-<p class="lede">i was born and raised in tokyo, and i'm half chinese. i spent twelve years at an all-boys christian international school (and honestly, i loved it) before moving to madrid to study at <a class="out" href="https://www.ie.edu/university/">IE University</a>, where i'm now doing a dual degree in business administration and data &amp; business analytics.</p>
+<h1>hi, i’m hiro.</h1>
+<p class="lede">i was born and raised in tokyo, and i’m half chinese. i spent twelve years at an all-boys christian international school (and honestly, i loved it) before moving to madrid to study at <a class="out" href="https://www.ie.edu/university/">IE University</a>, where i’m now doing a dual degree in business administration and data &amp; business analytics.</p>
 <div class="split">
 <img src="/assets/hiro.jpg" alt="hiro in the mountains, making a peace sign" width="320" height="320">
 <div class="words">
   <p>outside of that, i love nature. like, really love it. my favourite thing in the world is an overnight hike: no signal, no notifications, just a little off-grid moment. ifykyk.</p>
-  <p>these days it can feel like everything is a transaction. i think that's exactly why passion matters, because it's the one part of the work you can't fake. for me, it comes from art. photography taught me to slow down and actually look at things, and i try to bring that same attention to the numbers, the models and the tools i build.</p>
-  <p>i study data analytics, but the part i enjoy most is the engineering underneath it: getting messy data from many sources into one clean place, and building machine learning on top that still works when the data gets big. i'm not leaving data for pure computer science. i want to be the data person who can also build the system.</p>
-  <p>now i'm building <a href="/kaze/">kaze</a>: a daily pipeline and forecasting model for when and why japan switches off solar power it can't use. energy and climate are where i like to point these skills. caring about nature is easy. making the data say something true about it is the part i want to&nbsp;be&nbsp;good&nbsp;at.</p>
+  <p>these days it can feel like everything is a transaction. i think that’s exactly why passion matters, because it’s the one part of the work you can’t fake. for me, it comes from art. photography taught me to slow down and actually look at things, and i try to bring that same attention to the numbers, the models and the tools i build.</p>
+  <p>i study data analytics, but the part i enjoy most is the engineering underneath it: getting messy data from many sources into one clean place, and building machine learning on top that still works when the data gets big. i’m not leaving data for pure computer science. i want to be the data person who can also build the system.</p>
+  <p>now i’m building <a href="/kaze/">kaze</a>: a daily pipeline and forecasting model for when and why japan switches off solar power it can’t use. energy and climate are where i like to point these skills. caring about nature is easy. making the data say something true about it is the part i want to&nbsp;be&nbsp;good&nbsp;at.</p>
   <p><b>know you are loved.</b> know it, own it.</p>
 </div>
 </div>
@@ -74,7 +76,7 @@
   <h2>education <span class="mono" aria-hidden="true">A2</span></h2>
   <dl class="kv">
     <div><dt>2024 – 2029</dt><dd><a class="out" href="https://www.ie.edu/university/">IE University</a>, madrid<br><span class="soft">Bachelor in Business Administration + Bachelor in Data and Business Analytics (dual degree), finishing june 2029</span></dd></div>
-    <div><dt>2012 – 2024</dt><dd><a class="out" href="https://www.smis.ac.jp/">St. Mary's International School</a>, tokyo<br><span class="soft">International Baccalaureate Diploma</span></dd></div>
+    <div><dt>2012 – 2024</dt><dd><a class="out" href="https://www.smis.ac.jp/">St. Mary’s International School</a>, tokyo<br><span class="soft">International Baccalaureate Diploma</span></dd></div>
   </dl>
 </section>
 

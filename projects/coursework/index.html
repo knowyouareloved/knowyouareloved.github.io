@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>coursework · hiroyuki sen</title>
-<meta name="description" content="three team projects from IE University: a football platform on MongoDB, Neo4j and Redis, a redesign of zara's returns, and data preparation for machine learning.">
+<meta name="description" content="three team projects from IE University: a football platform on MongoDB, Neo4j and Redis, a redesign of zara’s returns, and data preparation for machine learning.">
 <meta property="og:title" content="coursework · hiroyuki sen">
-<meta property="og:description" content="three team projects from IE University: a football platform on MongoDB, Neo4j and Redis, a redesign of zara's returns, and data preparation for machine learning.">
+<meta property="og:description" content="three team projects from IE University: a football platform on MongoDB, Neo4j and Redis, a redesign of zara’s returns, and data preparation for machine learning.">
 <meta property="og:url" content="https://hiroyukisen.com/projects/coursework/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://hiroyukisen.com/assets/og.png?v=2">
@@ -17,16 +17,16 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <script>try{if(localStorage.getItem("hs.lights")==="on")document.documentElement.dataset.lights="on"}catch(e){}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+JP:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/dc.css?v=202612281200">
+<link rel="preload" href="/assets/fonts/IBMPlexSans-Regular-Latin1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/IBMPlexSans-Medium-Latin1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/IBMPlexMono-Regular-Latin1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/dc.css?v=202612281500">
 <style>
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }   /* also in dc.css: Chrome drops the fade, and logs an error, when that file comes late */
 .sec > h2:has(+ .soft) { margin-bottom: 4px; }
-.sec > .steps { margin-bottom: 8px; border-top: 1px solid var(--line); }
-.sec > .steps { margin-top: 22px; }
+.sec > .steps { margin: 22px 0 26px; border-top: 1px solid var(--line); }
 </style>
-<script src="/assets/dc.js?v=202612281200" defer></script>
+<script src="/assets/dc.js?v=202612281500" defer></script>
 <script src="/assets/cursor.js?v=202612280300" defer></script>
 </head>
 <body data-aisle="c">
@@ -43,7 +43,7 @@
 <section class="sec" id="football">
   <h2>football analytics <span class="mono" aria-hidden="true">C7</span></h2>
   <p class="soft">advanced data structures &amp; storage</p>
-  <p>a football analytics platform where each database does the job it's best at, presented to the class with a live demo.</p>
+  <p>a football analytics platform where each database does the job it’s best at, presented to the class with a live demo.</p>
   <ol class="steps">
     <li><h3><a class="out" href="https://www.mongodb.com/">MongoDB</a>, player profiles</h3><p>player profiles stored as documents.</p></li>
     <li><h3><a class="out" href="https://neo4j.com/">Neo4j</a>, relationship mapping</h3><p>relationships mapped and queried as a graph.</p></li>
@@ -54,20 +54,20 @@
 </section>
 <section class="sec" id="zara">
   <h2>zara smart returns <span class="mono" aria-hidden="true">C8</span></h2>
-  <p class="soft">business data &amp; it</p>
-  <p>a digital transformation of zara's reverse logistics: how a return moves today, how it could move, and how you'd measure whether it worked.</p>
+  <p class="soft">business data &amp; IT</p>
+  <p>a digital transformation of zara’s reverse logistics: how a return moves today, how it could move, and how you’d measure whether it worked.</p>
   <ol class="steps">
     <li><h3>as-is process</h3><p>the current returns flow mapped in BPMN, with swimlanes by department.</p></li>
     <li><h3>to-be process</h3><p>the redesigned flow, also in BPMN.</p></li>
     <li><h3>data model</h3><p>an ERD for the data the new process needs.</p></li>
-    <li><h3>ui mock-ups</h3><p>screens for the redesigned returns experience.</p></li>
-    <li><h3>kpi dashboard</h3><p>an excel dashboard with pivottables and slicers to track the process.</p></li>
+    <li><h3>UI mock-ups</h3><p>screens for the redesigned returns experience.</p></li>
+    <li><h3>KPI dashboard</h3><p>an excel dashboard with pivottables and slicers to track the process.</p></li>
   </ol>
   <p class="tags">BPMN, ERD, UI mock-ups, Excel, PivotTables</p>
 </section>
 <section class="sec" id="ml">
   <h2>data preparation <span class="mono" aria-hidden="true">C9</span></h2>
-  <p class="soft">ai-machine learning foundations, 2026</p>
+  <p class="soft">AI-machine learning foundations, 2026</p>
   <p>most of machine learning is getting the data ready. this project compared the main preparation techniques on a building permits dataset with 198,900 records.</p>
   <ol class="steps">
     <li><h3>missing values</h3><p>compared imputation techniques for the gaps in the data.</p></li>
@@ -79,7 +79,7 @@
 </section>
 <section class="sec" id="more">
   <h2>want the details?</h2>
-  <p>these were team projects for class, so the files stay with the teams and there are no public links. if you'd like a walkthrough of any of them, <a href="/contact/">get in touch</a>.</p>
+  <p>these were team projects for class, so the files stay with the teams and there are no public links. if you’d like a walkthrough of any of them, <a href="/contact/">get in touch</a>.</p>
 </section>
 <nav class="pager" aria-label="Other projects"><a href="/projects/rumu/"><small>previous</small>rumu</a><a href="/photography/"><small>next</small>photography</a></nav>
 </main>

@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>projects · hiroyuki sen</title>
-<meta name="description" content="things i've built: kaze (when japan switches off its solar power), scott summers, spendscape, tokyo comps, rumu, fuji clear sky, and team projects from IE University.">
+<meta name="description" content="things i’ve built: kaze (when japan switches off its solar power), scott summers, spendscape, tokyo comps, rumu, fuji clear sky, and team projects from IE University.">
 <meta property="og:title" content="projects · hiroyuki sen">
-<meta property="og:description" content="things i've built: kaze (when japan switches off its solar power), scott summers, spendscape, tokyo comps, rumu, fuji clear sky, and team projects from IE University.">
+<meta property="og:description" content="things i’ve built: kaze (when japan switches off its solar power), scott summers, spendscape, tokyo comps, rumu, fuji clear sky, and team projects from IE University.">
 <meta property="og:url" content="https://hiroyukisen.com/projects/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://hiroyukisen.com/assets/og.png?v=2">
@@ -17,11 +17,12 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <script>try{if(localStorage.getItem("hs.lights")==="on")document.documentElement.dataset.lights="on"}catch(e){}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+JP:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/dc.css?v=202612281200">
+<link rel="preload" href="/assets/fonts/IBMPlexSans-Regular-Latin1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/IBMPlexSans-Medium-Latin1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/IBMPlexMono-Regular-Latin1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/dc.css?v=202612281500">
 <style>
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }   /* also in dc.css: Chrome drops the fade, and logs an error, when that file comes late */
 .rows.first { margin-top: clamp(40px, 6vh, 60px); }
 .row { padding: 26px 0; }
 .row [lang="ja"] { color: var(--ink-2); }
@@ -31,6 +32,7 @@
 .unit > .row { border-bottom: 0; padding-bottom: 22px; }
 .inside { margin: 0 0 26px 64px; padding-left: 20px; border-top: 0; border-left: 1px solid var(--line-2); }   /* these two live inside C2 */
 .inside > .row { padding: 18px 0; }
+@media (max-width: 1079.9px) { .inside > .row { --right: auto; } }   /* nothing on the right in here: let the words have it */
 .inside > .row:first-child { padding-top: 0; }
 .inside > .row:last-child { padding-bottom: 0; }
 @media (max-width: 560px) {
@@ -40,7 +42,7 @@
   .row__side [data-repo] { display: inline; margin-left: 1.2em; }
 }
 </style>
-<script src="/assets/dc.js?v=202612281200" defer></script>
+<script src="/assets/dc.js?v=202612281500" defer></script>
 <script src="/assets/cursor.js?v=202612280300" defer></script>
 </head>
 <body data-aisle="c">
@@ -51,19 +53,19 @@
   <div class="top__tools"><button class="top__k" type="button" data-cmdk aria-label="Open command menu"><kbd>⌘K</kbd></button><button class="top__lights" type="button" data-lights-toggle aria-pressed="false">lights on</button></div>
 </header>
 <main id="content" class="page">
-<h1>things i've built.</h1>
+<h1>things i’ve built.</h1>
 <p class="lede">data pipelines and forecasts first, then the smaller tools, then team projects from <a class="out" href="https://www.ie.edu/university/">IE University</a>.</p>
 <h2 class="sr">projects</h2>
 <ul class="rows first">
     <li class="row" id="c1">
       <span class="row__led" aria-hidden="true"></span><span class="row__code">C1</span>
-      <div class="row__main"><h3><a class="row__link" href="/kaze/">kaze <span lang="ja">風</span></a></h3><p>on sunny days japan switches solar farms off because the grid can't take the power. a 60-day open build toward a nightly forecast of tomorrow's solar power and the chance it gets switched off.</p><p class="tags">Python, SQL, <a class="out" href="https://duckdb.org/">DuckDB</a>, Parquet, GitHub Actions</p><p class="links"><a href="/kaze/">live page</a><a class="out" href="https://github.com/knowyouareloved/kaze" target="_blank" rel="noopener">code</a></p></div>
+      <div class="row__main"><h3><a class="row__link" href="/kaze/">kaze <span lang="ja">風</span></a></h3><p>on sunny days japan switches solar farms off because the grid can’t take the power. a 60-day open build toward a nightly forecast of tomorrow’s solar power and the chance it gets switched off.</p><p class="tags">Python, SQL, <a class="out" href="https://duckdb.org/">DuckDB</a>, Parquet, GitHub Actions</p><p class="links"><a href="/kaze/">live page</a><a class="out" href="https://github.com/knowyouareloved/kaze" target="_blank" rel="noopener">code</a></p></div>
       <div class="row__side">2026<span data-repo="kaze" hidden></span></div>
     </li>
     <li class="unit">
     <div class="row" id="c2">
       <span class="row__led" aria-hidden="true"></span><span class="row__code">C2</span>
-      <div class="row__main"><h3><a class="row__link" href="/Scott-Summers/">scott summers</a></h3><p>can a model forecast a japanese company's sales better than simple arithmetic? i wrote the test down first, ran it on ten years of filings by 136 companies, and couldn't show that it can.</p><p class="tags">Python, <a class="out" href="https://disclosure2.edinet-fsa.go.jp/WEEK0020.aspx">EDINET</a>, XBRL, registered back-tests, a hand-written Bayesian sampler, JavaScript</p><p class="links"><a href="/Scott-Summers/">live site</a><a class="out" href="https://github.com/knowyouareloved/Scott-Summers" target="_blank" rel="noopener">code</a></p></div>
+      <div class="row__main"><h3><a class="row__link" href="/Scott-Summers/">scott summers</a></h3><p>can a model forecast a japanese company’s sales better than simple arithmetic? i wrote the test down first, ran it on ten years of filings by 136 companies, and couldn’t show that it can.</p><p class="tags">Python, <a class="out" href="https://disclosure2.edinet-fsa.go.jp/WEEK0020.aspx">EDINET</a>, XBRL, registered back-tests, a hand-written Bayesian sampler, JavaScript</p><p class="links"><a href="/Scott-Summers/">live site</a><a class="out" href="https://github.com/knowyouareloved/Scott-Summers" target="_blank" rel="noopener">code</a></p></div>
       <div class="row__side">2026<span data-repo="Scott-Summers" hidden></span></div>
     </div>
     <ul class="rows inside" aria-label="inside scott summers">
@@ -81,12 +83,12 @@
     </li>
     <li class="row" id="c5">
       <span class="row__led" aria-hidden="true"></span><span class="row__code">C5</span>
-      <div class="row__main"><h3><a class="row__link" href="/projects/rumu/">rumu</a></h3><p>a private texting coach that reads a chat export on your own device and gives an honest read of it. when someone has said no, it won't draft a reply.</p><p class="tags">TypeScript, React, works offline, english, spanish and japanese</p><p class="links"><a href="/projects/rumu/">case study</a><a href="/rumu/">open the app</a><a class="out" href="https://github.com/knowyouareloved/rumu" target="_blank" rel="noopener">code</a></p></div>
+      <div class="row__main"><h3><a class="row__link" href="/projects/rumu/">rumu</a></h3><p>a private texting coach that reads a chat export on your own device and gives an honest read of it. when someone has said no, it won’t draft a reply.</p><p class="tags">TypeScript, React, works offline, english, spanish and japanese</p><p class="links"><a href="/projects/rumu/">case study</a><a href="/rumu/">open the app</a><a class="out" href="https://github.com/knowyouareloved/rumu" target="_blank" rel="noopener">code</a></p></div>
       <div class="row__side">2026<span data-repo="rumu" hidden></span></div>
     </li>
     <li class="row" id="c6">
       <span class="row__led" aria-hidden="true"></span><span class="row__code">C6</span>
-      <div class="row__main"><h3><a class="row__link" href="https://github.com/knowyouareloved/fuji-clear-sky" target="_blank" rel="noopener">fuji clear sky</a></h3><p>can today's weather at lake kawaguchiko predict a clear view of fuji tomorrow? a simple weighted model beat "tomorrow = today"; a random forest didn't add anything.</p><p class="tags">Python, scikit-learn, <a class="out" href="https://mlflow.org/">MLflow</a>, GitHub Actions</p></div>
+      <div class="row__main"><h3><a class="row__link" href="https://github.com/knowyouareloved/fuji-clear-sky" target="_blank" rel="noopener">fuji clear sky</a></h3><p>can today’s weather at lake kawaguchiko predict a clear view of fuji tomorrow? a simple weighted model beat “tomorrow = today”; a random forest didn’t add anything.</p><p class="tags">Python, scikit-learn, <a class="out" href="https://mlflow.org/">MLflow</a>, GitHub Actions</p></div>
       <div class="row__side">2026 ↗<span data-repo="fuji-clear-sky" hidden></span></div>
     </li>
     <li class="row" id="c7">
@@ -96,7 +98,7 @@
     </li>
     <li class="row" id="c8">
       <span class="row__led" aria-hidden="true"></span><span class="row__code">C8</span>
-      <div class="row__main"><h3><a class="row__link" href="/projects/coursework/#zara">zara smart returns</a></h3><p>a redesign of zara's returns: processes before and after, a data model, screens and a kpi dashboard. team project.</p><p class="tags">BPMN, ERD, Excel</p></div>
+      <div class="row__main"><h3><a class="row__link" href="/projects/coursework/#zara">zara smart returns</a></h3><p>a redesign of zara’s returns: processes before and after, a data model, screens and a KPI dashboard. team project.</p><p class="tags">BPMN, ERD, Excel</p></div>
       <div class="row__side">coursework</div>
     </li>
     <li class="row" id="c9">

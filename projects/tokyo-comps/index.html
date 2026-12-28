@@ -17,16 +17,17 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <script>try{if(localStorage.getItem("hs.lights")==="on")document.documentElement.dataset.lights="on"}catch(e){}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+JP:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/dc.css?v=202612281200">
+<link rel="preload" href="/assets/fonts/IBMPlexSans-Regular-Latin1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/IBMPlexSans-Medium-Latin1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/IBMPlexMono-Regular-Latin1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/dc.css?v=202612281500">
 <style>
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }   /* also in dc.css: Chrome drops the fade, and logs an error, when that file comes late */
 .list b { color: var(--ink); }
 [lang="ja"] { white-space: nowrap; }
 .sec > .steps { margin-top: -18px; }
 </style>
-<script src="/assets/dc.js?v=202612281200" defer></script>
+<script src="/assets/dc.js?v=202612281500" defer></script>
 <script src="/assets/cursor.js?v=202612280300" defer></script>
 </head>
 <body data-aisle="c">
@@ -39,7 +40,7 @@
 <main id="content" class="page">
 <p class="mono crumb">C4, inside <a href="/Scott-Summers/">scott summers</a></p>
 <h1>tokyo comps</h1>
-<p class="lede">a python pipeline that reads japanese companies' annual reports straight from the filing system of japan's financial services agency and turns three accounting standards into one clean dataset, where every figure opens its filing.</p>
+<p class="lede">a python pipeline that reads japanese companies’ annual reports straight from the filing system of japan’s financial services agency and turns three accounting standards into one clean dataset, where every figure opens its filing.</p>
 <div class="acts"><a class="btn" href="/Scott-Summers/tokyo-comps/">open the live tool</a><a class="btn" href="https://github.com/knowyouareloved/Scott-Summers/tree/main/tokyo-comps" target="_blank" rel="noopener">code on github ↗</a></div>
 <dl class="kv facts">
   <div><dt>58</dt><dd>listed companies to compare, in 8 sectors</dd></div>
@@ -49,23 +50,23 @@
 </dl>
 <section class="sec" id="problem">
   <h2>the problem</h2>
-  <p>japan's public companies file their annual reports on <a class="out" href="https://disclosure2.edinet-fsa.go.jp/WEEK0020.aspx">EDINET</a>, the FSA's filing system. the data is free, but it arrives as XBRL in three different accounting standards, with company-specific labels, UTF-16 tables and units that switch between thousands and millions of yen. turning that into something you can analyse is most of the work.</p>
+  <p>japan’s public companies file their annual reports on <a class="out" href="https://disclosure2.edinet-fsa.go.jp/WEEK0020.aspx">EDINET</a>, the FSA’s filing system. the data is free, but it arrives as XBRL in three different accounting standards, with company-specific labels, UTF-16 tables and units that switch between thousands and millions of yen. turning that into something you can analyse is most of the work.</p>
   <p>i wanted to see how far a student could get with public filings, careful definitions and some python, and make every single number traceable back to the line of the report it came from. company comparison was the test case; the real project is the pipeline.</p>
 </section>
 <section class="sec" id="built">
   <h2>what i built</h2>
   <ul class="list">
-    <li><b>a python pipeline</b> that finds each company's latest annual securities report (<span lang="ja">有価証券報告書</span>) through the EDINET API, downloads the XBRL converted to tables, and pulls out revenue, operating income, D&amp;A, net income, equity, cash, debt and shares.</li>
+    <li><b>a python pipeline</b> that finds each company’s latest annual securities report (<span lang="ja">有価証券報告書</span>) through the EDINET API, downloads the XBRL converted to tables, and pulls out revenue, operating income, D&amp;A, net income, equity, cash, debt and shares.</li>
     <li><b>an element map</b> (<code>elements.yaml</code>) with ordered fallbacks for japanese GAAP, IFRS and US GAAP, plus pattern rules for company-specific elements. each figure records the exact XBRL element it came from, so it can be checked.</li>
     <li><b>a small public-data join</b>: latest share prices from a public quote feed, with fallback providers, so the filings can be compared across companies of different sizes.</li>
     <li><b>a static site</b> in english and japanese that reads the dataset: pick a company, choose its peers, and open any underlined number to see where it came from.</li>
-    <li><b>a refresh in one click</b>: a GitHub Actions workflow reads the new filings and prices and proposes them as a pull request. it can't write to main.</li>
+    <li><b>a refresh in one click</b>: a GitHub Actions workflow reads the new filings and prices and proposes them as a pull request. it can’t write to main.</li>
   </ul>
 </section>
 <section class="sec" id="how">
   <h2>how it works</h2>
   <ol class="steps">
-    <li><h3>find the filing</h3><p>scan EDINET's daily filing lists for each company's latest annual report. an amendment (<span lang="ja">訂正報告書</span>) never replaces the original report.</p></li>
+    <li><h3>find the filing</h3><p>scan EDINET’s daily filing lists for each company’s latest annual report. an amendment (<span lang="ja">訂正報告書</span>) never replaces the original report.</p></li>
     <li><h3>read the XBRL</h3><p>the API returns the filing as UTF-16, tab-separated tables. keep consolidated, current-year values, handle △ negatives and <span lang="ja">千円 / 百万円</span> units.</p></li>
     <li><h3>map the line items</h3><p>match each metric through ordered fallbacks across the three standards, record the element used, and flag anything missing or estimated.</p></li>
     <li><h3>check it</h3><p>adjust share counts for any stock split after year end, flag missing or estimated values, and run the tests before anything is written.</p></li>
@@ -76,9 +77,9 @@
 <section class="sec" id="decisions">
   <h2>decisions and trade-offs</h2>
   <div class="pairs">
-    <div><h3>every number has a receipt</h3><p>each figure in the data file carries the XBRL element it came from (its provenance) and plain-language notes when something was estimated. a dataset you can't audit isn't worth much.</p></div>
+    <div><h3>every number has a receipt</h3><p>each figure in the data file carries the XBRL element it came from (its provenance) and plain-language notes when something was estimated. a dataset you can’t audit isn’t worth much.</p></div>
     <div><h3>one map, three standards</h3><p>japanese GAAP, IFRS and US GAAP name the same line items differently. instead of hard-coding, the pipeline walks an ordered list of fallbacks in <code>elements.yaml</code> and flags anything missing rather than guessing.</p></div>
-    <div><h3>amendments never overwrite</h3><p>when a company files a correction, the original annual report stays the source, so a small amendment can't silently replace a full set of figures.</p></div>
+    <div><h3>amendments never overwrite</h3><p>when a company files a correction, the original annual report stays the source, so a small amendment can’t silently replace a full set of figures.</p></div>
     <div><h3>catching a silent error</h3><p>annual reports count shares at fiscal year end. on the first real run, a company that split its shares after year end came out about four times off. the pipeline now applies any later split to the share count, and a test keeps it that way.</p></div>
     <div><h3>only new days get scanned</h3><p>the refresh remembers which filing days it has already read and only scans the new ones, so it stays fast and gentle on the public API.</p></div>
   </div>
@@ -88,7 +89,7 @@
   <p class="tags">Python, requests, PyYAML, pytest, EDINET API v2, XBRL, yfinance, GitHub Actions, vanilla JavaScript, hand-made SVG, node:test, GitHub Pages</p>
 </section>
 <section class="sec" id="next">
-  <h2>what i'd do next</h2>
+  <h2>what i’d do next</h2>
   <ul class="list">
     <li>every listed company, about 3,800 of them. the way there is written down and rehearsed on invented companies, but not started.</li>
     <li>calendarisation, so companies with different fiscal year ends line up properly.</li>

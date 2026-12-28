@@ -260,10 +260,11 @@
     var box = stage.querySelector(phone ? ".hall__view" : ".hall__who").getBoundingClientRect();
     var save = sway; sway = { x: 0, y: 0 };
     var x0 = phone ? vw * 0.07 : Math.max(170, vw * 0.12), y0 = phone ? box.top + window.scrollY + box.height * 0.5 : vh * (tall ? 0.5 : 0.6);
-    var span, i, j, a, e, p, lo, hi, over, low = !phone && vh < 520;
+    var span, i, j, a, e, p, lo, hi, over, low = !phone && vh < 540;
     var words = document.createRange(), lines = [];
     if (phone) { words.selectNodeContents(stage.querySelector(".hall__who")); lines = [].slice.call(words.getClientRects()); }
-    if (low) { x0 = box.right + 40; y0 = vh * 0.52; }   // a phone on its side: the hall stands to the right of the text
+    if (low && solveLow(s)) { rest = s; setFar(s); sway = save; return; }
+    if (low) { x0 = box.right + 40; y0 = vh * 0.52; }   // no room for all of it: stand to the right of the text and run off the edge
     for (span = phone ? 0.62 : low ? 0.32 : 0.50; span > 0.25; span -= 0.01) {
       if (!phone && s.pitch > 0.25) s.pitch -= 0.006;   // a low window gets a lower camera
       lo = 3; hi = 90; s.cx = s.cy = 0;
@@ -293,10 +294,46 @@
       s.cy += over / vh; aim(s);
       if (project(4 * PITCH + D / 2, 0, 0)[1] < vh - 18) break;
     }
-    rest = s;
-    // the opening: the same hall from high above, like a floor plan
-    far = { tx: 2 * PITCH, ty: 0, tz: PER_ROW * W / 2, yaw: 0.35, pitch: 1.36, dist: s.dist * 1.75, cx: phone ? 0.5 : 0.62, cy: phone ? rest.cy : 0.52 };
+    rest = s; setFar(s);
     sway = save;
+  }
+  /* a phone on its side: the largest hall whose working racks all fit, E4 included, without touching a word.
+     Moving the hall on screen does not change its shape, so each size is projected once and then slid about. */
+  function solveLow(s) {
+    var words = document.createRange(), rects = [], pad = 10, span, i, j, k, y, a, e, dx, lo, hi, pts, p;
+    [".hall__who", ".hall__aisles", ".hall__motto", ".foot__links", ".foot__time", ".top__tools"].forEach(function (q) {
+      var n = document.querySelector(q); if (!n) return;
+      words.selectNodeContents(n); rects = rects.concat([].slice.call(words.getClientRects()));
+    });
+    function hit(dx, dy) {
+      return pts.some(function (p) {
+        var x = p[0] + dx, y = p[1] + dy;
+        return rects.some(function (r) { return x > r.left - pad && x < r.right + pad && y > r.top - pad && y < r.bottom + pad; });
+      });
+    }
+    for (span = 0.5; span > 0.2; span -= 0.01) {
+      lo = 3; hi = 90; s.cx = s.cy = 0;
+      for (i = 0; i < 40; i++) {
+        s.dist = (lo + hi) / 2; aim(s);
+        a = project(-D / 2, 0, 0); e = project(4 * PITCH - D / 2, 0, 0);
+        if (!a || !e || e[0] - a[0] > vw * span) lo = s.dist; else hi = s.dist;
+      }
+      pts = [];
+      for (i = 0; i < 5; i++) for (j = 0; j <= PER_ROW; j++) for (k = 0; k < 10; k++) {   // five heights: in a wide window a line of text fits between top and bottom
+        p = project(i * PITCH + (k & 1 ? D / 2 : -D / 2), (k >> 1) * H / 4, j * W); if (p) pts.push(p);
+      }
+      for (k = 0; k < 4; k++) { p = project(k & 1 ? legacy.x1 : legacy.x0, legacy.h, k & 2 ? legacy.z1 : legacy.z0); if (p) pts.push(p); }
+      lo = hi = 0;
+      e = project(4 * PITCH + D / 2, H, 4 * W); dx = vw - 12 - e[0];
+      p = Math.min(vh * 0.8, vh - pad - Math.max.apply(null, pts.map(function (q) { return q[1]; })) + a[1]);      // no lower than this, or the hall runs off the bottom
+      pts = pts.filter(function (q) { var x = q[0] + dx; return rects.some(function (r) { return x > r.left - pad && x < r.right + pad; }); });
+      for (y = Math.round(vh * 0.3); y < p; y += 3) if (!hit(dx, y - a[1])) { lo = lo || y; hi = y; } else if (lo) break;
+      if (lo) { s.cx = dx / vw; s.cy = ((lo + hi) / 2 - a[1]) / vh; return true; }     // midway between the words above and below
+    }
+    return false;
+  }
+  function setFar(s) {                              // the opening: the same hall from high above, like a floor plan
+    far = { tx: 2 * PITCH, ty: 0, tz: PER_ROW * W / 2, yaw: 0.35, pitch: 1.36, dist: s.dist * 1.75, cx: phone ? 0.5 : 0.62, cy: phone ? rest.cy : 0.52 };
   }
   /* the opening must not sweep row A across the text: start further out and
      swing wider, step by step, until every moment of the path is clear of it */
@@ -857,7 +894,11 @@
       levelTo = root.dataset.lights === "on" ? 1 : 0; levelAt = performance.now(); wake();
     }).observe(root, { attributes: true, attributeFilter: ["data-lights"] });
     addEventListener("resize", size);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { size(); });
+    if (document.fonts) {                            // the layout is measured from the words: measure again whenever a font arrives, however late
+      if (document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", function () { size(); });
+      document.fonts.ready.then(function () { size(); });
+      document.fonts.load("500 20px " + MONO).catch(function () {});       // the letters on the rows; no element on the page asks for this one
+    }
     document.addEventListener("visibilitychange", function () { if (document.hidden) pause(); else { last = 0; wake(); } });
     if (window.IntersectionObserver) new IntersectionObserver(function (es) {
       visible = es[es.length - 1].isIntersecting; if (visible) wake(); else pause();

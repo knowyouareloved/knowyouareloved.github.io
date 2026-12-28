@@ -17,16 +17,17 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <script>try{if(localStorage.getItem("hs.lights")==="on")document.documentElement.dataset.lights="on"}catch(e){}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+JP:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/dc.css?v=202612281200">
+<link rel="preload" href="/assets/fonts/IBMPlexSans-Regular-Latin1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/IBMPlexSans-Medium-Latin1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/IBMPlexMono-Regular-Latin1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/dc.css?v=202612281500">
 <style>
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }   /* also in dc.css: Chrome drops the fade, and logs an error, when that file comes late */
 .list b { color: var(--ink); }
 [lang="ja"] { white-space: nowrap; }
 .sec > .steps { margin-top: -18px; }
 </style>
-<script src="/assets/dc.js?v=202612281200" defer></script>
+<script src="/assets/dc.js?v=202612281500" defer></script>
 <script src="/assets/cursor.js?v=202612280300" defer></script>
 </head>
 <body data-aisle="c">
@@ -49,7 +50,7 @@
 </dl>
 <section class="sec" id="problem">
   <h2>the problem</h2>
-  <p>banking apps show you a list of transactions. they rarely tell you that you're paying for three streaming services, that one of them quietly went up, or that last month's dining bill was double your usual. most tools that do want you to link your bank account to their servers.</p>
+  <p>banking apps show you a list of transactions. they rarely tell you that you’re paying for three streaming services, that one of them quietly went up, or that last month’s dining bill was double your usual. most tools that do want you to link your bank account to their servers.</p>
 </section>
 <section class="sec" id="built">
   <h2>what i built</h2>
@@ -66,8 +67,8 @@
   <h2>how it works</h2>
   <ol class="steps">
     <li><h3>parse into columns</h3><p>a web worker reads each file into typed arrays: day numbers, integer cents, and a dictionary code per description. date order and number format are decided by a vote over the whole column.</p></li>
-    <li><h3>quarantine</h3><p>a row that can't be used is kept aside with its line number, raw text and a reason. an unclosed quote costs one line, not the rest of the file.</p></li>
-    <li><h3>merge and de-duplicate</h3><p>rows are ordered by content only and a row seen k₁ and k₂ times is kept max(k₁, k₂) times, so import order can't change the ledger. a checksum proves it.</p></li>
+    <li><h3>quarantine</h3><p>a row that can’t be used is kept aside with its line number, raw text and a reason. an unclosed quote costs one line, not the rest of the file.</p></li>
+    <li><h3>merge and de-duplicate</h3><p>rows are ordered by content only and a row seen k₁ and k₂ times is kept max(k₁, k₂) times, so import order can’t change the ledger. a checksum proves it.</p></li>
     <li><h3>categorise once per description</h3><p>the merchant rules run on each distinct description, not on each row, and a correction rewrites a few dictionary entries.</p></li>
     <li><h3>aggregate and draw</h3><p>totals, subscriptions and anomalies come from the columns; monthly rollups feed the range; every number keeps a path back to its rows.</p></li>
   </ol>
@@ -75,10 +76,10 @@
 <section class="sec" id="decisions">
   <h2>decisions and trade-offs</h2>
   <div class="pairs">
-    <div><h3>keep the old code as the judge</h3><p>the first version's row-by-row functions are still in the repo, untouched. the new engine has to match them to the cent on the same rows, and where the new parser deliberately disagrees (the old one accepted 31 february), a test shows both answers.</p></div>
+    <div><h3>keep the old code as the judge</h3><p>the first version’s row-by-row functions are still in the repo, untouched. the new engine has to match them to the cent on the same rows, and where the new parser deliberately disagrees (the old one accepted 31 february), a test shows both answers.</p></div>
     <div><h3>correctness is the headline, not speed</h3><p>a person makes a few hundred to a couple of thousand bank rows a year, and at that size the first version was already instant. the million-row benchmark is a stress test of the design; the claim i care about is that no row goes missing or gets counted twice.</p></div>
-    <div><h3>one worker, not a pool</h3><p>parsing is the only slow part, so it moves off the main thread. splitting the aggregation across workers measured slower than one thread, so i didn't.</p></div>
-    <div><h3>privacy over convenience</h3><p>no accounts and no server. when the tab closes only your settings are left, unless you choose to keep the ledger on the device, encrypted with your passphrase. ci fails if the page makes a single request to another origin.</p></div>
+    <div><h3>one worker, not a pool</h3><p>parsing is the only slow part, so it moves off the main thread. splitting the aggregation across workers measured slower than one thread, so i didn’t.</p></div>
+    <div><h3>privacy over convenience</h3><p>no accounts and no server. when the tab closes only your settings are left, unless you choose to keep the ledger on the device, encrypted with your passphrase. CI fails if the page makes a single request to another origin.</p></div>
     <div><h3>zero dependencies</h3><p>vanilla javascript, no build step, no chart library. the same engine modules run in the worker, in the page and under node for the tests.</p></div>
   </div>
 </section>
@@ -87,7 +88,7 @@
   <p class="tags">JavaScript (ES modules), typed arrays, Web Workers, WebCrypto, SVG, HTML, CSS, GitHub Actions, GitHub Pages</p>
 </section>
 <section class="sec" id="next">
-  <h2>what i'd do next</h2>
+  <h2>what i’d do next</h2>
   <ul class="list">
     <li>trying it on real bank statements. everything so far was tested on made-up ones.</li>
     <li>pairing transfers between several accounts.</li>

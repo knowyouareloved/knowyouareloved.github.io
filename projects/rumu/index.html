@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>rumu · hiroyuki sen</title>
-<meta name="description" content="a private texting coach. it reads a chat export on your own device, shows the numbers first, and says when it's better not to write.">
+<meta name="description" content="a private texting coach. it reads a chat export on your own device, shows the numbers first, and says when it’s better not to write.">
 <meta property="og:title" content="rumu · hiroyuki sen">
-<meta property="og:description" content="a private texting coach. it reads a chat export on your own device, shows the numbers first, and says when it's better not to write.">
+<meta property="og:description" content="a private texting coach. it reads a chat export on your own device, shows the numbers first, and says when it’s better not to write.">
 <meta property="og:url" content="https://hiroyukisen.com/projects/rumu/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://hiroyukisen.com/assets/og.png?v=2">
@@ -17,16 +17,18 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <script>try{if(localStorage.getItem("hs.lights")==="on")document.documentElement.dataset.lights="on"}catch(e){}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+JP:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/dc.css?v=202612281200">
+<link rel="preload" href="/assets/fonts/IBMPlexSans-Regular-Latin1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/IBMPlexSans-Medium-Latin1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/IBMPlexMono-Regular-Latin1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/dc.css?v=202612281500">
 <style>
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }   /* also in dc.css: Chrome drops the fade, and logs an error, when that file comes late */
+h1 { margin-left: -.055em; }   /* optical: this letter's own margin would push it in from the line below */
 .list b { color: var(--ink); }
 [lang="ja"] { white-space: nowrap; }
 .sec > .steps { margin-top: -18px; }
 </style>
-<script src="/assets/dc.js?v=202612281200" defer></script>
+<script src="/assets/dc.js?v=202612281500" defer></script>
 <script src="/assets/cursor.js?v=202612280300" defer></script>
 </head>
 <body data-aisle="c">
@@ -39,17 +41,17 @@
 <main id="content" class="page">
 <p class="mono crumb">C5, <a href="/projects/">projects</a></p>
 <h1>rumu</h1>
-<p class="lede">"rizz up, money up": a private texting coach that knows your actual chat. open a conversation you exported and get an honest read of it, numbers first, on your own device. paste a message you don't know how to answer and it can draft three replies that sound like you, or say plainly when it's better not to write.</p>
+<p class="lede">“rizz up, money up”: a private texting coach that knows your actual chat. open a conversation you exported and get an honest read of it, numbers first, on your own device. paste a message you don’t know how to answer and it can draft three replies that sound like you, or say plainly when it’s better not to write.</p>
 <div class="acts"><a class="btn" href="/rumu/">open the app</a><a class="btn" href="https://github.com/knowyouareloved/rumu" target="_blank" rel="noopener">code on github ↗</a></div>
 <dl class="kv facts">
   <div><dt>4</dt><dd>chat apps it reads: whatsapp, LINE, instagram, telegram</dd></div>
   <div><dt>18</dt><dd>test chats where the core matches the original python tool byte for byte</dd></div>
   <div><dt>3</dt><dd>languages, in the interface and in the analysis: english, spanish, japanese</dd></div>
-  <div><dt>0</dt><dd>requests with chat content before you've seen it and agreed</dd></div>
+  <div><dt>0</dt><dd>requests with chat content before you’ve seen it and agreed</dd></div>
 </dl>
 <section class="sec" id="problem">
   <h2>the problem</h2>
-  <p>paid "ai reads your texts" apps send your most private conversations to someone else's server and hand back a vibe. i wanted the opposite: numbers first, opinions last, and a chat that stays on your device.</p>
+  <p>paid “AI reads your texts” apps send your most private conversations to someone else’s server and hand back a vibe. i wanted the opposite: numbers first, opinions last, and a chat that stays on your device.</p>
   <p>rumu started as a python command-line tool that did the counting well but asked you to open a terminal. so i rebuilt it as an app you can put on a phone.</p>
 </section>
 <section class="sec" id="built">
@@ -60,7 +62,7 @@
     <li><b>an overview and four screens</b>: who writes and who starts, when you talk and the silences, affectionate words over time, the words you use. every chart has a sentence and a table.</li>
     <li><b>a safety card</b> above every number when the chat mentions consent, control, self-harm, gambling or drugs. it never jokes and never quotes messages.</li>
     <li><b>a reply helper</b> that drafts in your own voice and says what each draft rests on. no draft is called the best one, and nothing is said about what the other person feels.</li>
-    <li><b>a stop coach</b>: if they said no, asked for space or haven't answered, there are no drafts. it says why, and what to do instead.</li>
+    <li><b>a stop coach</b>: if they said no, asked for space or haven’t answered, there are no drafts. it says why, and what to do instead.</li>
     <li><b>delete everything</b> in one step, or take a copy of all of it with you.</li>
   </ul>
 </section>
@@ -68,9 +70,9 @@
   <h2>how it works</h2>
   <ol class="steps">
     <li><h3>open</h3><p>read the export on the device. a file with many chats becomes a list to pick from.</p></li>
-    <li><h3>parse</h3><p>turn it into messages, in a web worker so the phone doesn't freeze. if the worker can't start, the same code runs on the page.</p></li>
+    <li><h3>parse</h3><p>turn it into messages, in a web worker so the phone doesn’t freeze. if the worker can’t start, the same code runs on the page.</p></li>
     <li><h3>count</h3><p>compute the statistics and look for safety topics in english, spanish and japanese.</p></li>
-    <li><h3>store</h3><p>keep the messages in the browser's own database, IndexedDB.</p></li>
+    <li><h3>store</h3><p>keep the messages in the browser’s own database, IndexedDB.</p></li>
     <li><h3>show</h3><p>safety topics first, then the numbers and the charts.</p></li>
     <li><h3>ask, only if you want to</h3><p>the two features that use a language model show the exact request before it is sent, part by part. you can take parts out, and one press sends it once.</p></li>
   </ol>
@@ -78,11 +80,11 @@
 <section class="sec" id="decisions">
   <h2>decisions and trade-offs</h2>
   <div class="pairs">
-    <div><h3>keep the python tool as the oracle</h3><p>a rewrite that "looks right" drifts. the python tool is frozen in the repo and writes golden files for 18 chats; the typescript core has to reproduce them byte for byte, and ci regenerates them so nobody can edit them by hand. the cost was reproducing python's rounding, sort order and regular expressions in javascript.</p></div>
+    <div><h3>keep the python tool as the oracle</h3><p>a rewrite that “looks right” drifts. the python tool is frozen in the repo and writes golden files for 18 chats; the typescript core has to reproduce them byte for byte, and CI regenerates them so nobody can edit them by hand. the cost was reproducing python’s rounding, sort order and regular expressions in javascript.</p></div>
     <div><h3>privacy is a test, not a promise</h3><p>browser tests fail if anything is sent before you agree, if one press sends twice, if a request differs by a byte from what the page showed, or if any other address is contacted. the page also tells the browser to refuse the same things.</p></div>
-    <div><h3>a model's answer is evidence, not truth</h3><p>every number and quotation it writes is checked against the chat on the device, and what doesn't hold is withheld.</p></div>
+    <div><h3>a model’s answer is evidence, not truth</h3><p>every number and quotation it writes is checked against the chat on the device, and what doesn’t hold is withheld.</p></div>
     <div><h3>three languages from the start</h3><p>english, spanish and japanese cover the interface and what the analysis recognises. every string lives in one document, and a test fails if the app drifts from it.</p></div>
-    <div><h3>no chart library, no UI kit</h3><p>it doesn't need them, and each would be more code handling private data that nobody on the project had read.</p></div>
+    <div><h3>no chart library, no UI kit</h3><p>it doesn’t need them, and each would be more code handling private data that nobody on the project had read.</p></div>
   </div>
 </section>
 <section class="sec" id="stack">
@@ -90,12 +92,12 @@
   <p class="tags">TypeScript, React, Vite, Web Workers, IndexedDB, service worker, SVG, Cloudflare Workers, Python (reference), Playwright, GitHub Actions, GitHub Pages</p>
 </section>
 <section class="sec" id="limits">
-  <h2>what isn't done yet</h2>
+  <h2>what isn’t done yet</h2>
   <ul class="list">
     <li>no real language model is connected yet, so drafts and the written report are switched off in the live app, and it says why.</li>
-    <li>the stop coach matches words, and it misses: about half of the sentences it had never seen in testing. when it's in doubt it asks.</li>
+    <li>the stop coach matches words, and it misses: about half of the sentences it had never seen in testing. when it’s in doubt it asks.</li>
     <li>the iOS project exists but has never been compiled.</li>
-    <li>the LINE, instagram and telegram readers are tested on synthetic files. they haven't met a real export yet.</li>
+    <li>the LINE, instagram and telegram readers are tested on synthetic files. they haven’t met a real export yet.</li>
   </ul>
 </section>
 <nav class="pager" aria-label="Other projects"><a href="/projects/tokyo-comps/"><small>previous</small>tokyo comps</a><a href="/projects/coursework/"><small>next</small>coursework</a></nav>

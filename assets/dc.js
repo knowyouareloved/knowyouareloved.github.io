@@ -381,7 +381,7 @@
   /* these pages have their own look and no fade; Chrome logs an error there unless the fade is dropped here */
   window.addEventListener("pageswap", function (e) {
     var to = e.viewTransition && e.activation && e.activation.entry && e.activation.entry.url;
-    if (to && /^\/(hq|arcade|street|kaze|Scott-Summers)(\/|$)/i.test(new URL(to).pathname)) e.viewTransition.skipTransition();
+    if (to && /^\/(hq|arcade|street|kaze|Scott-Summers)(\/|$)/i.test(new URL(to).pathname)) { e.viewTransition.ready.catch(function () {}); e.viewTransition.skipTransition(); }
   });
 
   /* ------------------------------------------------------------------- start */

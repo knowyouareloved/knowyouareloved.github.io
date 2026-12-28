@@ -17,10 +17,12 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <script>try{if(localStorage.getItem("hs.lights")==="on")document.documentElement.dataset.lights="on"}catch(e){}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+JP:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/dc.css?v=202612281200">
+<link rel="preload" href="/assets/fonts/IBMPlexSans-Regular-Latin1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/IBMPlexSans-Medium-Latin1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/IBMPlexMono-Regular-Latin1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/dc.css?v=202612281500">
 <style>
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }   /* also in dc.css: Chrome drops the fade, and logs an error, when that file comes late */
   /* home only: one screen, the hall behind everything, text in the space the camera leaves free */
   .top { position: absolute; top: 0; right: 0; width: auto; display: block; }   /* no name and no menu up here: the h1 and the aisles are both */
   .hall { flex: 1 0 auto; display: flex; flex-direction: column; padding: 0 var(--gutter); cursor: pointer; }
@@ -31,8 +33,9 @@
   .foot a { pointer-events: auto; }
 
   .hall__who { position: relative; z-index: 2; width: fit-content; max-width: 460px; padding-top: clamp(24px, 4vh, 48px); cursor: auto; }
+  .hall__who h1 { margin-left: -.055em; }   /* optical: the h's own margin would push it in from the line below */
   .hall__line { margin-top: 18px; font-size: 19px; line-height: 1.5; }
-  .hall__from { margin-top: 10px; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+  .hall__from { margin-top: 10px; font-size: 15px; line-height: 1.55; color: var(--ink-2); text-wrap: balance; }
   .hall__view { display: none; }
 
   .hall__aisles { position: relative; z-index: 2; margin-top: 32px; }
@@ -55,7 +58,7 @@
   @media (min-width: 760px) and (max-height: 640px) {
     .hall__who { padding-top: 20px; } .hall__line { font-size: 17px; margin-top: 10px; }
   }
-  @media (min-width: 760px) and (max-height: 519.9px) {
+  @media (min-width: 760px) and (max-height: 539.9px) {
     /* a phone on its side: no floor to stand on, so the words stay with the text (hall.js moves them inline, hence !important) */
     .hall-on .hall__aisles { position: relative; display: flex; flex-wrap: wrap; gap: 0 14px; max-width: 460px; margin-top: 8px; }
     .hall-on .hall__aisles a { position: static; transform: none !important; opacity: 1 !important; padding: 9px 0; gap: 7px; font-size: 16px; }
@@ -87,7 +90,7 @@
   .hall__hq::after { content: ""; position: absolute; inset: -12px; }
   .hall__hq:hover, .hall__hq:focus-visible { background: var(--led); }
 </style>
-<script src="/assets/dc.js?v=202612281200" defer></script><script src="/assets/hall.js?v=202612281200" defer></script><script src="/assets/cursor.js?v=202612280300" defer></script>
+<script src="/assets/dc.js?v=202612281500" defer></script><script src="/assets/hall.js?v=202612281500" defer></script><script src="/assets/cursor.js?v=202612280300" defer></script>
 </head>
 <body data-aisle="home">
 <a class="skip" href="#content">skip to content</a>

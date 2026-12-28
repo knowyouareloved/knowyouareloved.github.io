@@ -358,7 +358,7 @@
   // Agents that never ran, one-off and on-call agents are skipped. Returns the time it became late, or 0.
   const GRACE = 2 * 36e5;
   // kumo streams report through PRs, filed once a day by the kumo lead (motion #35): 24 h grace
-  const graceOf = a => /^a_kumo_[a-e]$/.test(a.id) ? 24 * 36e5 : GRACE;
+  const graceOf = a => /^a_kumo_[a-e]$/.test(a.id) ? 24 * 36e5 : a.id === "a_bb" ? 9 * 36e5 : GRACE;
   function lateSince(a) {
     if (!a || a.kind === "once" || !a.cron || !Array.isArray(a.cron.days) || !a.last) return 0;
     const at = Date.parse(a.last.at); if (isNaN(at)) return 0;
